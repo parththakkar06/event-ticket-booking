@@ -207,9 +207,10 @@ transaction**. T143 (Phase 7) forces the race that breaks it.
 | T140 | I | **50 parallel 1-ticket bookings on 10 seats → exactly 10 succeed, seats 0.** Goes red against the naive read-check-write, which runs **without a transaction** at this point (see §1); green with the conditional `$inc` | X1, R42 |
 | T098 | I | Fault injected after the seat decrement → no booking, seats unchanged. Red until booking runs in a transaction | R42 |
 | T103 | I | An admin can book (characterisation) | A3 |
+| T104 | I | Booking without a token returns 401; seats unchanged | R13, A2 |
 | T054 | I | Update refreshes the snapshot on existing bookings but not their prices | D5, R16 |
 | T056 | I | Delete an event with a confirmed booking returns 409 `EVENT_HAS_BOOKINGS` | R10, A6 |
-| T057 | I | Delete an event whose bookings are all cancelled: 204; the booking still shows its snapshot in `bookings/me` | R10, A6 |
+| T057 | I | Delete an event whose bookings are all cancelled: 204; the booking still shows its snapshot in `bookings/me` (until Phase 6 brings cancel and `bookings/me`, the test cancels and reads the snapshot in the store; the `bookings/me` check is added in Phase 6) | R10, A6 |
 
 ### Phase 6: my bookings and cancelling
 
