@@ -190,3 +190,13 @@ async def test_an_admin_can_book(client: AsyncClient, app: FastAPI) -> None:
 
     assert response.status_code == 201
     assert await seats_left(app, event["id"]) == 119
+
+
+async def test_booking_without_a_token_returns_401(client: AsyncClient, app: FastAPI) -> None:
+    event = await create_event(client, app)
+
+    response = await client.post(f"/api/events/{event['id']}/book", json={"tickets": 1})
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "UNAUTHENTICATED"
+    assert await seats_left(app, event["id"]) == 120
