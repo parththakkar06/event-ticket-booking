@@ -210,7 +210,7 @@ transaction**. T143 (Phase 7) forces the race that breaks it.
 | T104 | I | Booking without a token returns 401; seats unchanged | R13, A2 |
 | T054 | I | Update refreshes the snapshot on existing bookings but not their prices | D5, R16 |
 | T056 | I | Delete an event with a confirmed booking returns 409 `EVENT_HAS_BOOKINGS` | R10, A6 |
-| T057 | I | Delete an event whose bookings are all cancelled: 204; the booking still shows its snapshot in `bookings/me` (until Phase 6 brings cancel and `bookings/me`, the test cancels and reads the snapshot in the store; the `bookings/me` check is added in Phase 6) | R10, A6 |
+| T057 | I | Delete an event whose bookings are all cancelled: 204; the booking still shows its snapshot in `bookings/me` (the test cancels through the API and checks `bookings/me` after the delete) | R10, A6 |
 
 ### Phase 6: my bookings and cancelling
 
@@ -219,6 +219,7 @@ transaction**. T143 (Phase 7) forces the race that breaks it.
 | T110 | I | `bookings/me` returns the caller's bookings, newest first, with snapshot and `can_cancel` | R18, A20 |
 | T111 | I | `bookings/me` paginates | X2 |
 | T112 | I | `bookings/me` never includes another user's bookings | R18 |
+| T113 | I | `GET /api/bookings/me` and `POST /api/bookings/:id/cancel` without a token return 401 | R18, R19, A2 |
 | T120 | I | Cancel: 200, `cancelled`, `cancelled_at` set, seats returned | R21 |
 | T121 | I | Cancel an unknown or malformed booking id returns 404 `BOOKING_NOT_FOUND` | R19 |
 | T122 | I | Cancel another user's booking (also as admin) returns 403 `NOT_BOOKING_OWNER` | R19, A4 |
