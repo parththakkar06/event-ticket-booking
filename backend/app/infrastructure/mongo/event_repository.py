@@ -69,27 +69,35 @@ class MongoEventRepository:
         try:
             result = await self._events.insert_one(document)
         except DuplicateKeyError as error:
-            # uniq_code is the only unique index on events besides _id.
-            raise EventCodeTaken(f"An event with code {new_event.code} already exists.") from error
+            raise _code_taken(new_event.code) from error
         return _to_event({**document, "_id": result.inserted_id})
 
     async def update(self, event_id: str, changes: EventChanges, now: datetime) -> Event | None:
-        document = await self._events.find_one_and_update(
-            {"_id": ObjectId(event_id)},
-            {
-                "$set": {
-                    "code": changes.code,
-                    "name": changes.name,
-                    "venue": changes.venue,
-                    "category": changes.category.value,
-                    "starts_at": changes.starts_at,
-                    "price_paise": changes.price_paise,
-                    "updated_at": now,
-                }
-            },
-            return_document=ReturnDocument.AFTER,
-        )
+        try:
+            document = await self._events.find_one_and_update(
+                {"_id": ObjectId(event_id)},
+                {
+                    "$set": {
+                        "code": changes.code,
+                        "name": changes.name,
+                        "venue": changes.venue,
+                        "category": changes.category.value,
+                        "starts_at": changes.starts_at,
+                        "price_paise": changes.price_paise,
+                        "updated_at": now,
+                    }
+                },
+                return_document=ReturnDocument.AFTER,
+            )
+        except DuplicateKeyError as error:
+            raise _code_taken(changes.code) from error
         return None if document is None else _to_event(document)
+
+
+def _code_taken(code: str) -> EventCodeTaken:
+    # uniq_code is the only unique index on events besides _id, so a
+    # DuplicateKeyError here always means the code clashes with another event.
+    return EventCodeTaken(f"An event with code {code} already exists.")
 
 
 def _to_event(document: dict[str, Any]) -> Event:
