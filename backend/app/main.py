@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.routers import health
 from app.config import Settings
 from app.infrastructure.mongo.client import create_client
 
@@ -25,7 +26,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             await client.close()
 
-    return FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
+    application = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
+    application.include_router(health.router)
+    return application
 
 
 app = create_app()
