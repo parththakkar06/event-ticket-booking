@@ -68,7 +68,10 @@ class EventRepository(Protocol):
         ...
 
     async def add_seats(self, event_id: str, seats: int, now: datetime) -> Event | None:
-        """Increase seats_available atomically; None if there is no such event."""
+        """Increase seats_available atomically; None if there is no such event.
+
+        Raises EventAlreadyStarted if the event has started (now >= starts_at).
+        """
         ...
 
     async def delete(self, event_id: str) -> bool:

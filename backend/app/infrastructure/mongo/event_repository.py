@@ -102,13 +102,19 @@ class MongoEventRepository:
         return _to_event(document)
 
     async def add_seats(self, event_id: str, seats: int, now: datetime) -> Event | None:
-        # $inc on the server, so concurrent bookings and top-ups never lose a write.
+        object_id = ObjectId(event_id)
+        # $inc on the server, so concurrent bookings and top-ups never lose a write;
+        # the start-time guard is in the same filter (A7).
         document = await self._events.find_one_and_update(
-            {"_id": ObjectId(event_id)},
+            {"_id": object_id, "starts_at": {"$gt": now}},
             {"$inc": {"seats_available": seats}, "$set": {"updated_at": now}},
             return_document=ReturnDocument.AFTER,
         )
-        return None if document is None else _to_event(document)
+        if document is None:
+            if await self._events.count_documents({"_id": object_id}, limit=1):
+                raise EventAlreadyStarted("This event has already started.")
+            return None
+        return _to_event(document)
 
     async def delete(self, event_id: str) -> bool:
         result = await self._events.delete_one({"_id": ObjectId(event_id)})
