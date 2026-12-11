@@ -1,0 +1,48 @@
+from typing import Any
+
+from fastapi import FastAPI
+from httpx import AsyncClient
+
+from tests.integration.factories import auth_headers, event_payload, register_admin
+
+
+def update_payload(**overrides: Any) -> dict[str, Any]:
+    """A valid PUT body: every editable field, and never seats_available (A8)."""
+    payload = event_payload(
+        code="coldplay-mum-27",
+        name="Coldplay: Encore",
+        venue="Wankhede Stadium, Mumbai",
+        category="conference",
+        starts_at="2026-12-21T20:00:00+05:30",
+        price_paise=500000,
+    )
+    del payload["seats_available"]
+    payload.update(overrides)
+    return payload
+
+
+async def create_event(client: AsyncClient, headers: dict[str, str], **overrides: Any) -> Any:
+    response = await client.post("/api/events", json=event_payload(**overrides), headers=headers)
+    assert response.status_code == 201
+    return response.json()
+
+
+async def test_admin_updates_an_event(client: AsyncClient, app: FastAPI) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+    event = await create_event(client, headers)
+
+    response = await client.put(
+        f"/api/events/{event['id']}", json=update_payload(), headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "id": event["id"],
+        "code": "COLDPLAY-MUM-27",
+        "name": "Coldplay: Encore",
+        "venue": "Wankhede Stadium, Mumbai",
+        "category": "conference",
+        "starts_at": "2026-12-21T14:30:00Z",
+        "price_paise": 500000,
+        "seats_available": 120,
+    }
