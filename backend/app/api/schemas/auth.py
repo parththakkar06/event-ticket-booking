@@ -1,16 +1,27 @@
+import re
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
 
 from app.domain.models import Role, User
 
+# A deliberately simple shape check: one @, no spaces, a dotted domain. Full
+# RFC 5322 validation would need a dependency the design doesn't name, and the
+# only real proof of an address is mail reaching it, which is out of scope.
+_EMAIL_SHAPE = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
+
 
 def _normalise_email(email: str) -> str:
     # Stored and compared lowercased, so the unique index is case-insensitive (A5).
-    return email.strip().lower()
+    normalised = email.strip().lower()
+    if len(normalised) > 254 or not _EMAIL_SHAPE.fullmatch(normalised):
+        raise ValueError("Must be a valid email address.")
+    return normalised
 
 
 Email = Annotated[str, AfterValidator(_normalise_email)]
+# The upper bound stops anyone making us hash megabytes of input (06 §1).
+NewPassword = Annotated[str, StringConstraints(min_length=8, max_length=128)]
 
 
 class RegisterRequest(BaseModel):
@@ -18,7 +29,7 @@ class RegisterRequest(BaseModel):
 
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
     email: Email
-    password: str
+    password: NewPassword
 
 
 class UserResponse(BaseModel):
