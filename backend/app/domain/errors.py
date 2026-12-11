@@ -48,6 +48,10 @@ class EventAlreadyStarted(DomainError):
     code = "EVENT_ALREADY_STARTED"
 
 
+class EventHasBookings(DomainError):
+    code = "EVENT_HAS_BOOKINGS"
+
+
 class InsufficientSeats(DomainError):
     code = "INSUFFICIENT_SEATS"
 

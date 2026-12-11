@@ -28,6 +28,14 @@ class MongoBookingRepository:
         result = await self._bookings.insert_one(document, session=cast(AsyncClientSession, tx))
         return _to_booking({**document, "_id": result.inserted_id})
 
+    async def has_confirmed_for_event(self, event_id: str) -> bool:
+        if not ObjectId.is_valid(event_id):
+            return False
+        found = await self._bookings.count_documents(
+            {"event_id": ObjectId(event_id), "status": BookingStatus.CONFIRMED.value}, limit=1
+        )
+        return found > 0
+
     async def refresh_snapshots(self, event: Event, tx: Transaction) -> None:
         await self._bookings.update_many(
             {"event_id": ObjectId(event.id)},

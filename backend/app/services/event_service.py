@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from app.domain.errors import EventNotFound, InvalidField
+from app.domain.errors import EventHasBookings, EventNotFound, InvalidField
 from app.domain.models import Event, EventChanges, EventSearch, NewEvent
 from app.domain.ports import BookingRepository, Clock, EventRepository, Transaction, UnitOfWork
 
@@ -55,7 +55,10 @@ class EventService:
         return await self._events.search(search, self._clock.now(), limit, offset)
 
     async def delete(self, event_id: str) -> None:
-        # The confirmed-bookings check (R10, A6) arrives with bookings (T056).
+        # Check, then delete, deliberately without a transaction for now (07 Phase
+        # 3): T143 forces the race where a booking lands in between.
+        if await self._bookings.has_confirmed_for_event(event_id):
+            raise EventHasBookings("This event has confirmed bookings.")
         if not await self._events.delete(event_id):
             raise EventNotFound("No event has this id.")
 

@@ -133,6 +133,10 @@ class BookingRepository(Protocol):
         """Store a confirmed booking and return it with its id."""
         ...
 
+    async def has_confirmed_for_event(self, event_id: str) -> bool:
+        """Whether any confirmed booking points at this event (A6)."""
+        ...
+
     async def refresh_snapshots(self, event: Event, tx: Transaction) -> None:
         """Copy the event's display fields onto all of its bookings (D5). Prices are
         never touched (R16)."""
