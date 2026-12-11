@@ -128,3 +128,17 @@ async def test_cancel_after_the_event_started_returns_409(
     assert stored is not None
     assert stored["status"] == "confirmed"
     assert await seats_left(app, event["id"]) == 118
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [("GET", "/api/bookings/me"), ("POST", "/api/bookings/6b1c2d63cb54e8327f1f9d5c/cancel")],
+    ids=["my-bookings", "cancel"],
+)
+async def test_booking_routes_without_a_token_return_401(
+    client: AsyncClient, method: str, path: str
+) -> None:
+    response = await client.request(method, path)
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "UNAUTHENTICATED"
