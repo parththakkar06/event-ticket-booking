@@ -56,3 +56,10 @@ async def test_sold_out_events_are_listed_with_zero_seats(
     assert [(e["code"], e["seats_available"]) for e in response.json()["items"]] == [
         ("SOLD-OUT", 0)
     ]
+
+
+async def test_list_without_a_token_returns_401(client: AsyncClient) -> None:
+    response = await client.get("/api/events")
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "UNAUTHENTICATED"
