@@ -13,7 +13,14 @@ from pymongo.asynchronous.database import AsyncDatabase
 from app.config import Settings
 from app.domain.errors import AdminOnly, Unauthenticated
 from app.domain.models import Role, User
-from app.domain.ports import BookingRepository, Clock, PasswordHasher, TokenService, UnitOfWork
+from app.domain.ports import (
+    BookingRepository,
+    Clock,
+    EventRepository,
+    PasswordHasher,
+    TokenService,
+    UnitOfWork,
+)
 from app.infrastructure.clock import SystemClock
 from app.infrastructure.mongo.booking_repository import MongoBookingRepository
 from app.infrastructure.mongo.event_repository import MongoEventRepository
@@ -86,6 +93,13 @@ async def require_admin(user: Annotated[User, Depends(get_current_user)]) -> Use
     return user
 
 
+def get_event_repository(
+    database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
+) -> EventRepository:
+    # Its own provider so fault-injection tests can wrap the real repository (07 §2).
+    return MongoEventRepository(database)
+
+
 def get_unit_of_work(request: Request) -> UnitOfWork:
     return MongoUnitOfWork(request.app.state.mongo_client)
 
@@ -98,18 +112,18 @@ def get_booking_repository(
 
 
 def get_booking_service(
-    database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
+    events: Annotated[EventRepository, Depends(get_event_repository)],
     bookings: Annotated[BookingRepository, Depends(get_booking_repository)],
     uow: Annotated[UnitOfWork, Depends(get_unit_of_work)],
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> BookingService:
-    return BookingService(MongoEventRepository(database), bookings, uow, clock)
+    return BookingService(events, bookings, uow, clock)
 
 
 def get_event_service(
-    database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
+    events: Annotated[EventRepository, Depends(get_event_repository)],
     bookings: Annotated[BookingRepository, Depends(get_booking_repository)],
     uow: Annotated[UnitOfWork, Depends(get_unit_of_work)],
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> EventService:
-    return EventService(MongoEventRepository(database), bookings, uow, clock)
+    return EventService(events, bookings, uow, clock)
