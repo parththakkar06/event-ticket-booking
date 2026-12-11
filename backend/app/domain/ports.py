@@ -60,5 +60,9 @@ class EventRepository(Protocol):
         ...
 
     async def update(self, event_id: str, changes: EventChanges, now: datetime) -> Event | None:
-        """Replace the editable fields; None if there is no such event."""
+        """Replace the editable fields; None if there is no such event.
+
+        Raises EventAlreadyStarted if the event has started (now >= starts_at), and
+        EventCodeTaken if the new code belongs to another event.
+        """
         ...

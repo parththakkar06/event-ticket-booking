@@ -7,7 +7,7 @@ from pymongo import ReturnDocument
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
-from app.domain.errors import EventCodeTaken
+from app.domain.errors import EventAlreadyStarted, EventCodeTaken
 from app.domain.models import Category, Event, EventChanges, EventSearch, NewEvent
 
 
@@ -73,9 +73,12 @@ class MongoEventRepository:
         return _to_event({**document, "_id": result.inserted_id})
 
     async def update(self, event_id: str, changes: EventChanges, now: datetime) -> Event | None:
+        object_id = ObjectId(event_id)
         try:
+            # The start-time guard is part of the filter, so the check and the
+            # write are one atomic operation (A7).
             document = await self._events.find_one_and_update(
-                {"_id": ObjectId(event_id)},
+                {"_id": object_id, "starts_at": {"$gt": now}},
                 {
                     "$set": {
                         "code": changes.code,
@@ -91,7 +94,12 @@ class MongoEventRepository:
             )
         except DuplicateKeyError as error:
             raise _code_taken(changes.code) from error
-        return None if document is None else _to_event(document)
+        if document is None:
+            # Nothing matched: either the event doesn't exist or it has started.
+            if await self._events.count_documents({"_id": object_id}, limit=1):
+                raise EventAlreadyStarted("This event has already started.")
+            return None
+        return _to_event(document)
 
 
 def _code_taken(code: str) -> EventCodeTaken:

@@ -44,6 +44,10 @@ class EventNotFound(DomainError):
     code = "EVENT_NOT_FOUND"
 
 
+class EventAlreadyStarted(DomainError):
+    code = "EVENT_ALREADY_STARTED"
+
+
 class EventCodeTaken(DomainError):
     code = "EVENT_CODE_TAKEN"
 
