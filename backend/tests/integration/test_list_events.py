@@ -63,3 +63,21 @@ async def test_list_without_a_token_returns_401(client: AsyncClient) -> None:
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "UNAUTHENTICATED"
+
+
+async def test_limit_and_offset_page_through_the_list(client: AsyncClient, app: FastAPI) -> None:
+    await create_events(
+        client,
+        app,
+        *(
+            {"code": f"EVENT-{day}", "starts_at": f"2026-12-{day}T10:00:00Z"}
+            for day in range(20, 25)
+        ),
+    )
+    user_headers = auth_headers((await register_user(client))["access_token"])
+
+    response = await client.get("/api/events?limit=2&offset=2", headers=user_headers)
+
+    page = response.json()
+    assert [event["code"] for event in page["items"]] == ["EVENT-22", "EVENT-23"]
+    assert (page["total"], page["limit"], page["offset"]) == (5, 2, 2)
