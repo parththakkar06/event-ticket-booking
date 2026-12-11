@@ -31,4 +31,9 @@ def total_price(unit_price_paise: int, tickets: int) -> int:
 
 
 def can_cancel(status: BookingStatus, starts_at: datetime, now: datetime) -> bool:
-    raise NotImplementedError
+    """Whether a booking may still be cancelled (R20, A15).
+
+    `starts_at` must be the live event's start when enforcing the rule; the
+    booking's snapshot is only good enough for display.
+    """
+    return status is BookingStatus.CONFIRMED and now < starts_at
