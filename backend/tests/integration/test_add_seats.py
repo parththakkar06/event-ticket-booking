@@ -1,5 +1,6 @@
 from typing import Any
 
+import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
@@ -39,3 +40,18 @@ async def test_non_admin_add_seats_returns_403(client: AsyncClient, app: FastAPI
     document = await app.state.database["events"].find_one({})
     assert document is not None
     assert document["seats_available"] == 120
+
+
+@pytest.mark.parametrize("seats", [0, 2.5, 100_001])
+async def test_add_seats_with_an_invalid_count_returns_422(
+    client: AsyncClient, app: FastAPI, seats: float
+) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+    event = await create_event(client, headers)
+
+    response = await client.post(
+        f"/api/events/{event['id']}/add-seats", json={"seats": seats}, headers=headers
+    )
+
+    assert response.status_code == 422
+    assert [d["field"] for d in response.json()["error"]["details"]] == ["seats"]
