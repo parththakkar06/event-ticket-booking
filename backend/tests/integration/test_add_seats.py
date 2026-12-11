@@ -3,7 +3,7 @@ from typing import Any
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from tests.integration.factories import auth_headers, event_payload, register_admin
+from tests.integration.factories import auth_headers, event_payload, register_admin, register_user
 
 
 async def create_event(client: AsyncClient, headers: dict[str, str]) -> Any:
@@ -22,3 +22,20 @@ async def test_admin_adds_seats(client: AsyncClient, app: FastAPI) -> None:
 
     assert response.status_code == 200
     assert response.json() == {**event, "seats_available": 170}
+
+
+async def test_non_admin_add_seats_returns_403(client: AsyncClient, app: FastAPI) -> None:
+    event = await create_event(
+        client, auth_headers((await register_admin(client, app))["access_token"])
+    )
+    user_headers = auth_headers((await register_user(client))["access_token"])
+
+    response = await client.post(
+        f"/api/events/{event['id']}/add-seats", json={"seats": 50}, headers=user_headers
+    )
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "ADMIN_ONLY"
+    document = await app.state.database["events"].find_one({})
+    assert document is not None
+    assert document["seats_available"] == 120
