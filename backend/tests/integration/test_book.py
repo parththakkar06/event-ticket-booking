@@ -200,3 +200,32 @@ async def test_booking_without_a_token_returns_401(client: AsyncClient, app: Fas
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "UNAUTHENTICATED"
     assert await seats_left(app, event["id"]) == 120
+
+
+async def test_an_event_update_refreshes_booking_snapshots_but_not_prices(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    event = await create_event(client, app)
+    user = await register_user(client)
+    booked = await book(client, event["id"], {"tickets": 2}, user["access_token"])
+    admin_token = await login(client, "admin@example.com")
+    changes = event_payload(
+        code="COLDPLAY-ENCORE",
+        name="Coldplay: Encore",
+        venue="Wankhede Stadium, Mumbai",
+        category="conference",
+        starts_at="2026-12-21T14:30:00Z",
+        price_paise=999_000,
+    )
+    del changes["seats_available"]
+
+    await client.put(f"/api/events/{event['id']}", json=changes, headers=auth_headers(admin_token))
+
+    stored = await app.state.database["bookings"].find_one({"_id": ObjectId(booked.json()["id"])})
+    assert stored is not None
+    assert stored["event"]["code"] == "COLDPLAY-ENCORE"
+    assert stored["event"]["name"] == "Coldplay: Encore"
+    assert stored["event"]["venue"] == "Wankhede Stadium, Mumbai"
+    assert stored["event"]["category"] == "conference"
+    assert stored["event"]["starts_at"].isoformat() == "2026-12-21T14:30:00+00:00"
+    assert (stored["unit_price_paise"], stored["total_price_paise"]) == (450_000, 900_000)
