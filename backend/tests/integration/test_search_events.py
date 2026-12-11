@@ -91,3 +91,10 @@ async def test_search_by_price_range_in_paise(client: AsyncClient, app: FastAPI)
     query = "min_price_paise=150000&max_price_paise=250000"
 
     assert await search(client, app, query) == ["PYCON", "IPL-FINAL"]
+
+
+async def test_several_filters_combine_with_and(client: AsyncClient, app: FastAPI) -> None:
+    # Mumbai alone: Hamlet, Coldplay, IPL final. At most 300000: Hamlet, PyCon, IPL final.
+    query = "venue=mumbai&max_price_paise=300000"
+
+    assert await search(client, app, query) == ["HAMLET", "IPL-FINAL"]
