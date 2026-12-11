@@ -1,0 +1,18 @@
+from typing import ClassVar
+
+
+class DomainError(Exception):
+    """A broken business rule. Each subclass carries a stable `code`.
+
+    The domain knows nothing about HTTP; api/errors.py maps codes to statuses.
+    """
+
+    code: ClassVar[str]
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+class Unauthenticated(DomainError):
+    code = "UNAUTHENTICATED"
