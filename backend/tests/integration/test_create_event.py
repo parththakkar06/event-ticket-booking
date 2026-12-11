@@ -83,3 +83,20 @@ async def test_create_with_an_existing_code_in_another_case_returns_409(
         "message": "An event with code COLDPLAY-MUM-26 already exists.",
     }
     assert await app.state.database["events"].count_documents({}) == 1
+
+
+async def test_create_with_starts_at_in_the_past_returns_422(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+
+    # The frozen clock reads 2026-12-11 10:00 UTC; this is one minute earlier.
+    response = await client.post(
+        "/api/events", json=event_payload(starts_at="2026-12-11T09:59:00Z"), headers=headers
+    )
+
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "VALIDATION_ERROR"
+    assert [detail["field"] for detail in error["details"]] == ["starts_at"]
+    assert await app.state.database["events"].count_documents({}) == 0
