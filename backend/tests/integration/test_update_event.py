@@ -77,3 +77,30 @@ async def test_non_admin_update_returns_403(client: AsyncClient, app: FastAPI) -
     document = await app.state.database["events"].find_one({})
     assert document is not None
     assert document["name"] == event["name"]
+
+
+async def test_update_to_another_events_code_returns_409(client: AsyncClient, app: FastAPI) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+    await create_event(client, headers, code="FIRST-EVENT")
+    second = await create_event(client, headers, code="SECOND-EVENT")
+
+    response = await client.put(
+        f"/api/events/{second['id']}", json=update_payload(code="first-event"), headers=headers
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_CODE_TAKEN"
+    document = await app.state.database["events"].find_one({"code": "SECOND-EVENT"})
+    assert document is not None
+
+
+async def test_update_keeping_its_own_code_succeeds(client: AsyncClient, app: FastAPI) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+    event = await create_event(client, headers, code="SAME-CODE")
+
+    response = await client.put(
+        f"/api/events/{event['id']}", json=update_payload(code="same-code"), headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["code"] == "SAME-CODE"
