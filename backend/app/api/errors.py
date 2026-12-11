@@ -60,7 +60,10 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(DomainError)
     async def handle_domain_error(request: Request, exc: DomainError) -> Response:
-        return error_response(_DOMAIN_ERROR_STATUS[exc.code], exc.code, exc.message)
+        status_code = _DOMAIN_ERROR_STATUS[exc.code]
+        # RFC 9110: every 401 must name the authentication scheme to use.
+        headers = {"WWW-Authenticate": "Bearer"} if status_code == 401 else None
+        return error_response(status_code, exc.code, exc.message, headers)
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(request: Request, exc: RequestValidationError) -> Response:
