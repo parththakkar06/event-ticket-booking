@@ -17,3 +17,7 @@ def normalise_event_code(raw: str) -> str:
     if not _EVENT_CODE.fullmatch(code):
         raise ValueError("Event code must be 3 to 20 characters: letters A-Z, digits or hyphens.")
     return code
+
+
+def total_price(unit_price_paise: int, tickets: int) -> int:
+    raise NotImplementedError
