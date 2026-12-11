@@ -106,3 +106,17 @@ async def test_more_tickets_than_seats_returns_409(client: AsyncClient, app: Fas
     assert response.json()["error"]["code"] == "INSUFFICIENT_SEATS"
     assert await seats_left(app, event["id"]) == 3
     assert await app.state.database["bookings"].count_documents({}) == 0
+
+
+async def test_booking_a_sold_out_event_returns_409(client: AsyncClient, app: FastAPI) -> None:
+    event = await create_event(client, app, seats_available=2)
+    first = await register_user(client, email="first@example.com")
+    second = await register_user(client, email="second@example.com")
+    sold_out = await book(client, event["id"], {"tickets": 2}, first["access_token"])
+    assert sold_out.status_code == 201
+
+    response = await book(client, event["id"], {"tickets": 1}, second["access_token"])
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "INSUFFICIENT_SEATS"
+    assert await seats_left(app, event["id"]) == 0
