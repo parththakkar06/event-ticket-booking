@@ -159,3 +159,24 @@ async def test_booking_a_started_event_returns_409(
     assert response.json()["error"]["code"] == "EVENT_ALREADY_STARTED"
     assert await seats_left(app, event["id"]) == 120
     assert await app.state.database["bookings"].count_documents({}) == 0
+
+
+async def test_a_later_price_change_does_not_change_the_booking(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    event = await create_event(client, app)  # 450000 paise
+    user = await register_user(client)
+    booked = await book(client, event["id"], {"tickets": 2}, user["access_token"])
+    admin_token = await login(client, "admin@example.com")
+    new_details = {
+        k: v for k, v in event_payload(price_paise=999_000).items() if k != "seats_available"
+    }
+
+    updated = await client.put(
+        f"/api/events/{event['id']}", json=new_details, headers=auth_headers(admin_token)
+    )
+
+    assert updated.json()["price_paise"] == 999_000
+    stored = await app.state.database["bookings"].find_one({"_id": ObjectId(booked.json()["id"])})
+    assert stored is not None
+    assert (stored["unit_price_paise"], stored["total_price_paise"]) == (450_000, 900_000)
