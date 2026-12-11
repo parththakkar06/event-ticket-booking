@@ -1,5 +1,6 @@
 import re
 
+import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
@@ -68,3 +69,40 @@ async def test_register_with_an_existing_email_in_another_case_returns_409(
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "EMAIL_ALREADY_REGISTERED"
     assert await app.state.database["users"].count_documents({}) == 1
+
+
+async def test_register_reports_every_invalid_field_in_details(client: AsyncClient) -> None:
+    response = await client.post(
+        "/api/auth/register",
+        json={"name": "Asha Rao", "email": "not-an-email", "password": "7 chars"},
+    )
+
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "VALIDATION_ERROR"
+    assert sorted(detail["field"] for detail in error["details"]) == ["email", "password"]
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("email", "asha@example"),  # no dot in the domain
+        ("email", "asha rao@example.com"),
+        ("email", "asha@@example.com"),
+        ("email", ("a" * 243) + "@example.com"),  # 255 chars, over the 254 limit
+        ("password", "x" * 7),
+        ("password", "x" * 129),
+        ("name", "   "),
+        ("name", "x" * 101),
+    ],
+)
+async def test_register_rejects_an_invalid_field(
+    client: AsyncClient, field: str, value: str
+) -> None:
+    body = {"name": "Asha Rao", "email": "asha@example.com", "password": "correct horse 42"}
+    body[field] = value
+
+    response = await client.post("/api/auth/register", json=body)
+
+    assert response.status_code == 422
+    assert [detail["field"] for detail in response.json()["error"]["details"]] == [field]
