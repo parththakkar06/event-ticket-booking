@@ -1,3 +1,4 @@
+import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -30,7 +31,10 @@ def create_app(settings: Settings) -> FastAPI:
 
     application = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
     application.state.settings = settings
-    application.state.password_hasher = Argon2PasswordHasher()
+    hasher = Argon2PasswordHasher()
+    application.state.password_hasher = hasher
+    # Hashed once at startup: login verifies against it when an email is unknown.
+    application.state.dummy_password_hash = hasher.hash(secrets.token_urlsafe(32))
     application.add_middleware(
         CORSMiddleware,
         # Exact origins only, no wildcards; CORS is not authentication, every

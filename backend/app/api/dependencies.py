@@ -33,6 +33,10 @@ def get_password_hasher(request: Request) -> PasswordHasher:
     return cast(PasswordHasher, request.app.state.password_hasher)
 
 
+def get_dummy_password_hash(request: Request) -> str:
+    return cast(str, request.app.state.dummy_password_hash)
+
+
 def get_clock() -> Clock:
     return SystemClock()
 
@@ -49,8 +53,9 @@ def get_auth_service(
     hasher: Annotated[PasswordHasher, Depends(get_password_hasher)],
     tokens: Annotated[TokenService, Depends(get_token_service)],
     clock: Annotated[Clock, Depends(get_clock)],
+    dummy_password_hash: Annotated[str, Depends(get_dummy_password_hash)],
 ) -> AuthService:
-    return AuthService(MongoUserRepository(database), hasher, tokens, clock)
+    return AuthService(MongoUserRepository(database), hasher, tokens, clock, dummy_password_hash)
 
 
 async def get_current_user(
