@@ -103,6 +103,7 @@ class EventSearchQuery(BaseModel):
     """Search filters from the query string. Unknown parameters are ignored (04 §5)."""
 
     name: str | None = None
+    venue: str | None = None
 
     def to_search(self) -> EventSearch:
-        return EventSearch(name=self.name)
+        return EventSearch(name=self.name, venue=self.venue)
