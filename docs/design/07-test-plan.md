@@ -92,6 +92,7 @@ plan are the bar.
 | App | `create_app(settings)` with test settings; `httpx.AsyncClient(transport=ASGITransport(app))` |
 | Clock | `FrozenClock` injected via dependency override; tests move it with `clock.advance(...)` |
 | Rate limiter | Reset before every test (`app.state.rate_limiter.reset()`); only T033 exercises it |
+| Barrier hook | `PausingBookingRepository` (tests only) wraps the real booking repository. On its **first** `has_confirmed_for_event` call it signals `reached` and awaits `release` (5 s timeout, so a bug fails instead of hanging); later calls pass straight through. Installed via dependency override in T143 only |
 | Factories | `make_user(role=...)`, `auth_headers(user)`, `make_event(**overrides)` writing through the API (admin) so tests use the real paths |
 | Hasher | Real Argon2 (fast enough; swap via the port only if the suite slows) |
 | Reports | `pytest --cov --cov-branch --junitxml=reports/junit.xml --cov-report=html:reports/coverage`; Vitest `--coverage` and JUnit reporter. CI uploads both as artifacts (R36) |
@@ -142,6 +143,9 @@ Tooling commits (`build:`, `chore:`, `ci:`): `uv` project, ruff, mypy, pytest co
 | T032 | I | `GET /api/auth/me` returns id, name, email, role | X10 |
 
 ### Phase 3: event administration
+
+Delete starts as the simplest code that passes T055–T057: check for confirmed bookings,
+then delete, **without a transaction**. T143 (Phase 7) forces the race that breaks it.
 
 | ID | Level | Behaviour | Req |
 |---|---|---|---|
@@ -222,7 +226,7 @@ Tooling commits (`build:`, `chore:`, `ci:`): `uv` project, ruff, mypy, pytest co
 | ID | Level | Behaviour | Req |
 |---|---|---|---|
 | T142 | I | 20 bookings and 5 add-seats in parallel: final seats = initial + added − booked. Expected to pass on first run (both sides already use `$inc`); committed as characterisation and said so | X1, A8 |
-| T143 | I | Delete and book in parallel (20 rounds): never a confirmed booking for a deleted event. Red if delete is still the Phase 3 check-then-delete without a transaction; if the race doesn't show in 20 rounds, the commit says so | D4, A6 |
+| T143 | I | **Delete vs book, forced interleaving.** A barrier pauses the delete right after it finds no confirmed bookings; a booking then commits; the delete is released. Expect delete → 409 `EVENT_HAS_BOOKINGS`, booking 201, event still present. Deterministic: red every run against Phase 3's check-then-delete without a transaction, green once delete runs in `uow.run(...)` | D4, A6 |
 
 ### Phase 8: POLISH in reverse cut order
 

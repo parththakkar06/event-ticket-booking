@@ -203,7 +203,7 @@ operations write the same event document**:
 | Both in flight | The second writer to the event document gets a write conflict and retries, then follows one of the rows above |
 
 So I5 holds without locks. If someone later changed booking to stop writing the event
-document, this guarantee would break; T143 pins it.
+document, this guarantee would break; T143 pins it, deterministically (§9).
 
 ### Update (A7, D5)
 
@@ -249,13 +249,27 @@ All against a real single-node replica set (no fakes; [ADR-0003](adr/0003-test-a
 | T140 | 50 parallel 1-ticket bookings on a 10-seat event (`asyncio.gather` over `httpx.AsyncClient`) | Exactly 10 × 201, 40 × 409; seats 0; 10 confirmed bookings |
 | T141 | 10 parallel cancels of one booking | Exactly 1 × 200; seats returned once |
 | T142 | 20 bookings and 5 add-seats in parallel | Final seats = initial + added − booked |
-| T143 | Delete and book in parallel, repeated 20 times | Never a confirmed booking for a missing event |
+| T143 | Delete paused by a barrier after its bookings check; a booking commits; delete released | Delete 409 `EVENT_HAS_BOOKINGS`; booking 201; event still present. Same result every run |
 | T098 | Booking repository wrapper raises after `reserve_seats` | Seats unchanged, no booking |
 | T125 | Event repository wrapper raises in `return_seats` | Booking still confirmed, seats unchanged |
 
 T098 and T125 use a thin **fault-injecting wrapper around the real Mongo repository**,
 installed via dependency override. That isn't a fake: every other call still hits Mongo,
 so the rollback being tested is the real one.
+
+**How T143 forces the race.** Repeating delete and book in a loop would only *sometimes*
+hit the dangerous interleaving, so a regression could slip through CI. Instead T143
+controls the order with a test-only barrier around the real booking repository:
+
+1. Start the delete. Its transaction reads "no confirmed bookings" (this read fixes its
+   snapshot), then the barrier pauses it before it writes.
+2. Book 1 ticket through the API; it commits (201).
+3. Release the barrier. The delete's write to the event document now conflicts with the
+   booking's committed write, `with_transaction` reruns the callback, the barrier lets
+   the second call through, and the check finds the booking → 409.
+
+Against the Phase 3 delete (no transaction) the same steps delete the event under a
+confirmed booking, so the test is red on every run until delete uses `uow.run(...)`.
 
 **How T140 and T141 go red honestly.** The design above is the end state, not the first
 code. The first booking and cancel implementations are the simplest that pass the
