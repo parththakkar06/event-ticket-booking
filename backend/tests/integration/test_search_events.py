@@ -42,10 +42,13 @@ EVENTS: list[dict[str, Any]] = [
 ]
 
 
-async def search(client: AsyncClient, app: FastAPI, query: str) -> list[str]:
-    """Create EVENTS, then return the codes a user's search finds, in order."""
+async def search(
+    client: AsyncClient, app: FastAPI, query: str, extra: list[dict[str, Any]] | None = None
+) -> list[str]:
+    """Create EVENTS (and any extra ones), then return the codes a user's search finds,
+    in order."""
     admin_headers = auth_headers((await register_admin(client, app))["access_token"])
-    for overrides in EVENTS:
+    for overrides in EVENTS + (extra or []):
         created = await client.post(
             "/api/events", json=event_payload(**overrides), headers=admin_headers
         )
@@ -98,3 +101,12 @@ async def test_several_filters_combine_with_and(client: AsyncClient, app: FastAP
     query = "venue=mumbai&max_price_paise=300000"
 
     assert await search(client, app, query) == ["HAMLET", "IPL-FINAL"]
+
+
+async def test_regex_characters_in_a_name_are_matched_literally(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    regex_named = {"code": "REGEX-TALK", "name": "Why .* matches everything"}
+
+    # As a regex, ".*" would match all five names; literally, only one has it.
+    assert await search(client, app, "name=.*", extra=[regex_named]) == ["REGEX-TALK"]
