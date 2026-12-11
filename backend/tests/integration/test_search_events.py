@@ -60,3 +60,7 @@ async def search(client: AsyncClient, app: FastAPI, query: str) -> list[str]:
 
 async def test_search_by_partial_name_ignoring_case(client: AsyncClient, app: FastAPI) -> None:
     assert await search(client, app, "name=cOLDp") == ["COLDPLAY"]
+
+
+async def test_search_by_venue(client: AsyncClient, app: FastAPI) -> None:
+    assert await search(client, app, "venue=MUMBAI") == ["HAMLET", "COLDPLAY", "IPL-FINAL"]
