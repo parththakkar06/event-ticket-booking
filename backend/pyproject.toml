@@ -5,6 +5,7 @@ description = "Event ticket booking API (FastAPI + MongoDB)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.167.0",
+    "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.4",
     "pyjwt>=2.15.1",
     "pymongo>=4.13",

@@ -21,6 +21,8 @@ def settings() -> Settings:
         mongodb_uri=TEST_MONGODB_URI,
         mongodb_db=f"event_booking_test_{uuid.uuid4().hex}",
         cors_origins=["http://localhost:5173"],
+        # Test-only signing key, never used outside the test run.
+        jwt_secret="integration-test-signing-key-not-a-real-secret-0",
     )
 
 

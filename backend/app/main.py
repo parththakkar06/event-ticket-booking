@@ -5,9 +5,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import register_exception_handlers
-from app.api.routers import health
+from app.api.routers import auth, health
 from app.config import Settings
 from app.infrastructure.mongo.client import create_client
+from app.infrastructure.security.password_hasher import Argon2PasswordHasher
 
 
 def create_app(settings: Settings) -> FastAPI:
@@ -26,6 +27,8 @@ def create_app(settings: Settings) -> FastAPI:
             await client.close()
 
     application = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
+    application.state.settings = settings
+    application.state.password_hasher = Argon2PasswordHasher()
     application.add_middleware(
         CORSMiddleware,
         # Exact origins only, no wildcards; CORS is not authentication, every
@@ -38,6 +41,7 @@ def create_app(settings: Settings) -> FastAPI:
     )
     register_exception_handlers(application)
     application.include_router(health.router)
+    application.include_router(auth.router)
     return application
 
 

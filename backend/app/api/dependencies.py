@@ -1,9 +1,51 @@
-from typing import Any, cast
+"""FastAPI providers: the one place, with main.py, that picks concrete classes.
 
-from fastapi import Request
+Tests replace providers here through app.dependency_overrides (for example
+get_clock with a FrozenClock).
+"""
+
+from typing import Annotated, Any, cast
+
+from fastapi import Depends, Request
 from pymongo.asynchronous.database import AsyncDatabase
+
+from app.config import Settings
+from app.domain.ports import Clock, PasswordHasher, TokenService
+from app.infrastructure.clock import SystemClock
+from app.infrastructure.mongo.user_repository import MongoUserRepository
+from app.infrastructure.security.jwt_tokens import JwtTokenService
+from app.services.auth_service import AuthService
+
+# app.state is untyped, hence the casts below.
 
 
 def get_database(request: Request) -> AsyncDatabase[dict[str, Any]]:
-    # Set by the lifespan in main.py; app.state is untyped, hence the cast.
     return cast(AsyncDatabase[dict[str, Any]], request.app.state.database)
+
+
+def get_settings(request: Request) -> Settings:
+    return cast(Settings, request.app.state.settings)
+
+
+def get_password_hasher(request: Request) -> PasswordHasher:
+    return cast(PasswordHasher, request.app.state.password_hasher)
+
+
+def get_clock() -> Clock:
+    return SystemClock()
+
+
+def get_token_service(
+    settings: Annotated[Settings, Depends(get_settings)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> TokenService:
+    return JwtTokenService(settings.jwt_secret, settings.jwt_expires_minutes, clock)
+
+
+def get_auth_service(
+    database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
+    hasher: Annotated[PasswordHasher, Depends(get_password_hasher)],
+    tokens: Annotated[TokenService, Depends(get_token_service)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> AuthService:
+    return AuthService(MongoUserRepository(database), hasher, tokens, clock)

@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     mongodb_db: str = "event_booking"
     # NoDecode: the variable is a plain comma-separated list (08 §4), not JSON.
     cors_origins: Annotated[list[str], NoDecode]
+    jwt_secret: str
+    jwt_expires_minutes: int = 60
 
     @field_validator("cors_origins", mode="before")
     @classmethod

@@ -10,6 +10,20 @@ class Category(StrEnum):
     THEATRE = "theatre"
 
 
+class Role(StrEnum):
+    USER = "user"
+    ADMIN = "admin"
+
+
+@dataclass(frozen=True)
+class User:
+    id: str
+    name: str
+    email: str
+    password_hash: str
+    role: Role
+
+
 class BookingStatus(StrEnum):
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
