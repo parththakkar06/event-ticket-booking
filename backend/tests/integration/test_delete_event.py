@@ -1,4 +1,3 @@
-from bson import ObjectId
 from fastapi import FastAPI
 from httpx import AsyncClient
 
@@ -60,16 +59,16 @@ async def test_delete_an_event_whose_bookings_are_all_cancelled(
     booked = await client.post(
         f"/api/events/{event_id}/book", json={"tickets": 1}, headers=user_headers
     )
-    bookings = app.state.database["bookings"]
-    # Cancelling arrives in Phase 6; until then, cancel in the store.
-    await bookings.update_one(
-        {"_id": ObjectId(booked.json()["id"])}, {"$set": {"status": "cancelled"}}
+    cancelled = await client.post(
+        f"/api/bookings/{booked.json()['id']}/cancel", headers=user_headers
     )
+    assert cancelled.status_code == 200
 
     response = await client.delete(f"/api/events/{event_id}", headers=headers)
 
     assert response.status_code == 204
     # The cancelled booking keeps its snapshot, so it can still be shown (A6).
-    stored = await bookings.find_one({"_id": ObjectId(booked.json()["id"])})
-    assert stored is not None
-    assert stored["event"]["name"] == "Coldplay: Music of the Spheres"
+    mine = await client.get("/api/bookings/me", headers=user_headers)
+    (shown,) = mine.json()["items"]
+    assert (shown["id"], shown["status"]) == (booked.json()["id"], "cancelled")
+    assert shown["event"]["name"] == "Coldplay: Music of the Spheres"
