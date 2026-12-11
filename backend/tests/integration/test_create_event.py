@@ -62,3 +62,24 @@ async def test_unauthenticated_create_returns_401(client: AsyncClient, app: Fast
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "UNAUTHENTICATED"
     assert await app.state.database["events"].count_documents({}) == 0
+
+
+async def test_create_with_an_existing_code_in_another_case_returns_409(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+    first = await client.post(
+        "/api/events", json=event_payload(code="COLDPLAY-MUM-26"), headers=headers
+    )
+    assert first.status_code == 201
+
+    response = await client.post(
+        "/api/events", json=event_payload(code=" coldplay-mum-26 "), headers=headers
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"] == {
+        "code": "EVENT_CODE_TAKEN",
+        "message": "An event with code COLDPLAY-MUM-26 already exists.",
+    }
+    assert await app.state.database["events"].count_documents({}) == 1
