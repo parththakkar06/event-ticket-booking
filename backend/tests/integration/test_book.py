@@ -120,3 +120,16 @@ async def test_booking_a_sold_out_event_returns_409(client: AsyncClient, app: Fa
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "INSUFFICIENT_SEATS"
     assert await seats_left(app, event["id"]) == 0
+
+
+@pytest.mark.parametrize("event_id", ["6b1c2d63cb54e8327f1f9d5c", "not-an-object-id"])
+async def test_booking_an_unknown_event_returns_404(
+    client: AsyncClient, app: FastAPI, event_id: str
+) -> None:
+    user = await register_user(client)
+
+    response = await book(client, event_id, {"tickets": 1}, user["access_token"])
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "EVENT_NOT_FOUND"
+    assert await app.state.database["bookings"].count_documents({}) == 0
