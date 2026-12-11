@@ -13,7 +13,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from app.config import Settings
 from app.domain.errors import AdminOnly, Unauthenticated
 from app.domain.models import Role, User
-from app.domain.ports import Clock, PasswordHasher, TokenService
+from app.domain.ports import BookingRepository, Clock, PasswordHasher, TokenService
 from app.infrastructure.clock import SystemClock
 from app.infrastructure.mongo.booking_repository import MongoBookingRepository
 from app.infrastructure.mongo.event_repository import MongoEventRepository
@@ -92,8 +92,16 @@ def get_event_service(
     return EventService(MongoEventRepository(database), clock)
 
 
+def get_booking_repository(
+    database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
+) -> BookingRepository:
+    # Its own provider so fault-injection tests can wrap the real repository (07 §2).
+    return MongoBookingRepository(database)
+
+
 def get_booking_service(
     database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
+    bookings: Annotated[BookingRepository, Depends(get_booking_repository)],
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> BookingService:
-    return BookingService(MongoEventRepository(database), MongoBookingRepository(database), clock)
+    return BookingService(MongoEventRepository(database), bookings, clock)
