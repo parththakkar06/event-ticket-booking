@@ -68,3 +68,17 @@ async def test_my_bookings_paginate(client: AsyncClient, app: FastAPI, clock: Fr
     page = response.json()
     assert [booking["id"] for booking in page["items"]] == [booked[1]["id"]]
     assert (page["total"], page["limit"], page["offset"]) == (3, 1, 1)
+
+
+async def test_my_bookings_never_include_another_users(client: AsyncClient, app: FastAPI) -> None:
+    (event,) = await create_events(client, app, {})
+    asha = await register_user(client, email="asha@example.com")
+    ravi = await register_user(client, email="ravi@example.com")
+    ashas = await book(client, event["id"], 1, asha["access_token"])
+    await book(client, event["id"], 2, ravi["access_token"])
+
+    response = await client.get("/api/bookings/me", headers=auth_headers(asha["access_token"]))
+
+    page = response.json()
+    assert [booking["id"] for booking in page["items"]] == [ashas["id"]]
+    assert page["total"] == 1
