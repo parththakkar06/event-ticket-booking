@@ -128,7 +128,7 @@ backend/
 │   ├── api/
 │   │   ├── dependencies.py   # get_current_user, require_admin, service providers
 │   │   ├── errors.py         # error codes → HTTP status; exception handlers; envelope
-│   │   ├── middleware.py     # X-Request-ID
+│   │   ├── middleware.py     # X-Request-ID (X11, POLISH)
 │   │   ├── schemas/          # request and response models (auth, events, bookings, common)
 │   │   └── routers/          # health, auth, events, bookings
 │   └── scripts/
@@ -175,7 +175,7 @@ frontend/
 
 ## 4. Request lifecycle
 
-1. `RequestIdMiddleware` assigns `X-Request-ID` (or reuses a valid incoming one).
+1. `RequestIdMiddleware` assigns `X-Request-ID` (or reuses a valid incoming one). POLISH X11, built in Phase 8.
 2. CORS middleware checks the origin.
 3. FastAPI validates path, query and body against Pydantic schemas (`extra="forbid"`).
    Failures become `422 VALIDATION_ERROR` with `details`.
@@ -218,7 +218,7 @@ contract; `message` is for humans and may change.
     Pydantic's errors (field path joined with `.`).
   - Starlette `HTTPException` (unknown route, wrong method) → `NOT_FOUND` / `METHOD_NOT_ALLOWED`.
   - Any other `Exception` → 500 `INTERNAL_ERROR` with a generic message. The stack trace
-    is logged with the request id and never returned.
+    is logged (with the request id once X11 is built) and never returned.
 - Full code catalogue: [04-api-contract.md §2](04-api-contract.md#2-error-codes).
 
 ### Frontend
@@ -301,7 +301,7 @@ invalid values stop the app at startup. See [08-deployment.md §4](08-deployment
    change succeed or fail together"). The service says where it starts and ends; the
    Mongo details stay in `MongoUnitOfWork`.
 3. **What happens if a service throws an unexpected exception?**
-   The transaction aborts, the global handler logs the stack trace with the request id,
+   The transaction aborts, the global handler logs the stack trace (with the request id once X11 is built),
    and the client gets a 500 `INTERNAL_ERROR` envelope with no internals.
 4. **Why not raise `HTTPException` in services? It's less code.**
    It ties business rules to HTTP and spreads status codes across files. One mapping

@@ -177,7 +177,7 @@ Run after the first deploy and before submitting.
 
 | Concern | Approach |
 |---|---|
-| Logs | Render log stream; every line has the request id; 500s include the stack trace |
+| Logs | Render log stream; every line has the request id once X11 is built; 500s include the stack trace |
 | Health | Render's health check on `/api/health`; Atlas cluster metrics |
 | Rollback (API) | Render dashboard → previous deploy → Rollback |
 | Rollback (SPA) | Vercel → previous deployment → Instant Rollback |

@@ -15,10 +15,13 @@ Passwords need a slow, modern hash. `passlib` is unmaintained and breaks with re
 
 ## Decision
 
-Use `PasswordHash.recommended()` (Argon2id) behind a `PasswordHasher` protocol. Use `verify_and_update` to rehash on login when parameters change. Verify against a dummy hash for unknown emails.
+Use `PasswordHash.recommended()` (Argon2id) behind a `PasswordHasher` protocol. Verify against a dummy hash for unknown emails.
 
 ## Consequences
 
 - Memory-hard hashing; no 72-byte truncation.
 - One small dependency, the one FastAPI's docs now use.
 - Tests can swap in a cheap hasher through the protocol if the suite slows.
+- **Future work:** rehash on login with pwdlib's `verify_and_update` when the Argon2
+  parameters change. Not built: no requirement needs it, and testing it means changing
+  the parameters between hashing and login.

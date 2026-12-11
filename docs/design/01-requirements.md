@@ -89,17 +89,18 @@ and the test plan ([07](07-test-plan.md)) refer to them.
 | R43 | Cancel uses a conditional update (`confirmed` → `cancelled`) so two concurrent cancels return seats once | POLISH | keep |
 | R44 | Creating an event requires `starts_at` in the future (same as update) | POLISH | keep |
 | R45 | JWT carries only the user id; role read from the DB on each request; short expiry; no refresh tokens | POLISH | keep |
-| R46 | Rate-limit login and register | POLISH | 4 |
+| R46 | Rate-limit login and register | POLISH | 5 |
 | X1 | No overselling under concurrent requests | POLISH | keep |
-| X2 | Offset pagination on list, search and my bookings | POLISH | 5 |
+| X2 | Offset pagination on list, search and my bookings | POLISH | 6 |
 | X3 | CI (GitHub Actions): lint, type-check, tests, build | POLISH | keep |
 | X4 | Docker Compose for local development (Mongo replica set, API) | POLISH | keep |
-| X5 | Optional `Idempotency-Key` header on booking | POLISH | 2 |
+| X5 | Optional `Idempotency-Key` header on booking | POLISH | 3 |
 | X6 | "Waking up the server" UI state backed by `GET /api/health` | POLISH | keep |
-| X7 | Content-Security-Policy and security headers on the SPA | POLISH | 6 |
-| X8 | MongoDB `$jsonSchema` collection validators for core invariants | POLISH | 3 |
-| X9 | TypeScript API types generated from OpenAPI, with a CI drift check | POLISH | 1 (drift check only) |
+| X7 | Content-Security-Policy and security headers on the SPA | POLISH | 7 |
+| X8 | MongoDB `$jsonSchema` collection validators for core invariants | POLISH | 4 |
+| X9 | TypeScript API types generated from OpenAPI, with a CI drift check | POLISH | 2 (drift check only) |
 | X10 | Added endpoints: `GET /api/auth/me`, `GET /api/health`, `GET /api/events/:id` | POLISH | keep |
+| X11 | `X-Request-ID` on every response, and in log lines | POLISH | 1 |
 
 ---
 
@@ -161,7 +162,7 @@ Part B defaults (accepted): monorepo `backend/` `frontend/` `docs/`; `uv`, `ruff
 `mypy --strict`, `pytest` + `pytest-asyncio` + `httpx.AsyncClient`; Vite, TS strict,
 ESLint, Prettier, Vitest; `pydantic-settings` failing fast; FastAPI `Depends` wired in one
 place; injected `Clock`; `ensure_indexes()` at startup; ObjectId as string, malformed id →
-the resource's 404 code; HS256 via `PyJWT`; stdout logs with `X-Request-ID`; GitHub
+the resource's 404 code; HS256 via `PyJWT`; stdout logs (with `X-Request-ID` once X11 is built); GitHub
 Actions with a test-report artifact.
 
 ---
@@ -172,12 +173,13 @@ If time runs short, cut from the top. Each cut is independent of the ones below 
 
 | Rank | Item | What remains if cut | Cost to build |
 |---|---|---|---|
-| 1 | X9 drift check (CI step only) | Types still generated; drift caught by review | ~15 min |
-| 2 | X5 `Idempotency-Key` | UI pending-state guard still stops double-clicks | ~1.5 h (index, two paths, 4 tests) |
-| 3 | X8 `$jsonSchema` validators | Conditional updates still prevent overselling | ~30 min |
-| 4 | R46 rate limiting | Argon2 cost still slows brute force | ~1 h (limiter, wiring, tests) |
-| 5 | X2 pagination | Fixed cap of 100 results, documented | ~1 h front and back |
-| 6 | X7 CSP and headers | React escaping only | ~15 min |
+| 1 | X11 `X-Request-ID` | Logs without a per-request id; errors still logged with their stack trace | ~30 min |
+| 2 | X9 drift check (CI step only) | Types still generated; drift caught by review | ~15 min |
+| 3 | X5 `Idempotency-Key` | UI pending-state guard still stops double-clicks | ~1.5 h (index, two paths, 4 tests) |
+| 4 | X8 `$jsonSchema` validators | Conditional updates still prevent overselling | ~30 min |
+| 5 | R46 rate limiting | Argon2 cost still slows brute force | ~1 h (limiter, wiring, tests) |
+| 6 | X2 pagination | Fixed cap of 100 results, documented | ~1 h front and back |
+| 7 | X7 CSP and headers | React escaping only | ~15 min |
 
 **Where this differs from your suggested order, and why**
 
@@ -188,8 +190,10 @@ If time runs short, cut from the top. Each cut is independent of the ones below 
 - **Validators before rate limiting.** The validators duplicate a guarantee the
   conditional update already gives. Rate limiting is the only control for R46,
   which you made a requirement.
-- **Pagination added at rank 5.** It changes the response shape of core endpoints, so
+- **Pagination added at rank 6.** It changes the response shape of core endpoints, so
   decide early. If cut, it must be cut before the frontend is built, not after.
+- **X-Request-ID added at rank 1** (during the build). Useful for tracing logs, but
+  nothing a user or reviewer sees depends on it.
 
 **Never cut:** X1, R42, R43 (the correctness this kata is really testing); X4 (the tests
 need a replica set); X3 (cheap, and it produces the R36 test report); R44, R45 (small,
@@ -250,6 +254,7 @@ verified by the checklist in [07 §6](07-test-plan.md#6-process-and-delivery-che
 | X8 | 03 §5 | T003 |
 | X9 | 02 §6; 08 §6 | CI drift step |
 | X10 | 04 | T001, T032, T065 |
+| X11 | 02 §4 | T006 |
 
 ---
 

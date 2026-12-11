@@ -240,6 +240,7 @@ then delete, **without a transaction**. T143 (Phase 7) forces the race that brea
 | T100 | I | Same key with different tickets → 409 `IDEMPOTENCY_KEY_REUSED` | X5 |
 | T101 | I | Without a key, two identical requests create two bookings | A19 |
 | T102 | I | 10 parallel requests with one key → one booking, seats decremented once | X5 |
+| T006 | I | Every response, errors included, carries `X-Request-ID`; a valid incoming one is reused | X11 |
 
 ## 5. Frontend tests
 

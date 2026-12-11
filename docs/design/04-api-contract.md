@@ -14,7 +14,7 @@ All paths from the PDF are kept exactly. Endpoints we added are marked **Additio
 | Money | Integer paise (`price_paise`), INR. `0` means free. |
 | Integers | JSON integers only. `2.5`, `"2"` and `true` are rejected for integer fields (strict validation). |
 | Pagination (X2) | Query `limit` (1–50, default 20) and `offset` (≥ 0, default 0). Response `{ "items": [...], "total": n, "limit": l, "offset": o }`. |
-| Headers | Every response carries `X-Request-ID`. 429 responses carry `Retry-After` (seconds). |
+| Headers | Every response carries `X-Request-ID` (POLISH X11, built last). 429 responses carry `Retry-After` (seconds). |
 | CORS | Allowed origins from `CORS_ORIGINS`; methods `GET, POST, PUT, DELETE`; request headers `Authorization, Content-Type, Idempotency-Key`; exposed `X-Request-ID, Retry-After`. No credentials (Bearer, not cookies). |
 
 ### Error envelope
@@ -130,7 +130,7 @@ Request:
 | Field | Rule |
 |---|---|
 | `name` | 1–100 chars after trim |
-| `email` | valid email, ≤ 254 chars; stored lowercased |
+| `email` | valid per email-validator (pydantic `EmailStr`), ≤ 254 chars; trimmed and stored lowercased |
 | `password` | 8–128 chars |
 
 Response **201**: Token response (role always `user`).
