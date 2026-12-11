@@ -84,3 +84,10 @@ async def test_search_by_date_range_includes_both_ends(client: AsyncClient, app:
     query = "date_from=2026-12-18T14:30:00Z&date_to=2026-12-20T13:30:00Z"
 
     assert await search(client, app, query) == ["HAMLET", "COLDPLAY"]
+
+
+async def test_search_by_price_range_in_paise(client: AsyncClient, app: FastAPI) -> None:
+    # PyCon costs exactly the minimum and the IPL final exactly the maximum.
+    query = "min_price_paise=150000&max_price_paise=250000"
+
+    assert await search(client, app, query) == ["PYCON", "IPL-FINAL"]
