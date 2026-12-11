@@ -31,6 +31,9 @@ class MongoBookingRepository:
         return _to_booking({**document, "_id": result.inserted_id})
 
     async def find_by_id(self, booking_id: str) -> Booking | None:
+        # A malformed id can't match any booking: "not found" (404), never 422.
+        if not ObjectId.is_valid(booking_id):
+            return None
         document = await self._bookings.find_one({"_id": ObjectId(booking_id)})
         return None if document is None else _to_booking(document)
 
