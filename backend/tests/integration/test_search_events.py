@@ -1,0 +1,62 @@
+from typing import Any
+
+from fastapi import FastAPI
+from httpx import AsyncClient
+
+from tests.integration.factories import auth_headers, event_payload, register_admin, register_user
+
+# Upcoming events relative to the frozen clock (2026-12-11 10:00 UTC).
+EVENTS: list[dict[str, Any]] = [
+    {
+        "code": "COLDPLAY",
+        "name": "Coldplay: Music of the Spheres",
+        "venue": "DY Patil Stadium, Navi Mumbai",
+        "category": "concert",
+        "starts_at": "2026-12-20T13:30:00Z",
+        "price_paise": 450000,
+    },
+    {
+        "code": "PYCON",
+        "name": "PyCon India",
+        "venue": "NIMHANS Convention Centre, Bengaluru",
+        "category": "conference",
+        "starts_at": "2026-12-14T04:00:00Z",
+        "price_paise": 150000,
+    },
+    {
+        "code": "IPL-FINAL",
+        "name": "IPL Final",
+        "venue": "Wankhede Stadium, Mumbai",
+        "category": "sports",
+        "starts_at": "2026-12-27T14:00:00Z",
+        "price_paise": 250000,
+    },
+    {
+        "code": "HAMLET",
+        "name": "Hamlet",
+        "venue": "Prithvi Theatre, Mumbai",
+        "category": "theatre",
+        "starts_at": "2026-12-18T14:30:00Z",
+        "price_paise": 0,
+    },
+]
+
+
+async def search(client: AsyncClient, app: FastAPI, query: str) -> list[str]:
+    """Create EVENTS, then return the codes a user's search finds, in order."""
+    admin_headers = auth_headers((await register_admin(client, app))["access_token"])
+    for overrides in EVENTS:
+        created = await client.post(
+            "/api/events", json=event_payload(**overrides), headers=admin_headers
+        )
+        assert created.status_code == 201, created.text
+    user_headers = auth_headers((await register_user(client))["access_token"])
+
+    response = await client.get(f"/api/events/search?{query}", headers=user_headers)
+
+    assert response.status_code == 200, response.text
+    return [event["code"] for event in response.json()["items"]]
+
+
+async def test_search_by_partial_name_ignoring_case(client: AsyncClient, app: FastAPI) -> None:
+    assert await search(client, app, "name=cOLDp") == ["COLDPLAY"]
