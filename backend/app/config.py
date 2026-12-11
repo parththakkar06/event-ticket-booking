@@ -20,6 +20,14 @@ class Settings(BaseSettings):
     jwt_secret: str
     jwt_expires_minutes: int = 60
 
+    @field_validator("jwt_secret")
+    @classmethod
+    def require_long_secret(cls, value: str) -> str:
+        # HS256 is only as strong as its key; 32 random bytes is the floor (06 §4).
+        if len(value.encode()) < 32:
+            raise ValueError("JWT_SECRET must be at least 32 bytes.")
+        return value
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def split_comma_separated(cls, value: object) -> object:
