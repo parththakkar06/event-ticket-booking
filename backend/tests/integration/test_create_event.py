@@ -100,3 +100,33 @@ async def test_create_with_starts_at_in_the_past_returns_422(
     assert error["code"] == "VALIDATION_ERROR"
     assert [detail["field"] for detail in error["details"]] == ["starts_at"]
     assert await app.state.database["events"].count_documents({}) == 0
+
+
+async def test_invalid_fields_return_422_with_one_detail_per_field(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+    body = event_payload(
+        code="x!",
+        name="   ",
+        category="opera",
+        starts_at="2026-12-20T19:00:00",
+        price_paise=2.5,
+        seats_available=0,
+    )
+    del body["venue"]
+
+    response = await client.post("/api/events", json=body, headers=headers)
+
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "VALIDATION_ERROR"
+    assert sorted(detail["field"] for detail in error["details"]) == [
+        "category",
+        "code",
+        "name",
+        "price_paise",
+        "seats_available",
+        "starts_at",
+        "venue",
+    ]
