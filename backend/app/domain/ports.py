@@ -93,8 +93,12 @@ class EventRepository(Protocol):
         """Upcoming events matching `search`, by starts_at then code, with the total."""
         ...
 
-    async def take_seats(self, event_id: str, tickets: int, now: datetime) -> None:
-        """Decrease seats_available by `tickets`."""
+    async def reserve_seats(self, event_id: str, tickets: int, now: datetime) -> Event | None:
+        """Take `tickets` seats only if that many are left and the event hasn't started.
+
+        Returns the updated event, or None if nothing matched (no such event,
+        started, or too few seats); the caller reads the event to tell which.
+        """
         ...
 
     async def delete(self, event_id: str) -> bool:

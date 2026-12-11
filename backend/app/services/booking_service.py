@@ -1,4 +1,6 @@
-from app.domain.errors import EventAlreadyStarted, EventNotFound, InsufficientSeats
+from datetime import datetime
+
+from app.domain.errors import DomainError, EventAlreadyStarted, EventNotFound, InsufficientSeats
 from app.domain.models import Booking, EventSnapshot, NewBooking, User
 from app.domain.ports import BookingRepository, Clock, EventRepository
 from app.domain.rules import total_price
@@ -12,15 +14,9 @@ class BookingService:
 
     async def book(self, user: User, event_id: str, tickets: int) -> Booking:
         now = self._clock.now()
-        event = await self._events.find_by_id(event_id)
+        event = await self._events.reserve_seats(event_id, tickets, now)
         if event is None:
-            raise EventNotFound("No event has this id.")
-        # Checked in the order 04 documents: not found, started, then seats.
-        if event.starts_at <= now:
-            raise EventAlreadyStarted("This event has already started.")
-        if event.seats_available < tickets:
-            raise InsufficientSeats(f"Only {event.seats_available} seats are left.")
-        await self._events.take_seats(event.id, tickets, now)
+            raise await self._rejection(event_id, tickets, now)
         return await self._bookings.add(
             NewBooking(
                 user_id=user.id,
@@ -32,3 +28,16 @@ class BookingService:
                 booked_at=now,
             )
         )
+
+    async def _rejection(self, event_id: str, tickets: int, now: datetime) -> DomainError:
+        """Why reserve_seats matched nothing, in the order 04 documents (05 §3).
+
+        Read after the fact, so seats may have changed since; the answer was
+        still true when the request was decided.
+        """
+        event = await self._events.find_by_id(event_id)
+        if event is None:
+            return EventNotFound("No event has this id.")
+        if event.starts_at <= now:
+            return EventAlreadyStarted("This event has already started.")
+        return InsufficientSeats(f"Only {event.seats_available} seats are left.")

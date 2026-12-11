@@ -144,11 +144,22 @@ class MongoEventRepository:
         if await self._events.count_documents({"_id": object_id}, limit=1):
             raise EventAlreadyStarted("This event has already started.")
 
-    async def take_seats(self, event_id: str, tickets: int, now: datetime) -> None:
-        await self._events.update_one(
-            {"_id": ObjectId(event_id)},
+    async def reserve_seats(self, event_id: str, tickets: int, now: datetime) -> Event | None:
+        object_id = _object_id(event_id)
+        if object_id is None:
+            return None
+        # The checks live in the filter, so check and decrement are one atomic
+        # operation: two requests for the last seats can't both match (05 §3).
+        document = await self._events.find_one_and_update(
+            {
+                "_id": object_id,
+                "seats_available": {"$gte": tickets},
+                "starts_at": {"$gt": now},
+            },
             {"$inc": {"seats_available": -tickets}, "$set": {"updated_at": now}},
+            return_document=ReturnDocument.AFTER,
         )
+        return None if document is None else _to_event(document)
 
     async def delete(self, event_id: str) -> bool:
         object_id = _object_id(event_id)
