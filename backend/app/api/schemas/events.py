@@ -9,6 +9,8 @@ from pydantic import (
     Field,
     StrictInt,
     StringConstraints,
+    ValidationInfo,
+    field_validator,
 )
 
 from app.domain.models import Category, Event, EventChanges, EventSearch, NewEvent
@@ -27,6 +29,8 @@ EventText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1
 # StrictInt: JSON integers only, so 2.5, "2" and true are rejected (04 §1).
 PricePaise = Annotated[StrictInt, Field(ge=0, le=10_000_000)]
 Seats = Annotated[StrictInt, Field(ge=1, le=100_000)]
+# Bounded so a search can't send an arbitrarily long pattern to the database (A21).
+SearchText = Annotated[str, StringConstraints(min_length=1, max_length=100)]
 
 
 class EventCreate(BaseModel):
@@ -102,13 +106,33 @@ class EventPage(BaseModel):
 class EventSearchQuery(BaseModel):
     """Search filters from the query string. Unknown parameters are ignored (04 §5)."""
 
-    name: str | None = None
-    venue: str | None = None
+    name: SearchText | None = None
+    venue: SearchText | None = None
     category: Category | None = None
     date_from: StartsAt | None = None
     date_to: StartsAt | None = None
     min_price_paise: int | None = None
     max_price_paise: int | None = None
+
+    # Each range is checked on its upper end, which is validated after the lower one
+    # (fields validate in declaration order), so the error names the field to fix.
+    @field_validator("date_to")
+    @classmethod
+    def _date_to_not_before_date_from(
+        cls, date_to: datetime | None, info: ValidationInfo
+    ) -> datetime | None:
+        date_from = info.data.get("date_from")
+        if date_to is not None and date_from is not None and date_to < date_from:
+            raise ValueError("Must not be before date_from.")
+        return date_to
+
+    @field_validator("max_price_paise")
+    @classmethod
+    def _max_not_below_min(cls, maximum: int | None, info: ValidationInfo) -> int | None:
+        minimum = info.data.get("min_price_paise")
+        if maximum is not None and minimum is not None and maximum < minimum:
+            raise ValueError("Must not be below min_price_paise.")
+        return maximum
 
     def to_search(self) -> EventSearch:
         return EventSearch(
