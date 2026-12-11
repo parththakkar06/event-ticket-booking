@@ -20,7 +20,7 @@ async def create_event(
     return EventResponse.from_event(event)
 
 
-@router.put("/{event_id}")
+@router.put("/{event_id}", dependencies=[Depends(require_admin)])
 async def update_event(
     event_id: str,
     body: EventUpdate,
