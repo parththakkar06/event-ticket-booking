@@ -180,3 +180,13 @@ async def test_a_later_price_change_does_not_change_the_booking(
     stored = await app.state.database["bookings"].find_one({"_id": ObjectId(booked.json()["id"])})
     assert stored is not None
     assert (stored["unit_price_paise"], stored["total_price_paise"]) == (450_000, 900_000)
+
+
+async def test_an_admin_can_book(client: AsyncClient, app: FastAPI) -> None:
+    event = await create_event(client, app)
+    admin_token = await login(client, "admin@example.com")
+
+    response = await book(client, event["id"], {"tickets": 1}, admin_token)
+
+    assert response.status_code == 201
+    assert await seats_left(app, event["id"]) == 119
