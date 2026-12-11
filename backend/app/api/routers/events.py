@@ -37,6 +37,13 @@ async def create_event(
     return EventResponse.from_event(event)
 
 
+@router.get("/{event_id}")
+async def get_event(
+    event_id: str, events: Annotated[EventService, Depends(get_event_service)]
+) -> EventResponse:
+    return EventResponse.from_event(await events.get(event_id))
+
+
 @router.put("/{event_id}", dependencies=[Depends(require_admin)])
 async def update_event(
     event_id: str,

@@ -59,6 +59,10 @@ class EventRepository(Protocol):
         """
         ...
 
+    async def find_by_id(self, event_id: str) -> Event | None:
+        """The event with this id, started or not; None if there is none."""
+        ...
+
     async def update(self, event_id: str, changes: EventChanges, now: datetime) -> Event | None:
         """Replace the editable fields; None if there is no such event.
 

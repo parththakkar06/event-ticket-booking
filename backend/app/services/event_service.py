@@ -15,6 +15,12 @@ class EventService:
         _require_future(new_event.starts_at, now)
         return await self._events.add(new_event, now=now)
 
+    async def get(self, event_id: str) -> Event:
+        event = await self._events.find_by_id(event_id)
+        if event is None:
+            raise EventNotFound("No event has this id.")
+        return event
+
     async def update(self, event_id: str, changes: EventChanges) -> Event:
         now = self._clock.now()
         _require_future(changes.starts_at, now)

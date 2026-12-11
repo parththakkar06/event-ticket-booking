@@ -72,6 +72,13 @@ class MongoEventRepository:
             raise _code_taken(new_event.code) from error
         return _to_event({**document, "_id": result.inserted_id})
 
+    async def find_by_id(self, event_id: str) -> Event | None:
+        object_id = _object_id(event_id)
+        if object_id is None:
+            return None
+        document = await self._events.find_one({"_id": object_id})
+        return None if document is None else _to_event(document)
+
     async def update(self, event_id: str, changes: EventChanges, now: datetime) -> Event | None:
         object_id = _object_id(event_id)
         if object_id is None:
