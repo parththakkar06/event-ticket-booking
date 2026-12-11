@@ -73,7 +73,9 @@ class MongoEventRepository:
         return _to_event({**document, "_id": result.inserted_id})
 
     async def update(self, event_id: str, changes: EventChanges, now: datetime) -> Event | None:
-        object_id = ObjectId(event_id)
+        object_id = _object_id(event_id)
+        if object_id is None:
+            return None
         try:
             # The start-time guard is part of the filter, so the check and the
             # write are one atomic operation (A7).
@@ -100,7 +102,9 @@ class MongoEventRepository:
         return _to_event(document)
 
     async def add_seats(self, event_id: str, seats: int, now: datetime) -> Event | None:
-        object_id = ObjectId(event_id)
+        object_id = _object_id(event_id)
+        if object_id is None:
+            return None
         # $inc on the server, so concurrent bookings and top-ups never lose a write;
         # the start-time guard is in the same filter (A7).
         document = await self._events.find_one_and_update(
@@ -120,8 +124,17 @@ class MongoEventRepository:
             raise EventAlreadyStarted("This event has already started.")
 
     async def delete(self, event_id: str) -> bool:
-        result = await self._events.delete_one({"_id": ObjectId(event_id)})
+        object_id = _object_id(event_id)
+        if object_id is None:
+            return False
+        result = await self._events.delete_one({"_id": object_id})
         return result.deleted_count == 1
+
+
+def _object_id(event_id: str) -> ObjectId | None:
+    # A malformed id can't match any event, so callers treat it as "not found"
+    # (404), never as a validation error (04 §1).
+    return ObjectId(event_id) if ObjectId.is_valid(event_id) else None
 
 
 def _code_taken(code: str) -> EventCodeTaken:
