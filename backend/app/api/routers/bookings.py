@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 
 from app.api.dependencies import get_booking_service, get_clock, get_current_user
-from app.api.paging import DEFAULT_LIMIT, DEFAULT_OFFSET
+from app.api.paging import DEFAULT_LIMIT, DEFAULT_OFFSET, Limit, Offset
 from app.api.schemas.bookings import BookingPage, BookingResponse, BookRequest
 from app.domain.models import Booking, User
 from app.domain.ports import Clock
@@ -31,15 +31,16 @@ async def my_bookings(
     user: Annotated[User, Depends(get_current_user)],
     bookings: Annotated[BookingService, Depends(get_booking_service)],
     clock: Annotated[Clock, Depends(get_clock)],
+    limit: Limit = DEFAULT_LIMIT,
+    offset: Offset = DEFAULT_OFFSET,
 ) -> BookingPage:
-    # Paging parameters arrive with T111.
-    items, total = await bookings.my_bookings(user, DEFAULT_LIMIT, DEFAULT_OFFSET)
+    items, total = await bookings.my_bookings(user, limit, offset)
     now = clock.now()
     return BookingPage(
         items=[_response(booking, now) for booking in items],
         total=total,
-        limit=DEFAULT_LIMIT,
-        offset=DEFAULT_OFFSET,
+        limit=limit,
+        offset=offset,
     )
 
 
