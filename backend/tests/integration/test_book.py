@@ -76,3 +76,21 @@ async def test_fewer_than_one_ticket_returns_422(
     assert response.status_code == 422
     assert [d["field"] for d in response.json()["error"]["details"]] == ["tickets"]
     assert await seats_left(app, event["id"]) == 120
+
+
+@pytest.mark.parametrize(
+    "body",
+    [{"tickets": 2.5}, {"tickets": "2"}, {"tickets": True}, {}],
+    ids=["fraction", "string", "boolean", "missing"],
+)
+async def test_tickets_that_are_not_a_json_integer_return_422(
+    client: AsyncClient, app: FastAPI, body: dict[str, Any]
+) -> None:
+    event = await create_event(client, app)
+    user = await register_user(client)
+
+    response = await book(client, event["id"], body, user["access_token"])
+
+    assert response.status_code == 422
+    assert [d["field"] for d in response.json()["error"]["details"]] == ["tickets"]
+    assert await seats_left(app, event["id"]) == 120
