@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status
 
-from app.api.dependencies import get_event_service, require_admin
+from app.api.dependencies import get_current_user, get_event_service, require_admin
 from app.api.schemas.events import AddSeats, EventCreate, EventPage, EventResponse, EventUpdate
 from app.domain.models import EventSearch
 from app.services.event_service import EventService
@@ -15,7 +15,7 @@ _DEFAULT_LIMIT = 20
 _DEFAULT_OFFSET = 0
 
 
-@router.get("")
+@router.get("", dependencies=[Depends(get_current_user)])
 async def list_events(events: Annotated[EventService, Depends(get_event_service)]) -> EventPage:
     items, total = await events.search(EventSearch(), _DEFAULT_LIMIT, _DEFAULT_OFFSET)
     return EventPage(
