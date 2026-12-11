@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.domain.errors import DomainError
+from app.domain.errors import DomainError, InvalidField
 
 # Routing failures raised by Starlette, expressed in our envelope.
 _ROUTING_ERRORS: dict[int, tuple[str, str]] = {
@@ -18,6 +18,7 @@ _ROUTING_ERRORS: dict[int, tuple[str, str]] = {
 
 # The one table deciding the HTTP status of each domain error code (02 §5).
 _DOMAIN_ERROR_STATUS: dict[str, int] = {
+    "VALIDATION_ERROR": 422,
     "UNAUTHENTICATED": 401,
     "INVALID_CREDENTIALS": 401,
     "ADMIN_ONLY": 403,
@@ -65,7 +66,10 @@ def register_exception_handlers(app: FastAPI) -> None:
         status_code = _DOMAIN_ERROR_STATUS[exc.code]
         # RFC 9110: every 401 must name the authentication scheme to use.
         headers = {"WWW-Authenticate": "Bearer"} if status_code == 401 else None
-        return error_response(status_code, exc.code, exc.message, headers)
+        details = None
+        if isinstance(exc, InvalidField):
+            details = [{"field": exc.field, "message": exc.field_message}]
+        return error_response(status_code, exc.code, exc.message, headers, details)
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(request: Request, exc: RequestValidationError) -> Response:

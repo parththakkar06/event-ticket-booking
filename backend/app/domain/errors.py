@@ -14,6 +14,20 @@ class DomainError(Exception):
         self.message = message
 
 
+class InvalidField(DomainError):
+    """A field that is well-formed but breaks a rule needing state, such as the clock.
+
+    Reported exactly like a schema validation error, so clients see one shape (04 §2).
+    """
+
+    code = "VALIDATION_ERROR"
+
+    def __init__(self, field: str, message: str) -> None:
+        super().__init__("The request has invalid fields.")
+        self.field = field
+        self.field_message = message
+
+
 class Unauthenticated(DomainError):
     code = "UNAUTHENTICATED"
 
