@@ -46,3 +46,18 @@ async def test_admin_updates_an_event(client: AsyncClient, app: FastAPI) -> None
         "price_paise": 500000,
         "seats_available": 120,
     }
+
+
+async def test_update_with_seats_available_returns_422(client: AsyncClient, app: FastAPI) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+    event = await create_event(client, headers)
+
+    response = await client.put(
+        f"/api/events/{event['id']}", json=update_payload(seats_available=500), headers=headers
+    )
+
+    assert response.status_code == 422
+    assert [d["field"] for d in response.json()["error"]["details"]] == ["seats_available"]
+    document = await app.state.database["events"].find_one({})
+    assert document is not None
+    assert (document["seats_available"], document["name"]) == (120, event["name"])
