@@ -130,3 +130,12 @@ async def test_invalid_fields_return_422_with_one_detail_per_field(
         "starts_at",
         "venue",
     ]
+
+
+async def test_a_free_event_can_be_created(client: AsyncClient, app: FastAPI) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+
+    response = await client.post("/api/events", json=event_payload(price_paise=0), headers=headers)
+
+    assert response.status_code == 201
+    assert response.json()["price_paise"] == 0
