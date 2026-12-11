@@ -111,8 +111,8 @@ class EventSearchQuery(BaseModel):
     category: Category | None = None
     date_from: StartsAt | None = None
     date_to: StartsAt | None = None
-    min_price_paise: int | None = None
-    max_price_paise: int | None = None
+    min_price_paise: Annotated[int, Field(ge=0)] | None = None
+    max_price_paise: Annotated[int, Field(ge=0)] | None = None
 
     # Each range is checked on its upper end, which is validated after the lower one
     # (fields validate in declaration order), so the error names the field to fix.
