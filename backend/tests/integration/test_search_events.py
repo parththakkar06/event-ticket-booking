@@ -1,5 +1,6 @@
 from typing import Any
 
+import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
@@ -116,3 +117,31 @@ async def test_an_operator_shaped_parameter_is_ignored(client: AsyncClient, app:
     # Unknown parameters are ignored (04 §5), so this is an unfiltered search,
     # not {"name": {"$ne": "x"}} reaching the database.
     assert await search(client, app, "name[$ne]=x") == ["PYCON", "HAMLET", "COLDPLAY", "IPL-FINAL"]
+
+
+@pytest.mark.parametrize(
+    ("query", "field"),
+    [
+        pytest.param(
+            "date_from=2026-12-20T00:00:00Z&date_to=2026-12-19T00:00:00Z",
+            "date_to",
+            id="inverted-dates",
+        ),
+        pytest.param(
+            "min_price_paise=500&max_price_paise=499", "max_price_paise", id="inverted-prices"
+        ),
+        pytest.param("name=" + "x" * 101, "name", id="long-name"),
+        pytest.param("venue=" + "x" * 101, "venue", id="long-venue"),
+    ],
+)
+async def test_inverted_ranges_and_overlong_text_return_422(
+    client: AsyncClient, query: str, field: str
+) -> None:
+    user_headers = auth_headers((await register_user(client))["access_token"])
+
+    response = await client.get(f"/api/events/search?{query}", headers=user_headers)
+
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "VALIDATION_ERROR"
+    assert [detail["field"] for detail in error["details"]] == [field]
