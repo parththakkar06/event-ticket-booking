@@ -39,7 +39,7 @@ async def delete_event(
     await events.delete(event_id)
 
 
-@router.post("/{event_id}/add-seats")
+@router.post("/{event_id}/add-seats", dependencies=[Depends(require_admin)])
 async def add_seats(
     event_id: str,
     body: AddSeats,
