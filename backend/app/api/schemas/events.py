@@ -90,3 +90,10 @@ class EventResponse(BaseModel):
             price_paise=event.price_paise,
             seats_available=event.seats_available,
         )
+
+
+class EventPage(BaseModel):
+    items: list[EventResponse]
+    total: int
+    limit: int
+    offset: int

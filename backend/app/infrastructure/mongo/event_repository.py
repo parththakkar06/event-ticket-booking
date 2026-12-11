@@ -117,6 +117,20 @@ class MongoEventRepository:
             return None
         return _to_event(document)
 
+    async def search(
+        self, search: EventSearch, now: datetime, limit: int, offset: int
+    ) -> tuple[list[Event], int]:
+        mongo_filter = build_search_filter(search, now)
+        # code breaks ties so the order, and therefore paging, is stable (04 §5).
+        cursor = (
+            self._events.find(mongo_filter)
+            .sort([("starts_at", 1), ("code", 1)])
+            .skip(offset)
+            .limit(limit)
+        )
+        events = [_to_event(document) async for document in cursor]
+        return events, await self._events.count_documents(mongo_filter)
+
     async def _raise_if_exists(self, object_id: ObjectId) -> None:
         # Called when a write guarded by "starts_at > now" matched nothing: either
         # the event doesn't exist (the caller returns None) or it has started.

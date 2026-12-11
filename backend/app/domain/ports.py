@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Protocol
 
-from app.domain.models import Event, EventChanges, NewEvent, Role, User
+from app.domain.models import Event, EventChanges, EventSearch, NewEvent, Role, User
 
 
 class Clock(Protocol):
@@ -72,6 +72,12 @@ class EventRepository(Protocol):
 
         Raises EventAlreadyStarted if the event has started (now >= starts_at).
         """
+        ...
+
+    async def search(
+        self, search: EventSearch, now: datetime, limit: int, offset: int
+    ) -> tuple[list[Event], int]:
+        """Upcoming events matching `search`, by starts_at then code, with the total."""
         ...
 
     async def delete(self, event_id: str) -> bool:

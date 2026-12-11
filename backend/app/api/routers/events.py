@@ -3,10 +3,27 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app.api.dependencies import get_event_service, require_admin
-from app.api.schemas.events import AddSeats, EventCreate, EventResponse, EventUpdate
+from app.api.schemas.events import AddSeats, EventCreate, EventPage, EventResponse, EventUpdate
+from app.domain.models import EventSearch
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events")
+
+
+# Page defaults from 04 §1; the query parameters arrive with T063.
+_DEFAULT_LIMIT = 20
+_DEFAULT_OFFSET = 0
+
+
+@router.get("")
+async def list_events(events: Annotated[EventService, Depends(get_event_service)]) -> EventPage:
+    items, total = await events.search(EventSearch(), _DEFAULT_LIMIT, _DEFAULT_OFFSET)
+    return EventPage(
+        items=[EventResponse.from_event(event) for event in items],
+        total=total,
+        limit=_DEFAULT_LIMIT,
+        offset=_DEFAULT_OFFSET,
+    )
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_admin)])

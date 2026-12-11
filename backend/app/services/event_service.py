@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.domain.errors import EventNotFound, InvalidField
-from app.domain.models import Event, EventChanges, NewEvent
+from app.domain.models import Event, EventChanges, EventSearch, NewEvent
 from app.domain.ports import Clock, EventRepository
 
 
@@ -28,6 +28,9 @@ class EventService:
         if event is None:
             raise EventNotFound("No event has this id.")
         return event
+
+    async def search(self, search: EventSearch, limit: int, offset: int) -> tuple[list[Event], int]:
+        return await self._events.search(search, self._clock.now(), limit, offset)
 
     async def delete(self, event_id: str) -> None:
         # The confirmed-bookings check (R10, A6) arrives with bookings (T056).
