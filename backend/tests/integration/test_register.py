@@ -52,3 +52,19 @@ async def test_register_with_a_role_field_returns_422_and_creates_no_user(
     assert error["message"] == "The request has invalid fields."
     assert [detail["field"] for detail in error["details"]] == ["role"]
     assert await app.state.database["users"].count_documents({}) == 0
+
+
+async def test_register_with_an_existing_email_in_another_case_returns_409(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    first = {"name": "Asha Rao", "email": "asha@example.com", "password": "correct horse 42"}
+    assert (await client.post("/api/auth/register", json=first)).status_code == 201
+
+    response = await client.post(
+        "/api/auth/register",
+        json={"name": "Asha Again", "email": " ASHA@Example.com ", "password": "another pass 42"},
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EMAIL_ALREADY_REGISTERED"
+    assert await app.state.database["users"].count_documents({}) == 1
