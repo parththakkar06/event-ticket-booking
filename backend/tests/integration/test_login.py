@@ -20,3 +20,18 @@ async def test_login_with_correct_credentials_returns_a_token_that_works(
     me = await client.get("/api/auth/me", headers=auth_headers(body["access_token"]))
     assert me.status_code == 200
     assert me.json()["id"] == registered["user"]["id"]
+
+
+async def test_login_with_a_wrong_password_returns_401_invalid_credentials(
+    client: AsyncClient,
+) -> None:
+    await register_user(client, email="asha@example.com")
+
+    response = await client.post(
+        "/api/auth/login", json={"email": "asha@example.com", "password": "wrong password"}
+    )
+
+    assert response.status_code == 401
+    assert response.json() == {
+        "error": {"code": "INVALID_CREDENTIALS", "message": "Incorrect email or password."}
+    }
