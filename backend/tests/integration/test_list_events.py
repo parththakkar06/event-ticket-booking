@@ -1,0 +1,41 @@
+from datetime import timedelta
+from typing import Any
+
+from fastapi import FastAPI
+from httpx import AsyncClient
+
+from tests.clock import FrozenClock
+from tests.integration.factories import auth_headers, event_payload, register_admin, register_user
+
+
+async def create_events(client: AsyncClient, app: FastAPI, *events: dict[str, Any]) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+    for overrides in events:
+        response = await client.post(
+            "/api/events", json=event_payload(**overrides), headers=headers
+        )
+        assert response.status_code == 201, response.text
+
+
+async def test_list_returns_only_upcoming_events_by_start_then_code(
+    client: AsyncClient, app: FastAPI, clock: FrozenClock
+) -> None:
+    # The frozen clock reads 2026-12-11 10:00 UTC.
+    await create_events(
+        client,
+        app,
+        {"code": "LATE", "starts_at": "2026-12-25T10:00:00Z"},
+        {"code": "SOON-B", "starts_at": "2026-12-15T10:00:00Z"},
+        {"code": "SOON-A", "starts_at": "2026-12-15T10:00:00Z"},
+        {"code": "STARTED", "starts_at": "2026-12-11T10:30:00Z"},
+    )
+    user_headers = auth_headers((await register_user(client))["access_token"])
+    # STARTED is now 15 minutes in the past; the token is still valid.
+    clock.advance(timedelta(minutes=45))
+
+    response = await client.get("/api/events", headers=user_headers)
+
+    assert response.status_code == 200
+    page = response.json()
+    assert [event["code"] for event in page["items"]] == ["SOON-A", "SOON-B", "LATE"]
+    assert (page["total"], page["limit"], page["offset"]) == (3, 20, 0)
