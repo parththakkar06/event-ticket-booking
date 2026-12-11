@@ -36,3 +36,21 @@ async def test_non_admin_cannot_create_an_event(client: AsyncClient, app: FastAP
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "ADMIN_ONLY"
     assert await app.state.database["events"].count_documents({}) == 0
+
+
+async def test_role_changes_apply_to_an_existing_token(client: AsyncClient, app: FastAPI) -> None:
+    user = await register_user(client)
+    headers = auth_headers(user["access_token"])
+    users = app.state.database["users"]
+
+    await users.update_one({"email": user["user"]["email"]}, {"$set": {"role": "admin"}})
+    promoted = await client.post("/api/events", json=event_payload(), headers=headers)
+
+    await users.update_one({"email": user["user"]["email"]}, {"$set": {"role": "user"}})
+    demoted = await client.post(
+        "/api/events", json=event_payload(code="OTHER-EVENT"), headers=headers
+    )
+
+    assert promoted.status_code == 201
+    assert demoted.status_code == 403
+    assert demoted.json()["error"]["code"] == "ADMIN_ONLY"
