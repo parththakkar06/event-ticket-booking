@@ -21,8 +21,8 @@ authorisation on the server, and stop the obvious abuse. We don't build an IAM s
 |---|---|
 | Format | JWT, HS256, signed with `JWT_SECRET` (≥ 32 random bytes, from the environment) via `PyJWT` |
 | Claims | `sub` (user id), `iat`, `exp`. **No role, no email** ([ADR-0007](adr/0007-jwt-carries-only-user-id.md)) |
-| Expiry | 60 minutes; 30 s leeway for clock skew. No refresh tokens |
-| Decode | `jwt.decode(token, secret, algorithms=["HS256"], options={"require": ["exp", "iat", "sub"]})`. The algorithm list is fixed, so `alg: none` and key-confusion tricks fail |
+| Expiry | 60 minutes; 30 s leeway for clock skew. No refresh tokens. Checked against the injected `Clock`: `JwtTokenService` sets `iat` and `exp` from `clock.now()` and rejects a token once `now >= exp + 30 s` |
+| Decode | `jwt.decode(token, secret, algorithms=["HS256"], options={"require": ["exp", "iat", "sub"], "verify_exp": False, "verify_iat": False})`, then the clock-based expiry check. The algorithm list is fixed, so `alg: none` and key-confusion tricks fail. PyJWT's own time checks are off because they read the system clock, so a test advancing the injected clock (T029) could never expire a token, and a frozen clock ahead of real time would make fresh tokens look issued in the future |
 | Per request | `get_current_user` decodes, then loads the user by `sub`. Missing user → 401. `require_admin` checks the **database** role → 403 |
 | Effect | Promoting or demoting an admin takes effect on the next request. Deleting a user revokes their token immediately |
 | Revocation | Not supported beyond deleting the user; tokens otherwise live until `exp`. Acceptable at 60 minutes |

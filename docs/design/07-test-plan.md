@@ -122,7 +122,7 @@ Tooling commits (`build:`, `chore:`, `ci:`): `uv` project, ruff, mypy, pytest co
 | T011 | U | Event create schema: offset-less datetime, unknown category, price < 0 or > 10 000 000, seats < 1 or > 100 000, unknown fields are rejected | R11 |
 | T012 | U | `total_price(unit_price_paise, tickets)` multiplies exactly; 0 price gives 0 | R16, A12 |
 | T014 | U | `can_cancel` is true only for confirmed bookings strictly before `starts_at` | R20, R28 |
-| T015 | U | Token service: round-trips `sub`; rejects expired, tampered, wrong-secret, `alg: none` and missing-claim tokens | R5 |
+| T015 | U | Token service: round-trips `sub`; rejects tokens expired by the injected clock, tampered, wrong-secret, `alg: none` and missing-claim tokens | R5 |
 | T016 | U | Search filter builder: escapes regex characters, case-insensitive, ANDs filters, always adds `starts_at > now` | R8, A21 |
 
 ### Phase 2: authentication
