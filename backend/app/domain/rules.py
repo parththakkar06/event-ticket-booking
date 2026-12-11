@@ -1,6 +1,9 @@
 """Pure business rules: no I/O, so they are unit-tested directly."""
 
 import re
+from datetime import datetime
+
+from app.domain.models import BookingStatus
 
 # [A-Z] covers ASCII letters only, so "É" (which upper() keeps) is refused.
 # Used with fullmatch rather than match + "$", because "$" also matches just
@@ -25,3 +28,7 @@ def total_price(unit_price_paise: int, tickets: int) -> int:
     Integer paise, so the result is exact (ADR-0018).
     """
     return unit_price_paise * tickets
+
+
+def can_cancel(status: BookingStatus, starts_at: datetime, now: datetime) -> bool:
+    raise NotImplementedError
