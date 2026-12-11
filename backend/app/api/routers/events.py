@@ -1,10 +1,17 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.dependencies import get_current_user, get_event_service, require_admin
 from app.api.paging import DEFAULT_LIMIT, DEFAULT_OFFSET, Limit, Offset
-from app.api.schemas.events import AddSeats, EventCreate, EventPage, EventResponse, EventUpdate
+from app.api.schemas.events import (
+    AddSeats,
+    EventCreate,
+    EventPage,
+    EventResponse,
+    EventSearchQuery,
+    EventUpdate,
+)
 from app.domain.models import EventSearch
 from app.services.event_service import EventService
 
@@ -35,6 +42,23 @@ async def create_event(
     event = await events.create(body.to_new_event())
     response.headers["Location"] = f"/api/events/{event.id}"
     return EventResponse.from_event(event)
+
+
+# Declared before /{event_id}, which would otherwise take "search" as an id.
+@router.get("/search", dependencies=[Depends(get_current_user)])
+async def search_events(
+    criteria: Annotated[EventSearchQuery, Query()],
+    events: Annotated[EventService, Depends(get_event_service)],
+    limit: Limit = DEFAULT_LIMIT,
+    offset: Offset = DEFAULT_OFFSET,
+) -> EventPage:
+    items, total = await events.search(criteria.to_search(), limit, offset)
+    return EventPage(
+        items=[EventResponse.from_event(event) for event in items],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get("/{event_id}", dependencies=[Depends(get_current_user)])

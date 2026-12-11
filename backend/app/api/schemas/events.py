@@ -11,7 +11,7 @@ from pydantic import (
     StringConstraints,
 )
 
-from app.domain.models import Category, Event, EventChanges, NewEvent
+from app.domain.models import Category, Event, EventChanges, EventSearch, NewEvent
 from app.domain.rules import normalise_event_code
 
 
@@ -97,3 +97,12 @@ class EventPage(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class EventSearchQuery(BaseModel):
+    """Search filters from the query string. Unknown parameters are ignored (04 §5)."""
+
+    name: str | None = None
+
+    def to_search(self) -> EventSearch:
+        return EventSearch(name=self.name)
