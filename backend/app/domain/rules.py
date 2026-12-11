@@ -20,4 +20,8 @@ def normalise_event_code(raw: str) -> str:
 
 
 def total_price(unit_price_paise: int, tickets: int) -> int:
-    raise NotImplementedError
+    """Booking total, fixed at booking time from the price then (R16).
+
+    Integer paise, so the result is exact (ADR-0018).
+    """
+    return unit_price_paise * tickets
