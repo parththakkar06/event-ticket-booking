@@ -54,3 +54,10 @@ class BookingResponse(BaseModel):
             cancelled_at=booking.cancelled_at,
             can_cancel=can_cancel,
         )
+
+
+class BookingPage(BaseModel):
+    items: list[BookingResponse]
+    total: int
+    limit: int
+    offset: int

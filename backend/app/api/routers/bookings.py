@@ -3,7 +3,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 
 from app.api.dependencies import get_booking_service, get_clock, get_current_user
-from app.api.schemas.bookings import BookingResponse, BookRequest
+from app.api.paging import DEFAULT_LIMIT, DEFAULT_OFFSET
+from app.api.schemas.bookings import BookingPage, BookingResponse, BookRequest
 from app.domain.models import User
 from app.domain.ports import Clock
 from app.domain.rules import can_cancel
@@ -25,4 +26,24 @@ async def book(
     # rules against the live event.
     return BookingResponse.from_booking(
         booking, can_cancel(booking.status, booking.event.starts_at, clock.now())
+    )
+
+
+@router.get("/bookings/me")
+async def my_bookings(
+    user: Annotated[User, Depends(get_current_user)],
+    bookings: Annotated[BookingService, Depends(get_booking_service)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> BookingPage:
+    # Paging parameters arrive with T111.
+    items, total = await bookings.my_bookings(user, DEFAULT_LIMIT, DEFAULT_OFFSET)
+    now = clock.now()
+    return BookingPage(
+        items=[
+            BookingResponse.from_booking(b, can_cancel(b.status, b.event.starts_at, now))
+            for b in items
+        ],
+        total=total,
+        limit=DEFAULT_LIMIT,
+        offset=DEFAULT_OFFSET,
     )

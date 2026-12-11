@@ -133,6 +133,12 @@ class BookingRepository(Protocol):
         """Store a confirmed booking and return it with its id."""
         ...
 
+    async def list_for_user(
+        self, user_id: str, limit: int, offset: int
+    ) -> tuple[list[Booking], int]:
+        """The user's bookings, newest booked_at first, with the total count."""
+        ...
+
     async def has_confirmed_for_event(self, event_id: str) -> bool:
         """Whether any confirmed booking points at this event (A6)."""
         ...

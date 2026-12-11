@@ -50,6 +50,9 @@ class BookingService:
         except _ReservationRejected:
             raise await self._rejection(event_id, now) from None
 
+    async def my_bookings(self, user: User, limit: int, offset: int) -> tuple[list[Booking], int]:
+        return await self._bookings.list_for_user(user.id, limit, offset)
+
     async def _rejection(self, event_id: str, now: datetime) -> DomainError:
         """Why reserve_seats matched nothing, in the order 04 documents (05 §3).
 

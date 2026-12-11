@@ -28,6 +28,21 @@ class MongoBookingRepository:
         result = await self._bookings.insert_one(document, session=cast(AsyncClientSession, tx))
         return _to_booking({**document, "_id": result.inserted_id})
 
+    async def list_for_user(
+        self, user_id: str, limit: int, offset: int
+    ) -> tuple[list[Booking], int]:
+        mine = {"user_id": ObjectId(user_id)}
+        # _id breaks ties between bookings made in the same instant, so paging
+        # is stable.
+        cursor = (
+            self._bookings.find(mine)
+            .sort([("booked_at", -1), ("_id", -1)])
+            .skip(offset)
+            .limit(limit)
+        )
+        bookings = [_to_booking(document) async for document in cursor]
+        return bookings, await self._bookings.count_documents(mine)
+
     async def has_confirmed_for_event(self, event_id: str) -> bool:
         if not ObjectId.is_valid(event_id):
             return False
