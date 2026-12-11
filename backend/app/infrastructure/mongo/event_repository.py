@@ -172,10 +172,13 @@ class MongoEventRepository:
         )
         return None if document is None else _to_event(document)
 
-    async def return_seats(self, event_id: str, tickets: int, now: datetime) -> None:
+    async def return_seats(
+        self, event_id: str, tickets: int, now: datetime, tx: Transaction
+    ) -> None:
         await self._events.update_one(
             {"_id": ObjectId(event_id)},
             {"$inc": {"seats_available": tickets}, "$set": {"updated_at": now}},
+            session=cast(AsyncClientSession, tx),
         )
 
     async def delete(self, event_id: str) -> bool:

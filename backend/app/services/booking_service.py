@@ -72,12 +72,17 @@ class BookingService:
         event = await self._events.find_by_id(booking.event_id)
         if event is not None and event.starts_at <= now:
             raise EventAlreadyStarted("This event has already started.")
-        cancelled = await self._bookings.mark_cancelled(booking_id, now)
-        if cancelled is None:
-            # Someone else's cancel won between our read and this write.
-            raise BookingAlreadyCancelled("This booking is already cancelled.")
-        await self._events.return_seats(booking.event_id, booking.tickets, now)
-        return cancelled
+
+        async def work(tx: Transaction) -> Booking:
+            # The status change and the seat return commit together (R42).
+            cancelled = await self._bookings.mark_cancelled(booking_id, now, tx)
+            if cancelled is None:
+                # Someone else's cancel won between our read and this write.
+                raise BookingAlreadyCancelled("This booking is already cancelled.")
+            await self._events.return_seats(cancelled.event_id, cancelled.tickets, now, tx)
+            return cancelled
+
+        return await self._uow.run(work)
 
     async def my_bookings(self, user: User, limit: int, offset: int) -> tuple[list[Booking], int]:
         return await self._bookings.list_for_user(user.id, limit, offset)

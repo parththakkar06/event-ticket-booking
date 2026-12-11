@@ -123,7 +123,9 @@ class EventRepository(Protocol):
         """
         ...
 
-    async def return_seats(self, event_id: str, tickets: int, now: datetime) -> None:
+    async def return_seats(
+        self, event_id: str, tickets: int, now: datetime, tx: Transaction
+    ) -> None:
         """Give `tickets` seats back to the event."""
         ...
 
@@ -139,7 +141,9 @@ class BookingRepository(Protocol):
 
     async def find_by_id(self, booking_id: str) -> Booking | None: ...
 
-    async def mark_cancelled(self, booking_id: str, now: datetime) -> Booking | None:
+    async def mark_cancelled(
+        self, booking_id: str, now: datetime, tx: Transaction
+    ) -> Booking | None:
         """Cancel the booking only if it is still confirmed, and return it; None if
         nothing matched."""
         ...
