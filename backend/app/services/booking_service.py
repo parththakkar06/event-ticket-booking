@@ -68,6 +68,10 @@ class BookingService:
             raise NotBookingOwner("Only the person who booked can cancel this booking.")
         if booking.status is BookingStatus.CANCELLED:
             raise BookingAlreadyCancelled("This booking is already cancelled.")
+        # The live event decides, never the booking's snapshot (R20, D5).
+        event = await self._events.find_by_id(booking.event_id)
+        if event is not None and event.starts_at <= now:
+            raise EventAlreadyStarted("This event has already started.")
         cancelled = await self._bookings.mark_cancelled(booking_id, now)
         if cancelled is None:
             raise BookingNotFound("No booking has this id.")
