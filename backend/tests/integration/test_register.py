@@ -106,3 +106,22 @@ async def test_register_rejects_an_invalid_field(
 
     assert response.status_code == 422
     assert [detail["field"] for detail in response.json()["error"]["details"]] == [field]
+
+
+async def test_password_is_stored_only_as_an_argon2id_hash(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    password = "correct horse 42"
+    response = await client.post(
+        "/api/auth/register",
+        json={"name": "Asha Rao", "email": "asha@example.com", "password": password},
+    )
+
+    stored = await app.state.database["users"].find_one({"email": "asha@example.com"})
+    assert stored is not None
+    assert stored["password_hash"].startswith("$argon2id$")
+    assert password not in str(stored)
+    # Neither the password nor its hash ever leaves the API.
+    assert password not in response.text
+    assert stored["password_hash"] not in response.text
+    assert "password" not in response.text
