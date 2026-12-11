@@ -9,19 +9,16 @@ from app.config import Settings
 from app.infrastructure.mongo.client import create_client
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings) -> FastAPI:
     """Composition root: the one place that wires concrete implementations."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        # Settings are read here rather than at import time, so importing this
-        # module (tests, the OpenAPI export) never needs a configured environment.
-        resolved = settings if settings is not None else Settings()
-        client = create_client(resolved)
+        client = create_client(settings)
         # Fail the startup, and so Render's health check, if the database is unreachable.
         await client.admin.command("ping")
         app.state.mongo_client = client
-        app.state.database = client[resolved.mongodb_db]
+        app.state.database = client[settings.mongodb_db]
         try:
             yield
         finally:
@@ -33,4 +30,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     return application
 
 
-app = create_app()
+def create_app_from_environment() -> FastAPI:
+    """Zero-argument factory for `uvicorn --factory`, which can't pass settings.
+
+    Settings() raises on missing or invalid values, so a misconfigured process
+    stops before it serves anything.
+    """
+    return create_app(Settings())

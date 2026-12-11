@@ -20,4 +20,4 @@ EXPOSE 8000
 
 # No --proxy-headers: the rate limiter reads X-Forwarded-For itself, taking only
 # the rightmost entry (06 §5). Shell form so Render's $PORT is expanded.
-CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
+CMD uvicorn --factory app.main:create_app_from_environment --host 0.0.0.0 --port ${PORT:-8000}
