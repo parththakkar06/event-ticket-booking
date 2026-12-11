@@ -51,3 +51,20 @@ async def test_my_bookings_newest_first_with_snapshot_and_can_cancel(
     page = response.json()
     assert page["items"] == [{**second, "can_cancel": True}, {**first, "can_cancel": False}]
     assert (page["total"], page["limit"], page["offset"]) == (2, 20, 0)
+
+
+async def test_my_bookings_paginate(client: AsyncClient, app: FastAPI, clock: FrozenClock) -> None:
+    (event,) = await create_events(client, app, {})
+    user = await register_user(client)
+    booked = []
+    for tickets in (1, 2, 3):
+        booked.append(await book(client, event["id"], tickets, user["access_token"]))
+        clock.advance(timedelta(minutes=1))
+
+    response = await client.get(
+        "/api/bookings/me?limit=1&offset=1", headers=auth_headers(user["access_token"])
+    )
+
+    page = response.json()
+    assert [booking["id"] for booking in page["items"]] == [booked[1]["id"]]
+    assert (page["total"], page["limit"], page["offset"]) == (3, 1, 1)
