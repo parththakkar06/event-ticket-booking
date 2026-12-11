@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from fastapi import FastAPI
 from httpx import AsyncClient
 
 DEFAULT_PASSWORD = "correct horse 42"
@@ -24,3 +25,33 @@ async def register_user(
 
 def auth_headers(access_token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {access_token}"}
+
+
+async def register_admin(
+    client: AsyncClient, app: FastAPI, email: str = "admin@example.com"
+) -> dict[str, Any]:
+    """Register a user, then promote them in the database, as the CLI script would (A1).
+
+    The token stays valid after promotion: the role is read from the database on
+    every request (R45).
+    """
+    registered = await register_user(client, email=email, name="Admin")
+    await app.state.database["users"].update_one(
+        {"email": registered["user"]["email"]}, {"$set": {"role": "admin"}}
+    )
+    return registered
+
+
+def event_payload(**overrides: Any) -> dict[str, Any]:
+    """A valid create-event body, starting after the frozen test clock's now."""
+    payload: dict[str, Any] = {
+        "code": "coldplay-mum-26",
+        "name": "Coldplay: Music of the Spheres",
+        "venue": "DY Patil Stadium, Navi Mumbai",
+        "category": "concert",
+        "starts_at": "2026-12-20T19:00:00+05:30",
+        "price_paise": 450000,
+        "seats_available": 120,
+    }
+    payload.update(overrides)
+    return payload
