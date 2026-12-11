@@ -23,6 +23,8 @@ async def test_protected_endpoint_without_a_bearer_token_returns_401(
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "UNAUTHENTICATED"
+    # RFC 9110: a 401 names the scheme the client should use.
+    assert response.headers.get("www-authenticate") == "Bearer"
 
 
 async def test_expired_token_returns_401(client: AsyncClient, clock: FrozenClock) -> None:
