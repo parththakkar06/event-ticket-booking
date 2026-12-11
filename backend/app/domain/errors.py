@@ -26,5 +26,9 @@ class InvalidCredentials(DomainError):
     code = "INVALID_CREDENTIALS"
 
 
+class EventCodeTaken(DomainError):
+    code = "EVENT_CODE_TAKEN"
+
+
 class EmailAlreadyRegistered(DomainError):
     code = "EMAIL_ALREADY_REGISTERED"

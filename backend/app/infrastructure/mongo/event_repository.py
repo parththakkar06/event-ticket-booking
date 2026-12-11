@@ -3,7 +3,9 @@ from datetime import datetime
 from typing import Any
 
 from pymongo.asynchronous.database import AsyncDatabase
+from pymongo.errors import DuplicateKeyError
 
+from app.domain.errors import EventCodeTaken
 from app.domain.models import Category, Event, EventSearch, NewEvent
 
 
@@ -62,7 +64,11 @@ class MongoEventRepository:
             "created_at": now,
             "updated_at": now,
         }
-        result = await self._events.insert_one(document)
+        try:
+            result = await self._events.insert_one(document)
+        except DuplicateKeyError as error:
+            # uniq_code is the only unique index on events besides _id.
+            raise EventCodeTaken(f"An event with code {new_event.code} already exists.") from error
         return _to_event({**document, "_id": result.inserted_id})
 
 

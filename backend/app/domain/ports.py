@@ -53,5 +53,8 @@ class UserRepository(Protocol):
 
 class EventRepository(Protocol):
     async def add(self, new_event: NewEvent, now: datetime) -> Event:
-        """Insert an event and return it with its new id."""
+        """Insert an event and return it with its new id.
+
+        Raises EventCodeTaken if the (normalised) code is taken.
+        """
         ...
