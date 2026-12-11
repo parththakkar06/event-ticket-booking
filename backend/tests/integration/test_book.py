@@ -1,5 +1,6 @@
 from typing import Any
 
+import pytest
 from bson import ObjectId
 from fastapi import FastAPI
 from httpx import AsyncClient
@@ -57,3 +58,21 @@ async def test_book_two_tickets(client: AsyncClient, app: FastAPI) -> None:
     stored = await app.state.database["bookings"].find_one({"_id": ObjectId(booking["id"])})
     assert stored is not None
     assert stored["user_id"] == ObjectId(user["user"]["id"])
+
+
+async def book(client: AsyncClient, event_id: str, body: Any, token: str) -> Any:
+    return await client.post(f"/api/events/{event_id}/book", json=body, headers=auth_headers(token))
+
+
+@pytest.mark.parametrize("tickets", [0, -1])
+async def test_fewer_than_one_ticket_returns_422(
+    client: AsyncClient, app: FastAPI, tickets: int
+) -> None:
+    event = await create_event(client, app)
+    user = await register_user(client)
+
+    response = await book(client, event["id"], {"tickets": tickets}, user["access_token"])
+
+    assert response.status_code == 422
+    assert [d["field"] for d in response.json()["error"]["details"]] == ["tickets"]
+    assert await seats_left(app, event["id"]) == 120
