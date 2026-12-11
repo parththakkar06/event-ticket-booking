@@ -54,3 +54,11 @@ async def test_role_changes_apply_to_an_existing_token(client: AsyncClient, app:
     assert promoted.status_code == 201
     assert demoted.status_code == 403
     assert demoted.json()["error"]["code"] == "ADMIN_ONLY"
+
+
+async def test_unauthenticated_create_returns_401(client: AsyncClient, app: FastAPI) -> None:
+    response = await client.post("/api/events", json=event_payload())
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "UNAUTHENTICATED"
+    assert await app.state.database["events"].count_documents({}) == 0
