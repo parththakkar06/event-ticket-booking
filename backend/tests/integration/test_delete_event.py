@@ -13,8 +13,9 @@ async def test_admin_deletes_an_event_without_bookings(client: AsyncClient, app:
 
     assert response.status_code == 204
     assert response.content == b""
-    # GET /api/events/{id} arrives in Phase 4 (T065); until then, check the store.
-    assert await app.state.database["events"].count_documents({}) == 0
+    after = await client.get(f"/api/events/{event_id}", headers=headers)
+    assert after.status_code == 404
+    assert after.json()["error"]["code"] == "EVENT_NOT_FOUND"
 
 
 async def test_non_admin_delete_returns_403(client: AsyncClient, app: FastAPI) -> None:
