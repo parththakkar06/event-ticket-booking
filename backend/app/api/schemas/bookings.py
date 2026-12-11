@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.domain.models import Booking, BookingStatus, Category
 
@@ -8,7 +8,7 @@ from app.domain.models import Booking, BookingStatus, Category
 class BookRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    tickets: int
+    tickets: int = Field(ge=1)
 
 
 class EventSnapshotResponse(BaseModel):
