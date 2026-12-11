@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app.api.dependencies import get_event_service, require_admin
-from app.api.schemas.events import EventCreate, EventResponse, EventUpdate
+from app.api.schemas.events import AddSeats, EventCreate, EventResponse, EventUpdate
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events")
@@ -37,3 +37,12 @@ async def delete_event(
     events: Annotated[EventService, Depends(get_event_service)],
 ) -> None:
     await events.delete(event_id)
+
+
+@router.post("/{event_id}/add-seats")
+async def add_seats(
+    event_id: str,
+    body: AddSeats,
+    events: Annotated[EventService, Depends(get_event_service)],
+) -> EventResponse:
+    return EventResponse.from_event(await events.add_seats(event_id, body.seats))

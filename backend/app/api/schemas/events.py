@@ -62,6 +62,12 @@ class EventUpdate(BaseModel):
         return EventChanges(**self.model_dump())
 
 
+class AddSeats(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    seats: Seats
+
+
 class EventResponse(BaseModel):
     id: str
     code: str

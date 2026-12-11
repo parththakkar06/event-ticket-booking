@@ -101,6 +101,15 @@ class MongoEventRepository:
             return None
         return _to_event(document)
 
+    async def add_seats(self, event_id: str, seats: int, now: datetime) -> Event | None:
+        # $inc on the server, so concurrent bookings and top-ups never lose a write.
+        document = await self._events.find_one_and_update(
+            {"_id": ObjectId(event_id)},
+            {"$inc": {"seats_available": seats}, "$set": {"updated_at": now}},
+            return_document=ReturnDocument.AFTER,
+        )
+        return None if document is None else _to_event(document)
+
     async def delete(self, event_id: str) -> bool:
         result = await self._events.delete_one({"_id": ObjectId(event_id)})
         return result.deleted_count == 1
