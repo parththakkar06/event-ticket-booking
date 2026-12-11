@@ -107,6 +107,8 @@ class EventSearchQuery(BaseModel):
     category: Category | None = None
     date_from: StartsAt | None = None
     date_to: StartsAt | None = None
+    min_price_paise: int | None = None
+    max_price_paise: int | None = None
 
     def to_search(self) -> EventSearch:
         return EventSearch(
@@ -115,4 +117,6 @@ class EventSearchQuery(BaseModel):
             category=self.category,
             date_from=self.date_from,
             date_to=self.date_to,
+            min_price_paise=self.min_price_paise,
+            max_price_paise=self.max_price_paise,
         )
