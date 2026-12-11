@@ -20,3 +20,8 @@ class EventService:
         if event is None:
             raise EventNotFound("No event has this id.")
         return event
+
+    async def delete(self, event_id: str) -> None:
+        # The confirmed-bookings check (R10, A6) arrives with bookings (T056).
+        if not await self._events.delete(event_id):
+            raise EventNotFound("No event has this id.")

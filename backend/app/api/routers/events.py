@@ -27,3 +27,11 @@ async def update_event(
     events: Annotated[EventService, Depends(get_event_service)],
 ) -> EventResponse:
     return EventResponse.from_event(await events.update(event_id, body.to_changes()))
+
+
+@router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_event(
+    event_id: str,
+    events: Annotated[EventService, Depends(get_event_service)],
+) -> None:
+    await events.delete(event_id)

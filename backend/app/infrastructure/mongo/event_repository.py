@@ -101,6 +101,10 @@ class MongoEventRepository:
             return None
         return _to_event(document)
 
+    async def delete(self, event_id: str) -> bool:
+        result = await self._events.delete_one({"_id": ObjectId(event_id)})
+        return result.deleted_count == 1
+
 
 def _code_taken(code: str) -> EventCodeTaken:
     # uniq_code is the only unique index on events besides _id, so a

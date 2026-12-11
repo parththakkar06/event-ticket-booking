@@ -66,3 +66,7 @@ class EventRepository(Protocol):
         EventCodeTaken if the new code belongs to another event.
         """
         ...
+
+    async def delete(self, event_id: str) -> bool:
+        """Remove the event; False if there was no such event."""
+        ...
