@@ -1,3 +1,4 @@
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -5,7 +6,14 @@ from bson import ObjectId
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from tests.integration.factories import auth_headers, event_payload, register_admin, register_user
+from tests.clock import FrozenClock
+from tests.integration.factories import (
+    auth_headers,
+    event_payload,
+    login,
+    register_admin,
+    register_user,
+)
 
 
 async def create_event(client: AsyncClient, app: FastAPI, **overrides: Any) -> Any:
@@ -132,4 +140,22 @@ async def test_booking_an_unknown_event_returns_404(
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "EVENT_NOT_FOUND"
+    assert await app.state.database["bookings"].count_documents({}) == 0
+
+
+async def test_booking_a_started_event_returns_409(
+    client: AsyncClient, app: FastAPI, clock: FrozenClock
+) -> None:
+    event = await create_event(client, app)  # starts 2026-12-20 13:30 UTC
+    user = await register_user(client)
+    # Exactly at the start counts as started (A7). The jump also expires the
+    # first token, so log in again.
+    clock.advance(timedelta(days=9, hours=3, minutes=30))
+    token = await login(client, user["user"]["email"])
+
+    response = await book(client, event["id"], {"tickets": 1}, token)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_ALREADY_STARTED"
+    assert await seats_left(app, event["id"]) == 120
     assert await app.state.database["bookings"].count_documents({}) == 0
