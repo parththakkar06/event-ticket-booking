@@ -77,3 +77,10 @@ async def test_search_by_an_unknown_category_returns_422(client: AsyncClient) ->
 
     assert response.status_code == 422
     assert [d["field"] for d in response.json()["error"]["details"]] == ["category"]
+
+
+async def test_search_by_date_range_includes_both_ends(client: AsyncClient, app: FastAPI) -> None:
+    # Hamlet starts exactly at date_from and Coldplay exactly at date_to.
+    query = "date_from=2026-12-18T14:30:00Z&date_to=2026-12-20T13:30:00Z"
+
+    assert await search(client, app, query) == ["HAMLET", "COLDPLAY"]
