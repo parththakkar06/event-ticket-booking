@@ -29,6 +29,10 @@ class PasswordHasher(Protocol):
         """A salted, slow hash of `password`, safe to store."""
         ...
 
+    def verify(self, password: str, password_hash: str) -> bool:
+        """Whether `password` matches a hash made by `hash`."""
+        ...
+
 
 class UserRepository(Protocol):
     async def add(
@@ -38,4 +42,10 @@ class UserRepository(Protocol):
 
         Raises EmailAlreadyRegistered if the (lowercased) email is taken.
         """
+        ...
+
+    async def find_by_email(self, email: str) -> User | None: ...
+
+    async def find_by_id(self, user_id: str) -> User | None:
+        """None for an unknown or malformed id."""
         ...

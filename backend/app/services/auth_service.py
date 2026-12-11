@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from app.domain.errors import InvalidCredentials, Unauthenticated
 from app.domain.models import Role, User
 from app.domain.ports import Clock, PasswordHasher, TokenService, UserRepository
 
@@ -35,3 +36,17 @@ class AuthService:
             now=self._clock.now(),
         )
         return Authenticated(user=user, access_token=self._tokens.issue(user.id))
+
+    async def login(self, email: str, password: str) -> Authenticated:
+        user = await self._users.find_by_email(email)
+        # One error for both cases, so the response doesn't reveal which emails exist.
+        if user is None or not self._hasher.verify(password, user.password_hash):
+            raise InvalidCredentials("Incorrect email or password.")
+        return Authenticated(user=user, access_token=self._tokens.issue(user.id))
+
+    async def current_user(self, access_token: str) -> User:
+        """The user a token belongs to, loaded fresh so role changes apply at once (R45)."""
+        user = await self._users.find_by_id(self._tokens.subject(access_token))
+        if user is None:
+            raise Unauthenticated("The account for this token no longer exists.")
+        return user

@@ -32,6 +32,14 @@ class RegisterRequest(BaseModel):
     password: NewPassword
 
 
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    email: Email
+    # Same upper bound as registration: never hash huge input.
+    password: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+
+
 class UserResponse(BaseModel):
     id: str
     name: str

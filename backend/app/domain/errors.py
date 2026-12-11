@@ -18,5 +18,9 @@ class Unauthenticated(DomainError):
     code = "UNAUTHENTICATED"
 
 
+class InvalidCredentials(DomainError):
+    code = "INVALID_CREDENTIALS"
+
+
 class EmailAlreadyRegistered(DomainError):
     code = "EMAIL_ALREADY_REGISTERED"

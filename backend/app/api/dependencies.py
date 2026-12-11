@@ -7,9 +7,11 @@ get_clock with a FrozenClock).
 from typing import Annotated, Any, cast
 
 from fastapi import Depends, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import Settings
+from app.domain.models import User
 from app.domain.ports import Clock, PasswordHasher, TokenService
 from app.infrastructure.clock import SystemClock
 from app.infrastructure.mongo.user_repository import MongoUserRepository
@@ -49,3 +51,10 @@ def get_auth_service(
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> AuthService:
     return AuthService(MongoUserRepository(database), hasher, tokens, clock)
+
+
+async def get_current_user(
+    credentials: Annotated[HTTPAuthorizationCredentials, Depends(HTTPBearer())],
+    auth: Annotated[AuthService, Depends(get_auth_service)],
+) -> User:
+    return await auth.current_user(credentials.credentials)

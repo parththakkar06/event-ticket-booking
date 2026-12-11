@@ -2,9 +2,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.dependencies import get_auth_service, get_settings
-from app.api.schemas.auth import RegisterRequest, TokenResponse, UserResponse
+from app.api.dependencies import get_auth_service, get_current_user, get_settings
+from app.api.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserResponse
 from app.config import Settings
+from app.domain.models import User
 from app.services.auth_service import Authenticated, AuthService
 
 router = APIRouter(prefix="/api/auth")
@@ -26,3 +27,18 @@ async def register(
 ) -> TokenResponse:
     authenticated = await auth.register(name=body.name, email=body.email, password=body.password)
     return _token_response(authenticated, settings)
+
+
+@router.post("/login")
+async def login(
+    body: LoginRequest,
+    auth: Annotated[AuthService, Depends(get_auth_service)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> TokenResponse:
+    authenticated = await auth.login(email=body.email, password=body.password)
+    return _token_response(authenticated, settings)
+
+
+@router.get("/me")
+async def me(user: Annotated[User, Depends(get_current_user)]) -> UserResponse:
+    return UserResponse.from_user(user)
