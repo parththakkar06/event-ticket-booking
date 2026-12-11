@@ -2,11 +2,13 @@ import re
 from datetime import datetime
 from typing import Any
 
+from bson import ObjectId
+from pymongo import ReturnDocument
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
 from app.domain.errors import EventCodeTaken
-from app.domain.models import Category, Event, EventSearch, NewEvent
+from app.domain.models import Category, Event, EventChanges, EventSearch, NewEvent
 
 
 def build_search_filter(search: EventSearch, now: datetime) -> dict[str, Any]:
@@ -70,6 +72,24 @@ class MongoEventRepository:
             # uniq_code is the only unique index on events besides _id.
             raise EventCodeTaken(f"An event with code {new_event.code} already exists.") from error
         return _to_event({**document, "_id": result.inserted_id})
+
+    async def update(self, event_id: str, changes: EventChanges, now: datetime) -> Event | None:
+        document = await self._events.find_one_and_update(
+            {"_id": ObjectId(event_id)},
+            {
+                "$set": {
+                    "code": changes.code,
+                    "name": changes.name,
+                    "venue": changes.venue,
+                    "category": changes.category.value,
+                    "starts_at": changes.starts_at,
+                    "price_paise": changes.price_paise,
+                    "updated_at": now,
+                }
+            },
+            return_document=ReturnDocument.AFTER,
+        )
+        return None if document is None else _to_event(document)
 
 
 def _to_event(document: dict[str, Any]) -> Event:

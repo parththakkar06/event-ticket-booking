@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app.api.dependencies import get_event_service, require_admin
-from app.api.schemas.events import EventCreate, EventResponse
+from app.api.schemas.events import EventCreate, EventResponse, EventUpdate
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events")
@@ -18,3 +18,12 @@ async def create_event(
     event = await events.create(body.to_new_event())
     response.headers["Location"] = f"/api/events/{event.id}"
     return EventResponse.from_event(event)
+
+
+@router.put("/{event_id}")
+async def update_event(
+    event_id: str,
+    body: EventUpdate,
+    events: Annotated[EventService, Depends(get_event_service)],
+) -> EventResponse:
+    return EventResponse.from_event(await events.update(event_id, body.to_changes()))

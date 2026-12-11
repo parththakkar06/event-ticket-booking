@@ -43,6 +43,19 @@ class NewEvent:
 
 
 @dataclass(frozen=True)
+class EventChanges:
+    """The fields an admin may edit. Seats change only through add-seats and
+    bookings (A8)."""
+
+    code: str
+    name: str
+    venue: str
+    category: Category
+    starts_at: datetime
+    price_paise: int
+
+
+@dataclass(frozen=True)
 class Event:
     id: str
     code: str

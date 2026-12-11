@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Protocol
 
-from app.domain.models import Event, NewEvent, Role, User
+from app.domain.models import Event, EventChanges, NewEvent, Role, User
 
 
 class Clock(Protocol):
@@ -57,4 +57,8 @@ class EventRepository(Protocol):
 
         Raises EventCodeTaken if the (normalised) code is taken.
         """
+        ...
+
+    async def update(self, event_id: str, changes: EventChanges, now: datetime) -> Event | None:
+        """Replace the editable fields; None if there is no such event."""
         ...

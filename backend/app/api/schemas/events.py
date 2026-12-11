@@ -11,7 +11,7 @@ from pydantic import (
     StringConstraints,
 )
 
-from app.domain.models import Category, Event, NewEvent
+from app.domain.models import Category, Event, EventChanges, NewEvent
 from app.domain.rules import normalise_event_code
 
 
@@ -44,6 +44,22 @@ class EventCreate(BaseModel):
 
     def to_new_event(self) -> NewEvent:
         return NewEvent(**self.model_dump())
+
+
+class EventUpdate(BaseModel):
+    # seats_available is deliberately absent: with extra="forbid", sending it is
+    # a 422 (A8).
+    model_config = ConfigDict(extra="forbid")
+
+    code: EventCode
+    name: EventText
+    venue: EventText
+    category: Category
+    starts_at: StartsAt
+    price_paise: PricePaise
+
+    def to_changes(self) -> EventChanges:
+        return EventChanges(**self.model_dump())
 
 
 class EventResponse(BaseModel):

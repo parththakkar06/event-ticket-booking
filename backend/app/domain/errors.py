@@ -40,6 +40,10 @@ class InvalidCredentials(DomainError):
     code = "INVALID_CREDENTIALS"
 
 
+class EventNotFound(DomainError):
+    code = "EVENT_NOT_FOUND"
+
+
 class EventCodeTaken(DomainError):
     code = "EVENT_CODE_TAKEN"
 
