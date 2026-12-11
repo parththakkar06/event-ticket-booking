@@ -104,6 +104,7 @@ class EventSearchQuery(BaseModel):
 
     name: str | None = None
     venue: str | None = None
+    category: Category | None = None
 
     def to_search(self) -> EventSearch:
-        return EventSearch(name=self.name, venue=self.venue)
+        return EventSearch(name=self.name, venue=self.venue, category=self.category)
