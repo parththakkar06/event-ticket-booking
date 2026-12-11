@@ -78,3 +78,54 @@ class EventSearch:
     date_to: datetime | None = None
     min_price_paise: int | None = None
     max_price_paise: int | None = None
+
+
+@dataclass(frozen=True)
+class EventSnapshot:
+    """The event as it looked when booked, for display only (A6, D5).
+
+    Rules such as "has it started?" always read the live event instead.
+    """
+
+    code: str
+    name: str
+    venue: str
+    category: Category
+    starts_at: datetime
+
+    @classmethod
+    def of(cls, event: "Event") -> "EventSnapshot":
+        return cls(
+            code=event.code,
+            name=event.name,
+            venue=event.venue,
+            category=event.category,
+            starts_at=event.starts_at,
+        )
+
+
+@dataclass(frozen=True)
+class NewBooking:
+    """A confirmed booking about to be stored."""
+
+    user_id: str
+    event_id: str
+    event: EventSnapshot
+    tickets: int
+    unit_price_paise: int
+    total_price_paise: int
+    booked_at: datetime
+
+
+@dataclass(frozen=True)
+class Booking:
+    id: str
+    user_id: str
+    event_id: str
+    event: EventSnapshot
+    tickets: int
+    unit_price_paise: int
+    total_price_paise: int
+    status: BookingStatus
+    booked_at: datetime
+    cancelled_at: datetime | None

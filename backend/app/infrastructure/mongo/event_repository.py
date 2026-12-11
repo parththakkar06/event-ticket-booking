@@ -144,6 +144,12 @@ class MongoEventRepository:
         if await self._events.count_documents({"_id": object_id}, limit=1):
             raise EventAlreadyStarted("This event has already started.")
 
+    async def take_seats(self, event_id: str, tickets: int, now: datetime) -> None:
+        await self._events.update_one(
+            {"_id": ObjectId(event_id)},
+            {"$inc": {"seats_available": -tickets}, "$set": {"updated_at": now}},
+        )
+
     async def delete(self, event_id: str) -> bool:
         object_id = _object_id(event_id)
         if object_id is None:

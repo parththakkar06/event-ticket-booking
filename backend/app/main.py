@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import register_exception_handlers
-from app.api.routers import auth, events, health
+from app.api.routers import auth, bookings, events, health
 from app.config import Settings
 from app.infrastructure.mongo.client import create_client
 from app.infrastructure.mongo.setup import ensure_indexes
@@ -49,6 +49,7 @@ def create_app(settings: Settings) -> FastAPI:
     application.include_router(health.router)
     application.include_router(auth.router)
     application.include_router(events.router)
+    application.include_router(bookings.router)
     return application
 
 

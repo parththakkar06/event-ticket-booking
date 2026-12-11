@@ -15,10 +15,12 @@ from app.domain.errors import AdminOnly, Unauthenticated
 from app.domain.models import Role, User
 from app.domain.ports import Clock, PasswordHasher, TokenService
 from app.infrastructure.clock import SystemClock
+from app.infrastructure.mongo.booking_repository import MongoBookingRepository
 from app.infrastructure.mongo.event_repository import MongoEventRepository
 from app.infrastructure.mongo.user_repository import MongoUserRepository
 from app.infrastructure.security.jwt_tokens import JwtTokenService
 from app.services.auth_service import AuthService
+from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
 # app.state is untyped, hence the casts below.
@@ -88,3 +90,10 @@ def get_event_service(
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> EventService:
     return EventService(MongoEventRepository(database), clock)
+
+
+def get_booking_service(
+    database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> BookingService:
+    return BookingService(MongoEventRepository(database), MongoBookingRepository(database), clock)

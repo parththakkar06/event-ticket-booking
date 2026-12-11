@@ -3,7 +3,16 @@
 from datetime import datetime
 from typing import Protocol
 
-from app.domain.models import Event, EventChanges, EventSearch, NewEvent, Role, User
+from app.domain.models import (
+    Booking,
+    Event,
+    EventChanges,
+    EventSearch,
+    NewBooking,
+    NewEvent,
+    Role,
+    User,
+)
 
 
 class Clock(Protocol):
@@ -84,6 +93,16 @@ class EventRepository(Protocol):
         """Upcoming events matching `search`, by starts_at then code, with the total."""
         ...
 
+    async def take_seats(self, event_id: str, tickets: int, now: datetime) -> None:
+        """Decrease seats_available by `tickets`."""
+        ...
+
     async def delete(self, event_id: str) -> bool:
         """Remove the event; False if there was no such event."""
+        ...
+
+
+class BookingRepository(Protocol):
+    async def add(self, new_booking: NewBooking) -> Booking:
+        """Store a confirmed booking and return it with its id."""
         ...
