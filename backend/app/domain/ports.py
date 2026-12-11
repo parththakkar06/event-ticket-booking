@@ -90,7 +90,9 @@ class EventRepository(Protocol):
         """The event with this id, started or not; None if there is none."""
         ...
 
-    async def update(self, event_id: str, changes: EventChanges, now: datetime) -> Event | None:
+    async def update(
+        self, event_id: str, changes: EventChanges, now: datetime, tx: Transaction
+    ) -> Event | None:
         """Replace the editable fields; None if there is no such event.
 
         Raises EventAlreadyStarted if the event has started (now >= starts_at), and
@@ -129,4 +131,9 @@ class EventRepository(Protocol):
 class BookingRepository(Protocol):
     async def add(self, new_booking: NewBooking, tx: Transaction) -> Booking:
         """Store a confirmed booking and return it with its id."""
+        ...
+
+    async def refresh_snapshots(self, event: Event, tx: Transaction) -> None:
+        """Copy the event's display fields onto all of its bookings (D5). Prices are
+        never touched (R16)."""
         ...

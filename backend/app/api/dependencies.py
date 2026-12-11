@@ -86,13 +86,6 @@ async def require_admin(user: Annotated[User, Depends(get_current_user)]) -> Use
     return user
 
 
-def get_event_service(
-    database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
-    clock: Annotated[Clock, Depends(get_clock)],
-) -> EventService:
-    return EventService(MongoEventRepository(database), clock)
-
-
 def get_unit_of_work(request: Request) -> UnitOfWork:
     return MongoUnitOfWork(request.app.state.mongo_client)
 
@@ -111,3 +104,12 @@ def get_booking_service(
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> BookingService:
     return BookingService(MongoEventRepository(database), bookings, uow, clock)
+
+
+def get_event_service(
+    database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
+    bookings: Annotated[BookingRepository, Depends(get_booking_repository)],
+    uow: Annotated[UnitOfWork, Depends(get_unit_of_work)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> EventService:
+    return EventService(MongoEventRepository(database), bookings, uow, clock)

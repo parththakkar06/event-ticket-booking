@@ -81,7 +81,10 @@ class MongoEventRepository:
         document = await self._events.find_one({"_id": object_id})
         return None if document is None else _to_event(document)
 
-    async def update(self, event_id: str, changes: EventChanges, now: datetime) -> Event | None:
+    async def update(
+        self, event_id: str, changes: EventChanges, now: datetime, tx: Transaction
+    ) -> Event | None:
+        session = cast(AsyncClientSession, tx)
         object_id = _object_id(event_id)
         if object_id is None:
             return None
@@ -102,11 +105,12 @@ class MongoEventRepository:
                     }
                 },
                 return_document=ReturnDocument.AFTER,
+                session=session,
             )
         except DuplicateKeyError as error:
             raise _code_taken(changes.code) from error
         if document is None:
-            await self._raise_if_exists(object_id)
+            await self._raise_if_exists(object_id, session)
             return None
         return _to_event(document)
 
@@ -140,10 +144,12 @@ class MongoEventRepository:
         events = [_to_event(document) async for document in cursor]
         return events, await self._events.count_documents(mongo_filter)
 
-    async def _raise_if_exists(self, object_id: ObjectId) -> None:
+    async def _raise_if_exists(
+        self, object_id: ObjectId, session: AsyncClientSession | None = None
+    ) -> None:
         # Called when a write guarded by "starts_at > now" matched nothing: either
         # the event doesn't exist (the caller returns None) or it has started.
-        if await self._events.count_documents({"_id": object_id}, limit=1):
+        if await self._events.count_documents({"_id": object_id}, limit=1, session=session):
             raise EventAlreadyStarted("This event has already started.")
 
     async def reserve_seats(

@@ -2,12 +2,20 @@ from datetime import datetime
 
 from app.domain.errors import EventNotFound, InvalidField
 from app.domain.models import Event, EventChanges, EventSearch, NewEvent
-from app.domain.ports import Clock, EventRepository
+from app.domain.ports import BookingRepository, Clock, EventRepository, Transaction, UnitOfWork
 
 
 class EventService:
-    def __init__(self, events: EventRepository, clock: Clock) -> None:
+    def __init__(
+        self,
+        events: EventRepository,
+        bookings: BookingRepository,
+        uow: UnitOfWork,
+        clock: Clock,
+    ) -> None:
         self._events = events
+        self._bookings = bookings
+        self._uow = uow
         self._clock = clock
 
     async def create(self, new_event: NewEvent) -> Event:
@@ -24,7 +32,15 @@ class EventService:
     async def update(self, event_id: str, changes: EventChanges) -> Event:
         now = self._clock.now()
         _require_future(changes.starts_at, now)
-        event = await self._events.update(event_id, changes, now=now)
+
+        async def work(tx: Transaction) -> Event | None:
+            # The event and its bookings' snapshots change together (04 PUT, D5).
+            event = await self._events.update(event_id, changes, now, tx)
+            if event is not None:
+                await self._bookings.refresh_snapshots(event, tx)
+            return event
+
+        event = await self._uow.run(work)
         if event is None:
             raise EventNotFound("No event has this id.")
         return event

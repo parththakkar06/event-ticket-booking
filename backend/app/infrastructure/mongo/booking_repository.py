@@ -4,7 +4,7 @@ from bson import ObjectId
 from pymongo.asynchronous.client_session import AsyncClientSession
 from pymongo.asynchronous.database import AsyncDatabase
 
-from app.domain.models import Booking, BookingStatus, Category, EventSnapshot, NewBooking
+from app.domain.models import Booking, BookingStatus, Category, Event, EventSnapshot, NewBooking
 from app.domain.ports import Transaction
 
 
@@ -17,13 +17,7 @@ class MongoBookingRepository:
         document: dict[str, Any] = {
             "user_id": ObjectId(new_booking.user_id),
             "event_id": ObjectId(new_booking.event_id),
-            "event": {
-                "code": snapshot.code,
-                "name": snapshot.name,
-                "venue": snapshot.venue,
-                "category": snapshot.category.value,
-                "starts_at": snapshot.starts_at,
-            },
+            "event": _snapshot_document(snapshot),
             "tickets": new_booking.tickets,
             "unit_price_paise": new_booking.unit_price_paise,
             "total_price_paise": new_booking.total_price_paise,
@@ -33,6 +27,23 @@ class MongoBookingRepository:
         }
         result = await self._bookings.insert_one(document, session=cast(AsyncClientSession, tx))
         return _to_booking({**document, "_id": result.inserted_id})
+
+    async def refresh_snapshots(self, event: Event, tx: Transaction) -> None:
+        await self._bookings.update_many(
+            {"event_id": ObjectId(event.id)},
+            {"$set": {"event": _snapshot_document(EventSnapshot.of(event))}},
+            session=cast(AsyncClientSession, tx),
+        )
+
+
+def _snapshot_document(snapshot: EventSnapshot) -> dict[str, Any]:
+    return {
+        "code": snapshot.code,
+        "name": snapshot.name,
+        "venue": snapshot.venue,
+        "category": snapshot.category.value,
+        "starts_at": snapshot.starts_at,
+    }
 
 
 def _to_booking(document: dict[str, Any]) -> Booking:
