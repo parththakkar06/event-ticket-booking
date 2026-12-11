@@ -28,3 +28,22 @@ async def test_non_admin_delete_returns_403(client: AsyncClient, app: FastAPI) -
     assert response.status_code == 403
     assert response.json()["error"]["code"] == "ADMIN_ONLY"
     assert await app.state.database["events"].count_documents({}) == 1
+
+
+async def test_delete_an_event_with_a_confirmed_booking_returns_409(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+    created = await client.post("/api/events", json=event_payload(), headers=headers)
+    event_id = created.json()["id"]
+    user_headers = auth_headers((await register_user(client))["access_token"])
+    booked = await client.post(
+        f"/api/events/{event_id}/book", json={"tickets": 1}, headers=user_headers
+    )
+    assert booked.status_code == 201
+
+    response = await client.delete(f"/api/events/{event_id}", headers=headers)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_HAS_BOOKINGS"
+    assert await app.state.database["events"].count_documents({}) == 1
