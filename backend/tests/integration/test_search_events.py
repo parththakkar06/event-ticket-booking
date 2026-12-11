@@ -1,9 +1,11 @@
+from datetime import timedelta
 from typing import Any
 
 import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
+from tests.clock import FrozenClock
 from tests.integration.factories import auth_headers, event_payload, register_admin, register_user
 
 # Upcoming events relative to the frozen clock (2026-12-11 10:00 UTC).
@@ -145,3 +147,27 @@ async def test_inverted_ranges_and_overlong_text_return_422(
     error = response.json()["error"]
     assert error["code"] == "VALIDATION_ERROR"
     assert [detail["field"] for detail in error["details"]] == [field]
+
+
+async def test_search_never_returns_past_events(
+    client: AsyncClient, app: FastAPI, clock: FrozenClock
+) -> None:
+    admin_headers = auth_headers((await register_admin(client, app))["access_token"])
+    for code, starts_at in [
+        ("STARTED", "2026-12-11T10:30:00Z"),
+        ("UPCOMING", "2026-12-12T10:00:00Z"),
+    ]:
+        created = await client.post(
+            "/api/events",
+            json=event_payload(code=code, starts_at=starts_at),
+            headers=admin_headers,
+        )
+        assert created.status_code == 201
+    user_headers = auth_headers((await register_user(client))["access_token"])
+    clock.advance(timedelta(minutes=45))  # STARTED began 15 minutes ago
+
+    response = await client.get(
+        "/api/events/search?date_from=2026-12-01T00:00:00Z", headers=user_headers
+    )
+
+    assert [event["code"] for event in response.json()["items"]] == ["UPCOMING"]
