@@ -92,3 +92,19 @@ async def test_cancel_another_users_booking_returns_403(
     assert stored is not None
     assert stored["status"] == "confirmed"
     assert await seats_left(app, event["id"]) == 118
+
+
+async def test_cancel_twice_returns_409_and_returns_seats_once(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    event = await create_event(client, app)
+    user = await register_user(client)
+    booking = await book(client, event["id"], 2, user["access_token"])
+    first = await cancel(client, booking["id"], user["access_token"])
+    assert first.status_code == 200
+
+    response = await cancel(client, booking["id"], user["access_token"])
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "BOOKING_ALREADY_CANCELLED"
+    assert await seats_left(app, event["id"]) == 120
