@@ -1,0 +1,65 @@
+[project]
+name = "event-ticket-booking-api"
+version = "0.1.0"
+description = "Event ticket booking API (FastAPI + MongoDB)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.167.0",
+    "pydantic-settings>=2.16.4",
+    "pymongo>=4.13",
+    "uvicorn>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # import sorting
+    "B",   # bugbear: likely bugs
+    "UP",  # pyupgrade: modern syntax for 3.12
+    "SIM", # simplifications
+    "ASYNC", # blocking calls inside async code
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The app is not installed as a package; make `import app` work from tests.
+pythonpath = ["."]
+asyncio_mode = "auto"
+# One event loop for the whole session, so the Mongo client created once per
+# session can be shared by every test.
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+addopts = "--strict-markers"
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/scripts/*"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
