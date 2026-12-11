@@ -139,7 +139,6 @@ Tooling commits (`build:`, `chore:`, `ci:`): `uv` project, ruff, mypy, pytest co
 | T027 | I | Login with an unknown email returns the identical 401 body | R4, A5 |
 | T028 | I | Protected endpoint without a token returns 401 `UNAUTHENTICATED` | R5 |
 | T029 | I | Expired token (clock advanced 61 min) and tampered token return 401 | R5, R45 |
-| T030 | I | A user promoted to admin in the DB can call an admin endpoint with their **existing** token; demoted, they get 403 | R45 |
 | T031 | I | Token of a deleted user returns 401 | R45 |
 | T032 | I | `GET /api/auth/me` returns id, name, email, role | X10 |
 
@@ -152,6 +151,7 @@ then delete, **without a transaction**. T143 (Phase 7) forces the race that brea
 |---|---|---|---|
 | T040 | I | Admin creates an event: 201, normalised code, UTC time, all R11 fields, `Location` header | R6, R11 |
 | T041 | I | Non-admin create returns 403 `ADMIN_ONLY` | R6 |
+| T030 | I | A user promoted to admin in the DB can call an admin endpoint with their **existing** token; demoted, they get 403 | R45 |
 | T042 | I | Unauthenticated create returns 401 | R6, R5 |
 | T043 | I | Create with an existing code in different case returns 409 `EVENT_CODE_TAKEN` | R12 |
 | T044 | I | Create with `starts_at` in the past returns 422 with `details` on `starts_at` | R44 |
