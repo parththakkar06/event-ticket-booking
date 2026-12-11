@@ -35,6 +35,30 @@ design already covers it (for example, admins can book). Before committing such 
 break the code on purpose, watch the test fail, then restore. Commit it as
 `test: <behaviour> (characterisation)` so the history stays honest.
 
+**Concurrency tests are the exception (T140–T143, T102).** They must go red only
+because of a real race in code that was written honestly as the minimum, never because
+we broke something on purpose. If one passes on its first run, we don't force a red:
+the commit says plainly that it passed immediately and why.
+
+**Why the naive versions must run without a transaction.** If the first booking
+implementation did its read-check-write *inside* a transaction, the write to the event
+document would make concurrent transactions conflict and retry, which serialises them.
+T140 would then pass at once and the red would never happen. So the order is:
+
+1. T090–T097 are made green by the simplest code: read the event, check seats in
+   Python, then an unconditional `$inc` and a booking insert. **No transaction**, no
+   conditional filter.
+2. T140 goes red: parallel requests all read the same seat count before any of them
+   writes, so seats go negative and more than 10 bookings exist.
+3. Green: move the check into the update filter (`seats_available ≥ n`).
+4. T098 goes red (a failed insert leaves seats decremented). Green: wrap the decrement
+   and the insert in `uow.run(...)`.
+
+Cancel follows the same order: the naive cancel (read the booking, check its status,
+set `cancelled`, `$inc` the seats) runs without a transaction; T141 goes red on the
+race; the conditional `status: "confirmed"` filter makes it green; then T125 brings in
+the transaction.
+
 **Pushing.** Push after green or refactor commits, so CI runs on green heads. The red
 commits stay in history; that's the evidence of red-green-refactor.
 
@@ -174,7 +198,7 @@ Tooling commits (`build:`, `chore:`, `ci:`): `uv` project, ruff, mypy, pytest co
 | T095 | I | Booking an unknown event returns 404 | R13 |
 | T096 | I | Booking an event whose `starts_at` has passed returns 409 `EVENT_ALREADY_STARTED` | R15 |
 | T097 | I | A price change after booking doesn't change the booking's total | R16 |
-| T140 | I | **50 parallel 1-ticket bookings on 10 seats → exactly 10 succeed, seats 0.** Goes red against the first naive read-check-write implementation; green with the conditional `$inc` | X1, R42 |
+| T140 | I | **50 parallel 1-ticket bookings on 10 seats → exactly 10 succeed, seats 0.** Goes red against the naive read-check-write, which runs **without a transaction** at this point (see §1); green with the conditional `$inc` | X1, R42 |
 | T098 | I | Fault injected after the seat decrement → no booking, seats unchanged. Red until booking runs in a transaction | R42 |
 | T103 | I | An admin can book (characterisation) | A3 |
 
@@ -190,15 +214,15 @@ Tooling commits (`build:`, `chore:`, `ci:`): `uv` project, ruff, mypy, pytest co
 | T122 | I | Cancel another user's booking (also as admin) returns 403 `NOT_BOOKING_OWNER` | R19, A4 |
 | T123 | I | Cancel twice returns 409 `BOOKING_ALREADY_CANCELLED`; seats returned once | R22 |
 | T124 | I | Cancel after `starts_at` returns 409 `EVENT_ALREADY_STARTED`; booking stays confirmed; seats unchanged | R20 |
-| T141 | I | **10 parallel cancels of one booking → exactly one succeeds, seats returned once.** Red against a naive read-then-write | R43 |
+| T141 | I | **10 parallel cancels of one booking → exactly one succeeds, seats returned once.** Red against the naive read-then-write, which runs **without a transaction** at this point; green with the conditional status filter | R43 |
 | T125 | I | Fault injected in the seat return → booking stays confirmed, seats unchanged. Red until cancel runs in a transaction | R42 |
 
 ### Phase 7: remaining concurrency
 
 | ID | Level | Behaviour | Req |
 |---|---|---|---|
-| T142 | I | 20 bookings and 5 add-seats in parallel: final seats = initial + added − booked | X1, A8 |
-| T143 | I | Delete and book in parallel (20 rounds): never a confirmed booking for a deleted event | D4, A6 |
+| T142 | I | 20 bookings and 5 add-seats in parallel: final seats = initial + added − booked. Expected to pass on first run (both sides already use `$inc`); committed as characterisation and said so | X1, A8 |
+| T143 | I | Delete and book in parallel (20 rounds): never a confirmed booking for a deleted event. Red if delete is still the Phase 3 check-then-delete without a transaction; if the race doesn't show in 20 rounds, the commit says so | D4, A6 |
 
 ### Phase 8: POLISH in reverse cut order
 
@@ -267,8 +291,11 @@ Checked before submission.
    oversells. Pure rules still get fast unit tests.
 2. **How did you get a red test for concurrency, when the design already solves it?**
    The first booking implementation is the minimum that passes the single-request tests:
-   read, check, write. T140 then fails with oversold seats, and the conditional `$inc` is
-   the change that makes it pass.
+   read, check, write, with no transaction. T140 then fails with oversold seats because
+   of a real race, and the conditional `$inc` is the change that makes it pass. If it had
+   run inside a transaction, write conflicts would have serialised the requests and the
+   test would never have gone red. We never break code on purpose to get a concurrency
+   test to fail.
 3. **Isn't one commit per red step noisy?**
    It's the evidence the brief asks for, and it keeps each change reviewable. Pushing only
    green heads keeps CI meaningful.

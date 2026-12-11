@@ -257,6 +257,15 @@ T098 and T125 use a thin **fault-injecting wrapper around the real Mongo reposit
 installed via dependency override. That isn't a fake: every other call still hits Mongo,
 so the rollback being tested is the real one.
 
+**How T140 and T141 go red honestly.** The design above is the end state, not the first
+code. The first booking and cancel implementations are the simplest that pass the
+single-request tests, and they run **without a transaction**: read, check in Python,
+write. That code has a genuine race, which T140 and T141 expose. A naive version *inside*
+a transaction wouldn't work for this: concurrent transactions writing the same event
+document conflict and retry, so they serialise and the test would pass immediately.
+The transaction arrives later, driven by T098 and T125. The full order is in
+[07 §1](07-test-plan.md#1-tdd-commit-pattern-r31-r33-r34).
+
 ---
 
 ## Questions a reviewer might ask
@@ -277,7 +286,8 @@ so the rollback being tested is the real one.
    MongoDB has no `SELECT ... FOR UPDATE`, and simulating locks adds lock fields and
    timeouts. A conditional update is the native way to express "only if enough seats".
 5. **How do you know your concurrency test really runs in parallel?**
-   It uses `asyncio.gather` over one HTTP client with a real connection pool and a real
-   database, and asserts on counts. Without the conditional filter (a deliberate
-   mutation) it fails with negative seats or extra bookings. We run that mutation once
-   while developing to prove the test can go red.
+   It uses `asyncio.gather` over one HTTP client and a real database, and every request
+   awaits database I/O, so their reads and writes interleave. The evidence is that it
+   went red first: against the naive read-check-write (no transaction, no conditional
+   filter) it produced negative seats and extra bookings. We never break code on purpose
+   to make it fail; if it hadn't gone red, the commit would say so.
