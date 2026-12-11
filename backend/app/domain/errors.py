@@ -56,6 +56,10 @@ class BookingNotFound(DomainError):
     code = "BOOKING_NOT_FOUND"
 
 
+class NotBookingOwner(DomainError):
+    code = "NOT_BOOKING_OWNER"
+
+
 class InsufficientSeats(DomainError):
     code = "INSUFFICIENT_SEATS"
 

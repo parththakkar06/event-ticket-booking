@@ -6,6 +6,7 @@ from app.domain.errors import (
     EventAlreadyStarted,
     EventNotFound,
     InsufficientSeats,
+    NotBookingOwner,
 )
 from app.domain.models import Booking, EventSnapshot, NewBooking, User
 from app.domain.ports import BookingRepository, Clock, EventRepository, Transaction, UnitOfWork
@@ -61,6 +62,9 @@ class BookingService:
         booking = await self._bookings.find_by_id(booking_id)
         if booking is None:
             raise BookingNotFound("No booking has this id.")
+        # Admins included: only the person who booked may cancel (A4).
+        if booking.user_id != user.id:
+            raise NotBookingOwner("Only the person who booked can cancel this booking.")
         cancelled = await self._bookings.mark_cancelled(booking_id, now)
         if cancelled is None:
             raise BookingNotFound("No booking has this id.")
