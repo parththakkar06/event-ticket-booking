@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from tests.integration.factories import auth_headers, event_payload, register_admin
+from tests.integration.factories import auth_headers, event_payload, register_admin, register_user
 
 
 async def test_admin_creates_an_event(client: AsyncClient, app: FastAPI) -> None:
@@ -24,3 +24,15 @@ async def test_admin_creates_an_event(client: AsyncClient, app: FastAPI) -> None
         "seats_available": 120,
     }
     assert response.headers["location"] == f"/api/events/{event['id']}"
+
+
+async def test_non_admin_cannot_create_an_event(client: AsyncClient, app: FastAPI) -> None:
+    user = await register_user(client)
+
+    response = await client.post(
+        "/api/events", json=event_payload(), headers=auth_headers(user["access_token"])
+    )
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "ADMIN_ONLY"
+    assert await app.state.database["events"].count_documents({}) == 0
