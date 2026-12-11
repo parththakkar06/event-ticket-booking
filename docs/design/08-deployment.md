@@ -118,10 +118,16 @@ services:
 
 - `python:3.12-slim`; install `uv`; `uv sync --frozen --no-dev`.
 - Copy `app/`; run as a non-root user.
-- `CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}`. No `--proxy-headers`
-  (see [06 §5](06-security.md#5-rate-limiting)).
+- `CMD uvicorn --factory app.main:create_app_from_environment --host 0.0.0.0 --port ${PORT:-8000}`.
+  No `--proxy-headers` (see [06 §5](06-security.md#5-rate-limiting)).
+- `create_app(settings)` takes its `Settings` as a required argument and nothing reads the
+  environment at import time, so tests pass their own settings and `CORSMiddleware` gets
+  `settings.cors_origins` when the app is built. `--factory` calls the factory with no
+  arguments, so uvicorn runs `create_app_from_environment()`, which builds `Settings()` and
+  calls `create_app`.
 
-Startup (FastAPI lifespan): build settings (fails fast) → connect → `ping` → `ensure_indexes()`.
+Startup: build settings when the process starts (fails fast) → FastAPI lifespan: connect →
+`ping` → `ensure_indexes()`.
 If Atlas is unreachable the deploy fails its health check and Render keeps the previous
 version live.
 

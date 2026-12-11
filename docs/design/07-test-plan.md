@@ -111,7 +111,8 @@ Tooling commits (`build:`, `chore:`, `ci:`): `uv` project, ruff, mypy, pytest co
 |---|---|---|---|
 | T001 | I | `GET /api/health` returns 200 `{status: ok}` after pinging Mongo; 503 `SERVICE_UNAVAILABLE` when the ping fails | R1, R2, X10 |
 | T002 | I | The test database supports multi-document transactions (fails fast without a replica set) | R2, X4 |
-| T004 | I | Unknown route returns 404 with the error envelope `NOT_FOUND` | A17 |
+| T004 | I | Unknown route returns 404 with the error envelope `NOT_FOUND`; a wrong method on a known route returns 405 `METHOD_NOT_ALLOWED` | A17 |
+| T005 | I | CORS: a configured origin gets `Access-Control-Allow-Origin`; any other origin gets none (as [08 §7](08-deployment.md#7-post-deploy-checklist) check 6) | 06 §3 |
 
 ### Phase 1: pure rules (unit)
 
