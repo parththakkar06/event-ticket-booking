@@ -64,3 +64,16 @@ async def test_search_by_partial_name_ignoring_case(client: AsyncClient, app: Fa
 
 async def test_search_by_venue(client: AsyncClient, app: FastAPI) -> None:
     assert await search(client, app, "venue=MUMBAI") == ["HAMLET", "COLDPLAY", "IPL-FINAL"]
+
+
+async def test_search_by_category(client: AsyncClient, app: FastAPI) -> None:
+    assert await search(client, app, "category=sports") == ["IPL-FINAL"]
+
+
+async def test_search_by_an_unknown_category_returns_422(client: AsyncClient) -> None:
+    user_headers = auth_headers((await register_user(client))["access_token"])
+
+    response = await client.get("/api/events/search?category=opera", headers=user_headers)
+
+    assert response.status_code == 422
+    assert [d["field"] for d in response.json()["error"]["details"]] == ["category"]
