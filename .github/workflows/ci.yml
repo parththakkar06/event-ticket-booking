@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      # Same compose file as local development, so CI and laptops can't disagree
+      # about the database (ADR-0015).
+      - name: Start MongoDB replica set
+        working-directory: .
+        run: docker compose up -d --wait mongo
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format check
+        run: uv run ruff format --check .
+
+      - name: Type check
+        run: uv run mypy app
+
+      - name: Tests
+        run: >-
+          uv run pytest
+          --cov --cov-branch
+          --cov-report=term
+          --cov-report=html:reports/coverage
+          --cov-report=xml:reports/coverage.xml
+          --junitxml=reports/junit.xml
+
+      - name: Export OpenAPI schema
+        run: uv run python -c "import json; from app.main import app; print(json.dumps(app.openapi(), indent=2))" > openapi.json
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-reports
+          path: |
+            backend/reports/
+            backend/openapi.json
