@@ -15,9 +15,11 @@ from app.domain.errors import Unauthenticated
 from app.domain.models import User
 from app.domain.ports import Clock, PasswordHasher, TokenService
 from app.infrastructure.clock import SystemClock
+from app.infrastructure.mongo.event_repository import MongoEventRepository
 from app.infrastructure.mongo.user_repository import MongoUserRepository
 from app.infrastructure.security.jwt_tokens import JwtTokenService
 from app.services.auth_service import AuthService
+from app.services.event_service import EventService
 
 # app.state is untyped, hence the casts below.
 
@@ -71,3 +73,10 @@ async def get_current_user(
     if credentials is None:
         raise Unauthenticated("A bearer token is required.")
     return await auth.current_user(credentials.credentials)
+
+
+def get_event_service(
+    database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> EventService:
+    return EventService(MongoEventRepository(database), clock)

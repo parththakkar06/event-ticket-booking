@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Protocol
 
-from app.domain.models import Role, User
+from app.domain.models import Event, NewEvent, Role, User
 
 
 class Clock(Protocol):
@@ -48,4 +48,10 @@ class UserRepository(Protocol):
 
     async def find_by_id(self, user_id: str) -> User | None:
         """None for an unknown or malformed id."""
+        ...
+
+
+class EventRepository(Protocol):
+    async def add(self, new_event: NewEvent, now: datetime) -> Event:
+        """Insert an event and return it with its new id."""
         ...

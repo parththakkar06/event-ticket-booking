@@ -30,6 +30,31 @@ class BookingStatus(StrEnum):
 
 
 @dataclass(frozen=True)
+class NewEvent:
+    """An event as an admin describes it, before it has an id."""
+
+    code: str
+    name: str
+    venue: str
+    category: Category
+    starts_at: datetime
+    price_paise: int
+    seats_available: int
+
+
+@dataclass(frozen=True)
+class Event:
+    id: str
+    code: str
+    name: str
+    venue: str
+    category: Category
+    starts_at: datetime
+    price_paise: int
+    seats_available: int
+
+
+@dataclass(frozen=True)
 class EventSearch:
     """Optional search criteria, all ANDed; None means "don't filter on this"."""
 

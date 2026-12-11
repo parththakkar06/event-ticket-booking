@@ -1,0 +1,20 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Response, status
+
+from app.api.dependencies import get_event_service
+from app.api.schemas.events import EventCreate, EventResponse
+from app.services.event_service import EventService
+
+router = APIRouter(prefix="/api/events")
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+async def create_event(
+    body: EventCreate,
+    response: Response,
+    events: Annotated[EventService, Depends(get_event_service)],
+) -> EventResponse:
+    event = await events.create(body.to_new_event())
+    response.headers["Location"] = f"/api/events/{event.id}"
+    return EventResponse.from_event(event)

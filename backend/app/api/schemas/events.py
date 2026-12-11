@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Annotated
 
 from pydantic import (
@@ -10,10 +11,18 @@ from pydantic import (
     StringConstraints,
 )
 
-from app.domain.models import Category
+from app.domain.models import Category, Event, NewEvent
 from app.domain.rules import normalise_event_code
 
+
+def _to_utc(value: datetime) -> datetime:
+    # Stored and returned in UTC whatever offset the client sent (ADR-0019).
+    return value.astimezone(UTC)
+
+
 EventCode = Annotated[str, AfterValidator(normalise_event_code)]
+# AwareDatetime rejects times without an offset (A13).
+StartsAt = Annotated[AwareDatetime, AfterValidator(_to_utc)]
 EventText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 # StrictInt: JSON integers only, so 2.5, "2" and true are rejected (04 §1).
 PricePaise = Annotated[StrictInt, Field(ge=0, le=10_000_000)]
@@ -29,7 +38,33 @@ class EventCreate(BaseModel):
     name: EventText
     venue: EventText
     category: Category
-    # AwareDatetime rejects times without an offset (A13).
-    starts_at: AwareDatetime
+    starts_at: StartsAt
     price_paise: PricePaise
     seats_available: Seats
+
+    def to_new_event(self) -> NewEvent:
+        return NewEvent(**self.model_dump())
+
+
+class EventResponse(BaseModel):
+    id: str
+    code: str
+    name: str
+    venue: str
+    category: Category
+    starts_at: datetime
+    price_paise: int
+    seats_available: int
+
+    @classmethod
+    def from_event(cls, event: Event) -> "EventResponse":
+        return cls(
+            id=event.id,
+            code=event.code,
+            name=event.name,
+            venue=event.venue,
+            category=event.category,
+            starts_at=event.starts_at,
+            price_paise=event.price_paise,
+            seats_available=event.seats_available,
+        )

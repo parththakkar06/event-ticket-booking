@@ -2,7 +2,9 @@ import re
 from datetime import datetime
 from typing import Any
 
-from app.domain.models import EventSearch
+from pymongo.asynchronous.database import AsyncDatabase
+
+from app.domain.models import Category, Event, EventSearch, NewEvent
 
 
 def build_search_filter(search: EventSearch, now: datetime) -> dict[str, Any]:
@@ -42,3 +44,36 @@ def _contains_ignoring_case(text: str) -> dict[str, str]:
     # re.escape makes the user's text a literal substring, so it can't inject
     # regex syntax or a catastrophic-backtracking pattern (A21).
     return {"$regex": re.escape(text), "$options": "i"}
+
+
+class MongoEventRepository:
+    def __init__(self, database: AsyncDatabase[dict[str, Any]]) -> None:
+        self._events = database["events"]
+
+    async def add(self, new_event: NewEvent, now: datetime) -> Event:
+        document: dict[str, Any] = {
+            "code": new_event.code,
+            "name": new_event.name,
+            "venue": new_event.venue,
+            "category": new_event.category.value,
+            "starts_at": new_event.starts_at,
+            "price_paise": new_event.price_paise,
+            "seats_available": new_event.seats_available,
+            "created_at": now,
+            "updated_at": now,
+        }
+        result = await self._events.insert_one(document)
+        return _to_event({**document, "_id": result.inserted_id})
+
+
+def _to_event(document: dict[str, Any]) -> Event:
+    return Event(
+        id=str(document["_id"]),
+        code=document["code"],
+        name=document["name"],
+        venue=document["venue"],
+        category=Category(document["category"]),
+        starts_at=document["starts_at"],
+        price_paise=document["price_paise"],
+        seats_available=document["seats_available"],
+    )
