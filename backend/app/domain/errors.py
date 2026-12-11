@@ -18,6 +18,10 @@ class Unauthenticated(DomainError):
     code = "UNAUTHENTICATED"
 
 
+class AdminOnly(DomainError):
+    code = "ADMIN_ONLY"
+
+
 class InvalidCredentials(DomainError):
     code = "INVALID_CREDENTIALS"
 

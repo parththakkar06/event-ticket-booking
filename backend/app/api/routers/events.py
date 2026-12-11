@@ -2,14 +2,14 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status
 
-from app.api.dependencies import get_event_service
+from app.api.dependencies import get_event_service, require_admin
 from app.api.schemas.events import EventCreate, EventResponse
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events")
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_admin)])
 async def create_event(
     body: EventCreate,
     response: Response,

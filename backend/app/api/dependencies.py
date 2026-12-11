@@ -11,8 +11,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import Settings
-from app.domain.errors import Unauthenticated
-from app.domain.models import User
+from app.domain.errors import AdminOnly, Unauthenticated
+from app.domain.models import Role, User
 from app.domain.ports import Clock, PasswordHasher, TokenService
 from app.infrastructure.clock import SystemClock
 from app.infrastructure.mongo.event_repository import MongoEventRepository
@@ -73,6 +73,14 @@ async def get_current_user(
     if credentials is None:
         raise Unauthenticated("A bearer token is required.")
     return await auth.current_user(credentials.credentials)
+
+
+async def require_admin(user: Annotated[User, Depends(get_current_user)]) -> User:
+    # The role comes from the user just loaded from the database, never from the
+    # token, so a demotion takes effect on the next request (R45).
+    if user.role is not Role.ADMIN:
+        raise AdminOnly("Only administrators can do this.")
+    return user
 
 
 def get_event_service(
