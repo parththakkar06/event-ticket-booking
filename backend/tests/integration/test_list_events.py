@@ -39,3 +39,20 @@ async def test_list_returns_only_upcoming_events_by_start_then_code(
     page = response.json()
     assert [event["code"] for event in page["items"]] == ["SOON-A", "SOON-B", "LATE"]
     assert (page["total"], page["limit"], page["offset"]) == (3, 20, 0)
+
+
+async def test_sold_out_events_are_listed_with_zero_seats(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    await create_events(client, app, {"code": "SOLD-OUT"})
+    # Bookings arrive in Phase 5; until then, sell the event out in the store.
+    await app.state.database["events"].update_one(
+        {"code": "SOLD-OUT"}, {"$set": {"seats_available": 0}}
+    )
+    user_headers = auth_headers((await register_user(client))["access_token"])
+
+    response = await client.get("/api/events", headers=user_headers)
+
+    assert [(e["code"], e["seats_available"]) for e in response.json()["items"]] == [
+        ("SOLD-OUT", 0)
+    ]
