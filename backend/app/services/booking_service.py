@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from app.domain.errors import (
+    BookingAlreadyCancelled,
     BookingNotFound,
     DomainError,
     EventAlreadyStarted,
@@ -8,7 +9,7 @@ from app.domain.errors import (
     InsufficientSeats,
     NotBookingOwner,
 )
-from app.domain.models import Booking, EventSnapshot, NewBooking, User
+from app.domain.models import Booking, BookingStatus, EventSnapshot, NewBooking, User
 from app.domain.ports import BookingRepository, Clock, EventRepository, Transaction, UnitOfWork
 from app.domain.rules import total_price
 
@@ -65,6 +66,8 @@ class BookingService:
         # Admins included: only the person who booked may cancel (A4).
         if booking.user_id != user.id:
             raise NotBookingOwner("Only the person who booked can cancel this booking.")
+        if booking.status is BookingStatus.CANCELLED:
+            raise BookingAlreadyCancelled("This booking is already cancelled.")
         cancelled = await self._bookings.mark_cancelled(booking_id, now)
         if cancelled is None:
             raise BookingNotFound("No booking has this id.")

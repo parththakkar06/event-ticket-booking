@@ -60,6 +60,10 @@ class NotBookingOwner(DomainError):
     code = "NOT_BOOKING_OWNER"
 
 
+class BookingAlreadyCancelled(DomainError):
+    code = "BOOKING_ALREADY_CANCELLED"
+
+
 class InsufficientSeats(DomainError):
     code = "INSUFFICIENT_SEATS"
 
