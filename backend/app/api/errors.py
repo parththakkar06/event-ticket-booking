@@ -7,10 +7,18 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.domain.errors import DomainError
+
 # Routing failures raised by Starlette, expressed in our envelope.
 _ROUTING_ERRORS: dict[int, tuple[str, str]] = {
     404: ("NOT_FOUND", "The requested resource was not found."),
     405: ("METHOD_NOT_ALLOWED", "This method is not allowed on this resource."),
+}
+
+
+# The one table deciding the HTTP status of each domain error code (02 §5).
+_DOMAIN_ERROR_STATUS: dict[str, int] = {
+    "EMAIL_ALREADY_REGISTERED": 409,
 }
 
 
@@ -47,6 +55,10 @@ def register_exception_handlers(app: FastAPI) -> None:
             # Keep Starlette's headers: a 405 carries the Allow header.
             return error_response(exc.status_code, code, message, exc.headers)
         return await http_exception_handler(request, exc)
+
+    @app.exception_handler(DomainError)
+    async def handle_domain_error(request: Request, exc: DomainError) -> Response:
+        return error_response(_DOMAIN_ERROR_STATUS[exc.code], exc.code, exc.message)
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(request: Request, exc: RequestValidationError) -> Response:

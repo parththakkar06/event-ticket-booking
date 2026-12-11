@@ -34,5 +34,8 @@ class UserRepository(Protocol):
     async def add(
         self, name: str, email: str, password_hash: str, role: Role, now: datetime
     ) -> User:
-        """Insert a user and return it with its new id."""
+        """Insert a user and return it with its new id.
+
+        Raises EmailAlreadyRegistered if the (lowercased) email is taken.
+        """
         ...

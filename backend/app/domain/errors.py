@@ -16,3 +16,7 @@ class DomainError(Exception):
 
 class Unauthenticated(DomainError):
     code = "UNAUTHENTICATED"
+
+
+class EmailAlreadyRegistered(DomainError):
+    code = "EMAIL_ALREADY_REGISTERED"

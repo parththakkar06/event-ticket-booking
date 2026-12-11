@@ -8,6 +8,7 @@ from app.api.errors import register_exception_handlers
 from app.api.routers import auth, health
 from app.config import Settings
 from app.infrastructure.mongo.client import create_client
+from app.infrastructure.mongo.setup import ensure_indexes
 from app.infrastructure.security.password_hasher import Argon2PasswordHasher
 
 
@@ -21,6 +22,7 @@ def create_app(settings: Settings) -> FastAPI:
         await client.admin.command("ping")
         app.state.mongo_client = client
         app.state.database = client[settings.mongodb_db]
+        await ensure_indexes(app.state.database)
         try:
             yield
         finally:
