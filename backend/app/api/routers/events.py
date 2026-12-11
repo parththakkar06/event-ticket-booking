@@ -10,19 +10,19 @@ from app.services.event_service import EventService
 router = APIRouter(prefix="/api/events")
 
 
-# Page defaults from 04 §1; the query parameters arrive with T063.
-_DEFAULT_LIMIT = 20
-_DEFAULT_OFFSET = 0
-
-
 @router.get("", dependencies=[Depends(get_current_user)])
-async def list_events(events: Annotated[EventService, Depends(get_event_service)]) -> EventPage:
-    items, total = await events.search(EventSearch(), _DEFAULT_LIMIT, _DEFAULT_OFFSET)
+async def list_events(
+    events: Annotated[EventService, Depends(get_event_service)],
+    # Defaults from 04 §1; the allowed ranges arrive with T064.
+    limit: int = 20,
+    offset: int = 0,
+) -> EventPage:
+    items, total = await events.search(EventSearch(), limit, offset)
     return EventPage(
         items=[EventResponse.from_event(event) for event in items],
         total=total,
-        limit=_DEFAULT_LIMIT,
-        offset=_DEFAULT_OFFSET,
+        limit=limit,
+        offset=offset,
     )
 
 
