@@ -1,14 +1,16 @@
 import re
 from datetime import datetime
-from typing import Any
+from typing import Any, cast
 
 from bson import ObjectId
 from pymongo import ReturnDocument
+from pymongo.asynchronous.client_session import AsyncClientSession
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
 from app.domain.errors import EventAlreadyStarted, EventCodeTaken
 from app.domain.models import Category, Event, EventChanges, EventSearch, NewEvent
+from app.domain.ports import Transaction
 
 
 def build_search_filter(search: EventSearch, now: datetime) -> dict[str, Any]:
@@ -144,7 +146,9 @@ class MongoEventRepository:
         if await self._events.count_documents({"_id": object_id}, limit=1):
             raise EventAlreadyStarted("This event has already started.")
 
-    async def reserve_seats(self, event_id: str, tickets: int, now: datetime) -> Event | None:
+    async def reserve_seats(
+        self, event_id: str, tickets: int, now: datetime, tx: Transaction
+    ) -> Event | None:
         object_id = _object_id(event_id)
         if object_id is None:
             return None
@@ -158,6 +162,7 @@ class MongoEventRepository:
             },
             {"$inc": {"seats_available": -tickets}, "$set": {"updated_at": now}},
             return_document=ReturnDocument.AFTER,
+            session=cast(AsyncClientSession, tx),
         )
         return None if document is None else _to_event(document)
 

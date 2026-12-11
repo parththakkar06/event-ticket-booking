@@ -1,16 +1,18 @@
-from typing import Any
+from typing import Any, cast
 
 from bson import ObjectId
+from pymongo.asynchronous.client_session import AsyncClientSession
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.domain.models import Booking, BookingStatus, Category, EventSnapshot, NewBooking
+from app.domain.ports import Transaction
 
 
 class MongoBookingRepository:
     def __init__(self, database: AsyncDatabase[dict[str, Any]]) -> None:
         self._bookings = database["bookings"]
 
-    async def add(self, new_booking: NewBooking) -> Booking:
+    async def add(self, new_booking: NewBooking, tx: Transaction) -> Booking:
         snapshot = new_booking.event
         document: dict[str, Any] = {
             "user_id": ObjectId(new_booking.user_id),
@@ -29,7 +31,7 @@ class MongoBookingRepository:
             "booked_at": new_booking.booked_at,
             "cancelled_at": None,
         }
-        result = await self._bookings.insert_one(document)
+        result = await self._bookings.insert_one(document, session=cast(AsyncClientSession, tx))
         return _to_booking({**document, "_id": result.inserted_id})
 
 

@@ -2,34 +2,55 @@ from datetime import datetime
 
 from app.domain.errors import DomainError, EventAlreadyStarted, EventNotFound, InsufficientSeats
 from app.domain.models import Booking, EventSnapshot, NewBooking, User
-from app.domain.ports import BookingRepository, Clock, EventRepository
+from app.domain.ports import BookingRepository, Clock, EventRepository, Transaction, UnitOfWork
 from app.domain.rules import total_price
 
 
+class _ReservationRejected(Exception):
+    """reserve_seats matched nothing; raised inside the transaction to abort it."""
+
+
 class BookingService:
-    def __init__(self, events: EventRepository, bookings: BookingRepository, clock: Clock) -> None:
+    def __init__(
+        self,
+        events: EventRepository,
+        bookings: BookingRepository,
+        uow: UnitOfWork,
+        clock: Clock,
+    ) -> None:
         self._events = events
         self._bookings = bookings
+        self._uow = uow
         self._clock = clock
 
     async def book(self, user: User, event_id: str, tickets: int) -> Booking:
+        # Captured once, so a retried transaction applies the same rules (05 §2).
         now = self._clock.now()
-        event = await self._events.reserve_seats(event_id, tickets, now)
-        if event is None:
-            raise await self._rejection(event_id, tickets, now)
-        return await self._bookings.add(
-            NewBooking(
-                user_id=user.id,
-                event_id=event.id,
-                event=EventSnapshot.of(event),
-                tickets=tickets,
-                unit_price_paise=event.price_paise,
-                total_price_paise=total_price(event.price_paise, tickets),
-                booked_at=now,
-            )
-        )
 
-    async def _rejection(self, event_id: str, tickets: int, now: datetime) -> DomainError:
+        async def work(tx: Transaction) -> Booking:
+            # Seats and booking commit together, or neither does (R42).
+            event = await self._events.reserve_seats(event_id, tickets, now, tx)
+            if event is None:
+                raise _ReservationRejected
+            return await self._bookings.add(
+                NewBooking(
+                    user_id=user.id,
+                    event_id=event.id,
+                    event=EventSnapshot.of(event),
+                    tickets=tickets,
+                    unit_price_paise=event.price_paise,
+                    total_price_paise=total_price(event.price_paise, tickets),
+                    booked_at=now,
+                ),
+                tx,
+            )
+
+        try:
+            return await self._uow.run(work)
+        except _ReservationRejected:
+            raise await self._rejection(event_id, now) from None
+
+    async def _rejection(self, event_id: str, now: datetime) -> DomainError:
         """Why reserve_seats matched nothing, in the order 04 documents (05 §3).
 
         Read after the fact, so seats may have changed since; the answer was

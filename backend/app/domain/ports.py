@@ -1,7 +1,8 @@
 """Interfaces the services depend on; infrastructure provides the implementations."""
 
+from collections.abc import Awaitable, Callable
 from datetime import datetime
-from typing import Protocol
+from typing import Protocol, TypeVar
 
 from app.domain.models import (
     Booking,
@@ -13,6 +14,23 @@ from app.domain.models import (
     Role,
     User,
 )
+
+T = TypeVar("T")
+
+
+class Transaction(Protocol):
+    """An open transaction. Services only pass it along; the infrastructure that
+    started it is the only code that looks inside."""
+
+
+class UnitOfWork(Protocol):
+    async def run(self, work: Callable[[Transaction], Awaitable[T]]) -> T:
+        """Run `work` in one transaction: all of its writes commit, or none do.
+
+        `work` may run more than once (on transient conflicts), so it must have no
+        effects outside the database. Raising inside it aborts the transaction.
+        """
+        ...
 
 
 class Clock(Protocol):
@@ -93,7 +111,9 @@ class EventRepository(Protocol):
         """Upcoming events matching `search`, by starts_at then code, with the total."""
         ...
 
-    async def reserve_seats(self, event_id: str, tickets: int, now: datetime) -> Event | None:
+    async def reserve_seats(
+        self, event_id: str, tickets: int, now: datetime, tx: Transaction
+    ) -> Event | None:
         """Take `tickets` seats only if that many are left and the event hasn't started.
 
         Returns the updated event, or None if nothing matched (no such event,
@@ -107,6 +127,6 @@ class EventRepository(Protocol):
 
 
 class BookingRepository(Protocol):
-    async def add(self, new_booking: NewBooking) -> Booking:
+    async def add(self, new_booking: NewBooking, tx: Transaction) -> Booking:
         """Store a confirmed booking and return it with its id."""
         ...

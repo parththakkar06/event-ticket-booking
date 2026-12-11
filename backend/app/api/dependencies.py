@@ -13,10 +13,11 @@ from pymongo.asynchronous.database import AsyncDatabase
 from app.config import Settings
 from app.domain.errors import AdminOnly, Unauthenticated
 from app.domain.models import Role, User
-from app.domain.ports import BookingRepository, Clock, PasswordHasher, TokenService
+from app.domain.ports import BookingRepository, Clock, PasswordHasher, TokenService, UnitOfWork
 from app.infrastructure.clock import SystemClock
 from app.infrastructure.mongo.booking_repository import MongoBookingRepository
 from app.infrastructure.mongo.event_repository import MongoEventRepository
+from app.infrastructure.mongo.unit_of_work import MongoUnitOfWork
 from app.infrastructure.mongo.user_repository import MongoUserRepository
 from app.infrastructure.security.jwt_tokens import JwtTokenService
 from app.services.auth_service import AuthService
@@ -92,6 +93,10 @@ def get_event_service(
     return EventService(MongoEventRepository(database), clock)
 
 
+def get_unit_of_work(request: Request) -> UnitOfWork:
+    return MongoUnitOfWork(request.app.state.mongo_client)
+
+
 def get_booking_repository(
     database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
 ) -> BookingRepository:
@@ -102,6 +107,7 @@ def get_booking_repository(
 def get_booking_service(
     database: Annotated[AsyncDatabase[dict[str, Any]], Depends(get_database)],
     bookings: Annotated[BookingRepository, Depends(get_booking_repository)],
+    uow: Annotated[UnitOfWork, Depends(get_unit_of_work)],
     clock: Annotated[Clock, Depends(get_clock)],
 ) -> BookingService:
-    return BookingService(MongoEventRepository(database), bookings, clock)
+    return BookingService(MongoEventRepository(database), bookings, uow, clock)
