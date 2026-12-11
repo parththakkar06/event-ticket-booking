@@ -1,7 +1,9 @@
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -17,13 +19,24 @@ def error_response(
     code: str,
     message: str,
     headers: Mapping[str, str] | None = None,
+    details: list[dict[str, str]] | None = None,
 ) -> JSONResponse:
     """Every non-2xx response uses this one envelope; clients switch on `code`."""
-    return JSONResponse(
-        status_code=status_code,
-        content={"error": {"code": code, "message": message}},
-        headers=headers,
-    )
+    error: dict[str, Any] = {"code": code, "message": message}
+    if details is not None:
+        error["details"] = details
+    return JSONResponse(status_code=status_code, content={"error": error}, headers=headers)
+
+
+def _validation_details(errors: Sequence[Any]) -> list[dict[str, str]]:
+    details = []
+    for error in errors:
+        location = error["loc"]
+        # Drop the "body"/"query" prefix, so "field" is the dotted path inside the
+        # body or the query parameter's name (04 §1).
+        path = location[1:] if len(location) > 1 else location
+        details.append({"field": ".".join(str(part) for part in path), "message": error["msg"]})
+    return details
 
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -34,3 +47,12 @@ def register_exception_handlers(app: FastAPI) -> None:
             # Keep Starlette's headers: a 405 carries the Allow header.
             return error_response(exc.status_code, code, message, exc.headers)
         return await http_exception_handler(request, exc)
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation_error(request: Request, exc: RequestValidationError) -> Response:
+        return error_response(
+            422,
+            "VALIDATION_ERROR",
+            "The request has invalid fields.",
+            details=_validation_details(exc.errors()),
+        )
