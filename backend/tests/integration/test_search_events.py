@@ -132,6 +132,8 @@ async def test_an_operator_shaped_parameter_is_ignored(client: AsyncClient, app:
         pytest.param(
             "min_price_paise=500&max_price_paise=499", "max_price_paise", id="inverted-prices"
         ),
+        pytest.param("min_price_paise=-1", "min_price_paise", id="negative-min-price"),
+        pytest.param("max_price_paise=-1", "max_price_paise", id="negative-max-price"),
         pytest.param("name=" + "x" * 101, "name", id="long-name"),
         pytest.param("venue=" + "x" * 101, "venue", id="long-venue"),
     ],
