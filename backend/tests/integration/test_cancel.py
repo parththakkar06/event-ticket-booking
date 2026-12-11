@@ -108,3 +108,23 @@ async def test_cancel_twice_returns_409_and_returns_seats_once(
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "BOOKING_ALREADY_CANCELLED"
     assert await seats_left(app, event["id"]) == 120
+
+
+async def test_cancel_after_the_event_started_returns_409(
+    client: AsyncClient, app: FastAPI, clock: FrozenClock
+) -> None:
+    event = await create_event(client, app)  # starts 2026-12-20 13:30 UTC
+    user = await register_user(client)
+    booking = await book(client, event["id"], 2, user["access_token"])
+    # Exactly at the start counts as started (A7); log in again after the jump.
+    clock.advance(timedelta(days=9, hours=3, minutes=30))
+    token = await login(client, user["user"]["email"])
+
+    response = await cancel(client, booking["id"], token)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_ALREADY_STARTED"
+    stored = await app.state.database["bookings"].find_one({"_id": ObjectId(booking["id"])})
+    assert stored is not None
+    assert stored["status"] == "confirmed"
+    assert await seats_left(app, event["id"]) == 118
