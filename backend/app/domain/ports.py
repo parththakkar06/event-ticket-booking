@@ -140,7 +140,8 @@ class BookingRepository(Protocol):
     async def find_by_id(self, booking_id: str) -> Booking | None: ...
 
     async def mark_cancelled(self, booking_id: str, now: datetime) -> Booking | None:
-        """Set the booking to cancelled at `now` and return it; None if it is gone."""
+        """Cancel the booking only if it is still confirmed, and return it; None if
+        nothing matched."""
         ...
 
     async def list_for_user(

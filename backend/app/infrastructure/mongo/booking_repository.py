@@ -38,8 +38,10 @@ class MongoBookingRepository:
         return None if document is None else _to_booking(document)
 
     async def mark_cancelled(self, booking_id: str, now: datetime) -> Booking | None:
+        # The status condition is in the filter, so of two concurrent cancels only
+        # one can match (R43, 05 §4).
         document = await self._bookings.find_one_and_update(
-            {"_id": ObjectId(booking_id)},
+            {"_id": ObjectId(booking_id), "status": BookingStatus.CONFIRMED.value},
             {"$set": {"status": BookingStatus.CANCELLED.value, "cancelled_at": now}},
             return_document=ReturnDocument.AFTER,
         )

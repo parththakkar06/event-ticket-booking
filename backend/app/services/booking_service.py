@@ -74,7 +74,8 @@ class BookingService:
             raise EventAlreadyStarted("This event has already started.")
         cancelled = await self._bookings.mark_cancelled(booking_id, now)
         if cancelled is None:
-            raise BookingNotFound("No booking has this id.")
+            # Someone else's cancel won between our read and this write.
+            raise BookingAlreadyCancelled("This booking is already cancelled.")
         await self._events.return_seats(booking.event_id, booking.tickets, now)
         return cancelled
 
