@@ -7,7 +7,13 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 
 from tests.clock import FrozenClock
-from tests.integration.factories import auth_headers, event_payload, register_admin, register_user
+from tests.integration.factories import (
+    auth_headers,
+    event_payload,
+    login,
+    register_admin,
+    register_user,
+)
 
 
 async def create_event(client: AsyncClient, app: FastAPI, **overrides: Any) -> Any:
@@ -64,3 +70,25 @@ async def test_cancel_an_unknown_or_malformed_booking_returns_404(
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "BOOKING_NOT_FOUND"
+
+
+@pytest.mark.parametrize("canceller", ["other-user", "admin"])
+async def test_cancel_another_users_booking_returns_403(
+    client: AsyncClient, app: FastAPI, canceller: str
+) -> None:
+    event = await create_event(client, app)
+    owner = await register_user(client, email="owner@example.com")
+    booking = await book(client, event["id"], 2, owner["access_token"])
+    if canceller == "admin":
+        token = await login(client, "admin@example.com")
+    else:
+        token = (await register_user(client, email="other@example.com"))["access_token"]
+
+    response = await cancel(client, booking["id"], token)
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "NOT_BOOKING_OWNER"
+    stored = await app.state.database["bookings"].find_one({"_id": ObjectId(booking["id"])})
+    assert stored is not None
+    assert stored["status"] == "confirmed"
+    assert await seats_left(app, event["id"]) == 118
