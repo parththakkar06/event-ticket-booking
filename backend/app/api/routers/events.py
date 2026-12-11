@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Response, status
 
 from app.api.dependencies import get_current_user, get_event_service, require_admin
+from app.api.paging import DEFAULT_LIMIT, DEFAULT_OFFSET, Limit, Offset
 from app.api.schemas.events import AddSeats, EventCreate, EventPage, EventResponse, EventUpdate
 from app.domain.models import EventSearch
 from app.services.event_service import EventService
@@ -13,9 +14,8 @@ router = APIRouter(prefix="/api/events")
 @router.get("", dependencies=[Depends(get_current_user)])
 async def list_events(
     events: Annotated[EventService, Depends(get_event_service)],
-    # Defaults from 04 §1; the allowed ranges arrive with T064.
-    limit: int = 20,
-    offset: int = 0,
+    limit: Limit = DEFAULT_LIMIT,
+    offset: Offset = DEFAULT_OFFSET,
 ) -> EventPage:
     items, total = await events.search(EventSearch(), limit, offset)
     return EventPage(
