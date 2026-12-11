@@ -1,4 +1,4 @@
-from app.domain.errors import EventNotFound, InsufficientSeats
+from app.domain.errors import EventAlreadyStarted, EventNotFound, InsufficientSeats
 from app.domain.models import Booking, EventSnapshot, NewBooking, User
 from app.domain.ports import BookingRepository, Clock, EventRepository
 from app.domain.rules import total_price
@@ -15,6 +15,9 @@ class BookingService:
         event = await self._events.find_by_id(event_id)
         if event is None:
             raise EventNotFound("No event has this id.")
+        # Checked in the order 04 documents: not found, started, then seats.
+        if event.starts_at <= now:
+            raise EventAlreadyStarted("This event has already started.")
         if event.seats_available < tickets:
             raise InsufficientSeats(f"Only {event.seats_available} seats are left.")
         await self._events.take_seats(event.id, tickets, now)
