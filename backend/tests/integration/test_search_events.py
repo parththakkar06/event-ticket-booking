@@ -110,3 +110,9 @@ async def test_regex_characters_in_a_name_are_matched_literally(
 
     # As a regex, ".*" would match all five names; literally, only one has it.
     assert await search(client, app, "name=.*", extra=[regex_named]) == ["REGEX-TALK"]
+
+
+async def test_an_operator_shaped_parameter_is_ignored(client: AsyncClient, app: FastAPI) -> None:
+    # Unknown parameters are ignored (04 §5), so this is an unfiltered search,
+    # not {"name": {"$ne": "x"}} reaching the database.
+    assert await search(client, app, "name[$ne]=x") == ["PYCON", "HAMLET", "COLDPLAY", "IPL-FINAL"]
