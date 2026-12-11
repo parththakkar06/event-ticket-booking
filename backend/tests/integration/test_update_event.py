@@ -1,9 +1,17 @@
+from datetime import timedelta
 from typing import Any
 
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from tests.integration.factories import auth_headers, event_payload, register_admin, register_user
+from tests.clock import FrozenClock
+from tests.integration.factories import (
+    auth_headers,
+    event_payload,
+    login,
+    register_admin,
+    register_user,
+)
 
 
 def update_payload(**overrides: Any) -> dict[str, Any]:
@@ -104,3 +112,24 @@ async def test_update_keeping_its_own_code_succeeds(client: AsyncClient, app: Fa
 
     assert response.status_code == 200
     assert response.json()["code"] == "SAME-CODE"
+
+
+async def test_update_of_a_started_event_returns_409(
+    client: AsyncClient, app: FastAPI, clock: FrozenClock
+) -> None:
+    admin = await register_admin(client, app)
+    event = await create_event(client, auth_headers(admin["access_token"]))
+    # The event starts 2026-12-20 13:30 UTC; exactly then counts as started
+    # (A7: now >= starts_at). Moving 9 days on also expires the token, so log in again.
+    clock.advance(timedelta(days=9, hours=3, minutes=30))
+    headers = auth_headers(await login(client, admin["user"]["email"]))
+
+    response = await client.put(
+        f"/api/events/{event['id']}", json=update_payload(), headers=headers
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "EVENT_ALREADY_STARTED"
+    document = await app.state.database["events"].find_one({})
+    assert document is not None
+    assert document["name"] == event["name"]

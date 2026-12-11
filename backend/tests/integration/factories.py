@@ -23,6 +23,14 @@ async def register_user(
     return body
 
 
+async def login(client: AsyncClient, email: str, password: str = DEFAULT_PASSWORD) -> str:
+    """Log in again and return a fresh token, e.g. after moving the clock past expiry."""
+    response = await client.post("/api/auth/login", json={"email": email, "password": password})
+    assert response.status_code == 200, response.text
+    token: str = response.json()["access_token"]
+    return token
+
+
 def auth_headers(access_token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {access_token}"}
 
