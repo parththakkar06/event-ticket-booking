@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from app.domain.models import Booking, BookingStatus, Category
 
@@ -8,7 +8,8 @@ from app.domain.models import Booking, BookingStatus, Category
 class BookRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    tickets: int = Field(ge=1)
+    # StrictInt: JSON integers only, so "2" and true are rejected (04 §1).
+    tickets: StrictInt = Field(ge=1)
 
 
 class EventSnapshotResponse(BaseModel):
