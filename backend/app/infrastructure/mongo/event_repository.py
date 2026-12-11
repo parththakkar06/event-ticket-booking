@@ -175,11 +175,19 @@ class MongoEventRepository:
     async def return_seats(
         self, event_id: str, tickets: int, now: datetime, tx: Transaction
     ) -> None:
-        await self._events.update_one(
-            {"_id": ObjectId(event_id)},
+        session = cast(AsyncClientSession, tx)
+        object_id = ObjectId(event_id)
+        # The live event decides whether it has started, never a booking's
+        # snapshot (R20, D5); the check is part of the write (05 §4).
+        result = await self._events.update_one(
+            {"_id": object_id, "starts_at": {"$gt": now}},
             {"$inc": {"seats_available": tickets}, "$set": {"updated_at": now}},
-            session=cast(AsyncClientSession, tx),
+            session=session,
         )
+        if result.matched_count == 0:
+            await self._raise_if_exists(object_id, session)
+            # A confirmed booking's event always exists (I5); if not, fail loudly.
+            raise RuntimeError(f"Event {event_id} of a confirmed booking is missing.")
 
     async def delete(self, event_id: str) -> bool:
         object_id = _object_id(event_id)

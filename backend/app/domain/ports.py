@@ -126,7 +126,10 @@ class EventRepository(Protocol):
     async def return_seats(
         self, event_id: str, tickets: int, now: datetime, tx: Transaction
     ) -> None:
-        """Give `tickets` seats back to the event."""
+        """Give `tickets` seats back, only while the event hasn't started.
+
+        Raises EventAlreadyStarted if it has (now >= starts_at).
+        """
         ...
 
     async def delete(self, event_id: str) -> bool:
@@ -142,10 +145,10 @@ class BookingRepository(Protocol):
     async def find_by_id(self, booking_id: str) -> Booking | None: ...
 
     async def mark_cancelled(
-        self, booking_id: str, now: datetime, tx: Transaction
+        self, booking_id: str, user_id: str, now: datetime, tx: Transaction
     ) -> Booking | None:
-        """Cancel the booking only if it is still confirmed, and return it; None if
-        nothing matched."""
+        """Cancel the booking only if it belongs to `user_id` and is still confirmed,
+        and return it; None if nothing matched."""
         ...
 
     async def list_for_user(
