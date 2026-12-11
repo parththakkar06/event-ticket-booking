@@ -1,6 +1,7 @@
 from datetime import timedelta
 from typing import Any
 
+import pytest
 from bson import ObjectId
 from fastapi import FastAPI
 from httpx import AsyncClient
@@ -51,3 +52,15 @@ async def test_cancel_a_booking(client: AsyncClient, app: FastAPI, clock: Frozen
         "can_cancel": False,
     }
     assert await seats_left(app, event["id"]) == 120
+
+
+@pytest.mark.parametrize("booking_id", ["6b1c2d63cb54e8327f1f9d5c", "not-an-object-id"])
+async def test_cancel_an_unknown_or_malformed_booking_returns_404(
+    client: AsyncClient, booking_id: str
+) -> None:
+    user = await register_user(client)
+
+    response = await cancel(client, booking_id, user["access_token"])
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "BOOKING_NOT_FOUND"
