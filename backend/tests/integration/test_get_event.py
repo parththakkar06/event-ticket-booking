@@ -36,3 +36,13 @@ async def test_get_an_unknown_or_malformed_id_returns_404(
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "EVENT_NOT_FOUND"
+
+
+async def test_get_without_a_token_returns_401(client: AsyncClient, app: FastAPI) -> None:
+    admin_headers = auth_headers((await register_admin(client, app))["access_token"])
+    created = await client.post("/api/events", json=event_payload(), headers=admin_headers)
+
+    response = await client.get(f"/api/events/{created.json()['id']}")
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "UNAUTHENTICATED"
