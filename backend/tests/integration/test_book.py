@@ -94,3 +94,15 @@ async def test_tickets_that_are_not_a_json_integer_return_422(
     assert response.status_code == 422
     assert [d["field"] for d in response.json()["error"]["details"]] == ["tickets"]
     assert await seats_left(app, event["id"]) == 120
+
+
+async def test_more_tickets_than_seats_returns_409(client: AsyncClient, app: FastAPI) -> None:
+    event = await create_event(client, app, seats_available=3)
+    user = await register_user(client)
+
+    response = await book(client, event["id"], {"tickets": 4}, user["access_token"])
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "INSUFFICIENT_SEATS"
+    assert await seats_left(app, event["id"]) == 3
+    assert await app.state.database["bookings"].count_documents({}) == 0
