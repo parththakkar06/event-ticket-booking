@@ -13,3 +13,7 @@ async def ensure_indexes(database: AsyncDatabase[dict[str, Any]]) -> None:
     await database["events"].create_index("code", unique=True, name="uniq_code")
     # Upcoming list and date-range search, sorted by start (03 §2).
     await database["events"].create_index("starts_at", name="starts_at")
+    # Category filter with the same upcoming sort (03 §2).
+    await database["events"].create_index(
+        [("category", 1), ("starts_at", 1)], name="category_starts_at"
+    )
