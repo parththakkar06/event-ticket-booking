@@ -133,3 +133,25 @@ async def test_update_of_a_started_event_returns_409(
     document = await app.state.database["events"].find_one({})
     assert document is not None
     assert document["name"] == event["name"]
+
+
+async def test_update_with_starts_at_in_the_past_returns_422(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+    event = await create_event(client, headers)
+
+    # The frozen clock reads 2026-12-11 10:00 UTC; this is one minute earlier.
+    response = await client.put(
+        f"/api/events/{event['id']}",
+        json=update_payload(starts_at="2026-12-11T09:59:00Z"),
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "VALIDATION_ERROR"
+    assert [detail["field"] for detail in error["details"]] == ["starts_at"]
+    document = await app.state.database["events"].find_one({})
+    assert document is not None
+    assert document["name"] == event["name"]
