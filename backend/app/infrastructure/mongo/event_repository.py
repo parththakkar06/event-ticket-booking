@@ -95,9 +95,7 @@ class MongoEventRepository:
         except DuplicateKeyError as error:
             raise _code_taken(changes.code) from error
         if document is None:
-            # Nothing matched: either the event doesn't exist or it has started.
-            if await self._events.count_documents({"_id": object_id}, limit=1):
-                raise EventAlreadyStarted("This event has already started.")
+            await self._raise_if_exists(object_id)
             return None
         return _to_event(document)
 
@@ -111,10 +109,15 @@ class MongoEventRepository:
             return_document=ReturnDocument.AFTER,
         )
         if document is None:
-            if await self._events.count_documents({"_id": object_id}, limit=1):
-                raise EventAlreadyStarted("This event has already started.")
+            await self._raise_if_exists(object_id)
             return None
         return _to_event(document)
+
+    async def _raise_if_exists(self, object_id: ObjectId) -> None:
+        # Called when a write guarded by "starts_at > now" matched nothing: either
+        # the event doesn't exist (the caller returns None) or it has started.
+        if await self._events.count_documents({"_id": object_id}, limit=1):
+            raise EventAlreadyStarted("This event has already started.")
 
     async def delete(self, event_id: str) -> bool:
         result = await self._events.delete_one({"_id": ObjectId(event_id)})
