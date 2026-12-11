@@ -144,8 +144,9 @@ Tooling commits (`build:`, `chore:`, `ci:`): `uv` project, ruff, mypy, pytest co
 
 ### Phase 3: event administration
 
-Delete starts as the simplest code that passes T055–T057: check for confirmed bookings,
-then delete, **without a transaction**. T143 (Phase 7) forces the race that breaks it.
+Delete starts as the simplest code that passes T055: a plain delete. T056–T057 (end of
+Phase 5, once bookings exist) add the confirmed-bookings check, still **without a
+transaction**. T143 (Phase 7) forces the race that breaks it.
 
 | ID | Level | Behaviour | Req |
 |---|---|---|---|
@@ -163,10 +164,9 @@ then delete, **without a transaction**. T143 (Phase 7) forces the race that brea
 | T051 | I | Non-admin update returns 403 | R9 |
 | T052 | I | Update to another event's code returns 409; updating with its own code succeeds | R12 |
 | T053 | I | Update of a started event returns 409 `EVENT_ALREADY_STARTED` | A7 |
-| T054 | I | Update refreshes the snapshot on existing bookings but not their prices | D5, R16 |
-| T055 | I | Delete an event without bookings: 204; then `GET` returns 404 | R10 |
-| T056 | I | Delete an event with a confirmed booking returns 409 `EVENT_HAS_BOOKINGS` | R10, A6 |
-| T057 | I | Delete an event whose bookings are all cancelled: 204; the booking still shows its snapshot in `bookings/me` | R10, A6 |
+| T039 | I | Update with `starts_at` in the past returns 422 with `details` on `starts_at` | R44 |
+| T055 | I | Delete an event without bookings: 204; then `GET` returns 404 (the `GET` check is added once T065 brings the route) | R10 |
+| T047 | I | Non-admin delete returns 403 `ADMIN_ONLY` | R10 |
 | T058 | I | Add seats: 200, seats increased; non-admin 403 | R17 |
 | T059 | I | Add seats with 0, 2.5 or 100 001 returns 422; on a started event returns 409 | R17, A9 |
 
@@ -206,6 +206,9 @@ then delete, **without a transaction**. T143 (Phase 7) forces the race that brea
 | T140 | I | **50 parallel 1-ticket bookings on 10 seats → exactly 10 succeed, seats 0.** Goes red against the naive read-check-write, which runs **without a transaction** at this point (see §1); green with the conditional `$inc` | X1, R42 |
 | T098 | I | Fault injected after the seat decrement → no booking, seats unchanged. Red until booking runs in a transaction | R42 |
 | T103 | I | An admin can book (characterisation) | A3 |
+| T054 | I | Update refreshes the snapshot on existing bookings but not their prices | D5, R16 |
+| T056 | I | Delete an event with a confirmed booking returns 409 `EVENT_HAS_BOOKINGS` | R10, A6 |
+| T057 | I | Delete an event whose bookings are all cancelled: 204; the booking still shows its snapshot in `bookings/me` | R10, A6 |
 
 ### Phase 6: my bookings and cancelling
 

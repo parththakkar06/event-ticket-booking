@@ -241,7 +241,7 @@ verified by the checklist in [07 §6](07-test-plan.md#6-process-and-delivery-che
 | R31–R41 | 07 §1, §6; 08 | 07 §6 checklist |
 | R42 | 05 §2–4 | T098, T125, T140 |
 | R43 | 05 §4 | T141 |
-| R44 | 04 `POST /api/events` | T044 |
+| R44 | 04 `POST /api/events`, `PUT /api/events/:id` | T044, T039 |
 | R45 | 06 §2; ADR-0007 | T029–T031, F15 |
 | R46 | 06 §5 | T013, T033 |
 | X1 | 05 §3, §6 | T140, T142, T143 |
