@@ -1,6 +1,12 @@
 from datetime import datetime
 
-from app.domain.errors import DomainError, EventAlreadyStarted, EventNotFound, InsufficientSeats
+from app.domain.errors import (
+    BookingNotFound,
+    DomainError,
+    EventAlreadyStarted,
+    EventNotFound,
+    InsufficientSeats,
+)
 from app.domain.models import Booking, EventSnapshot, NewBooking, User
 from app.domain.ports import BookingRepository, Clock, EventRepository, Transaction, UnitOfWork
 from app.domain.rules import total_price
@@ -49,6 +55,17 @@ class BookingService:
             return await self._uow.run(work)
         except _ReservationRejected:
             raise await self._rejection(event_id, now) from None
+
+    async def cancel(self, user: User, booking_id: str) -> Booking:
+        now = self._clock.now()
+        booking = await self._bookings.find_by_id(booking_id)
+        if booking is None:
+            raise BookingNotFound("No booking has this id.")
+        cancelled = await self._bookings.mark_cancelled(booking_id, now)
+        if cancelled is None:
+            raise BookingNotFound("No booking has this id.")
+        await self._events.return_seats(booking.event_id, booking.tickets, now)
+        return cancelled
 
     async def my_bookings(self, user: User, limit: int, offset: int) -> tuple[list[Booking], int]:
         return await self._bookings.list_for_user(user.id, limit, offset)

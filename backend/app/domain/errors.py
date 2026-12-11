@@ -52,6 +52,10 @@ class EventHasBookings(DomainError):
     code = "EVENT_HAS_BOOKINGS"
 
 
+class BookingNotFound(DomainError):
+    code = "BOOKING_NOT_FOUND"
+
+
 class InsufficientSeats(DomainError):
     code = "INSUFFICIENT_SEATS"
 

@@ -26,6 +26,16 @@ async def book(
     return _response(booking, clock.now())
 
 
+@router.post("/bookings/{booking_id}/cancel")
+async def cancel(
+    booking_id: str,
+    user: Annotated[User, Depends(get_current_user)],
+    bookings: Annotated[BookingService, Depends(get_booking_service)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> BookingResponse:
+    return _response(await bookings.cancel(user, booking_id), clock.now())
+
+
 @router.get("/bookings/me")
 async def my_bookings(
     user: Annotated[User, Depends(get_current_user)],

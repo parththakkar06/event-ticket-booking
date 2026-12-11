@@ -1,6 +1,8 @@
+from datetime import datetime
 from typing import Any, cast
 
 from bson import ObjectId
+from pymongo import ReturnDocument
 from pymongo.asynchronous.client_session import AsyncClientSession
 from pymongo.asynchronous.database import AsyncDatabase
 
@@ -27,6 +29,18 @@ class MongoBookingRepository:
         }
         result = await self._bookings.insert_one(document, session=cast(AsyncClientSession, tx))
         return _to_booking({**document, "_id": result.inserted_id})
+
+    async def find_by_id(self, booking_id: str) -> Booking | None:
+        document = await self._bookings.find_one({"_id": ObjectId(booking_id)})
+        return None if document is None else _to_booking(document)
+
+    async def mark_cancelled(self, booking_id: str, now: datetime) -> Booking | None:
+        document = await self._bookings.find_one_and_update(
+            {"_id": ObjectId(booking_id)},
+            {"$set": {"status": BookingStatus.CANCELLED.value, "cancelled_at": now}},
+            return_document=ReturnDocument.AFTER,
+        )
+        return None if document is None else _to_booking(document)
 
     async def list_for_user(
         self, user_id: str, limit: int, offset: int
