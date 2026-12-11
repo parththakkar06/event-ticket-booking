@@ -1,4 +1,7 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from typing import Annotated
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -12,3 +15,12 @@ class Settings(BaseSettings):
 
     mongodb_uri: str
     mongodb_db: str = "event_booking"
+    # NoDecode: the variable is a plain comma-separated list (08 §4), not JSON.
+    cors_origins: Annotated[list[str], NoDecode]
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def split_comma_separated(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value

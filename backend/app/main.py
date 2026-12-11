@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import register_exception_handlers
 from app.api.routers import health
@@ -25,6 +26,16 @@ def create_app(settings: Settings) -> FastAPI:
             await client.close()
 
     application = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
+    application.add_middleware(
+        CORSMiddleware,
+        # Exact origins only, no wildcards; CORS is not authentication, every
+        # protected endpoint still checks the token (06 §3).
+        allow_origins=settings.cors_origins,
+        allow_credentials=False,  # Bearer tokens, not cookies
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+        expose_headers=["X-Request-ID", "Retry-After"],
+    )
     register_exception_handlers(application)
     application.include_router(health.router)
     return application

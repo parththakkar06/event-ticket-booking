@@ -12,7 +12,6 @@ from app.main import create_app
 TEST_MONGODB_URI = os.environ.get(
     "TEST_MONGODB_URI", "mongodb://localhost:27017/?directConnection=true"
 )
-ALLOWED_ORIGIN = "http://localhost:5173"
 
 
 @pytest.fixture(scope="session")
@@ -21,7 +20,7 @@ def settings() -> Settings:
     return Settings(
         mongodb_uri=TEST_MONGODB_URI,
         mongodb_db=f"event_booking_test_{uuid.uuid4().hex}",
-        cors_origins=[ALLOWED_ORIGIN],
+        cors_origins=["http://localhost:5173"],
     )
 
 
