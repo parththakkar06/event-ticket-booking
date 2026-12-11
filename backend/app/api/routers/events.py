@@ -24,13 +24,7 @@ async def list_events(
     limit: Limit = DEFAULT_LIMIT,
     offset: Offset = DEFAULT_OFFSET,
 ) -> EventPage:
-    items, total = await events.search(EventSearch(), limit, offset)
-    return EventPage(
-        items=[EventResponse.from_event(event) for event in items],
-        total=total,
-        limit=limit,
-        offset=offset,
-    )
+    return await _page(events, EventSearch(), limit, offset)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_admin)])
@@ -52,13 +46,7 @@ async def search_events(
     limit: Limit = DEFAULT_LIMIT,
     offset: Offset = DEFAULT_OFFSET,
 ) -> EventPage:
-    items, total = await events.search(criteria.to_search(), limit, offset)
-    return EventPage(
-        items=[EventResponse.from_event(event) for event in items],
-        total=total,
-        limit=limit,
-        offset=offset,
-    )
+    return await _page(events, criteria.to_search(), limit, offset)
 
 
 @router.get("/{event_id}", dependencies=[Depends(get_current_user)])
@@ -94,3 +82,14 @@ async def add_seats(
     events: Annotated[EventService, Depends(get_event_service)],
 ) -> EventResponse:
     return EventResponse.from_event(await events.add_seats(event_id, body.seats))
+
+
+async def _page(events: EventService, search: EventSearch, limit: int, offset: int) -> EventPage:
+    # The list is a search with no filters (04 §5), so both build pages the same way.
+    items, total = await events.search(search, limit, offset)
+    return EventPage(
+        items=[EventResponse.from_event(event) for event in items],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
