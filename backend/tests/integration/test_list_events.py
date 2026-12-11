@@ -1,6 +1,7 @@
 from datetime import timedelta
 from typing import Any
 
+import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
@@ -81,3 +82,17 @@ async def test_limit_and_offset_page_through_the_list(client: AsyncClient, app: 
     page = response.json()
     assert [event["code"] for event in page["items"]] == ["EVENT-22", "EVENT-23"]
     assert (page["total"], page["limit"], page["offset"]) == (5, 2, 2)
+
+
+@pytest.mark.parametrize(
+    ("query", "field"), [("limit=0", "limit"), ("limit=51", "limit"), ("offset=-1", "offset")]
+)
+async def test_out_of_range_paging_returns_422(client: AsyncClient, query: str, field: str) -> None:
+    user_headers = auth_headers((await register_user(client))["access_token"])
+
+    response = await client.get(f"/api/events?{query}", headers=user_headers)
+
+    assert response.status_code == 422
+    error = response.json()["error"]
+    assert error["code"] == "VALIDATION_ERROR"
+    assert [detail["field"] for detail in error["details"]] == [field]
