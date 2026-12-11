@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from app.domain.errors import EventNotFound, InvalidField
 from app.domain.models import Event, EventChanges, NewEvent
 from app.domain.ports import Clock, EventRepository
@@ -10,13 +12,13 @@ class EventService:
 
     async def create(self, new_event: NewEvent) -> Event:
         now = self._clock.now()
-        # Checked here, not in the schema, because "now" comes from the injected clock.
-        if new_event.starts_at <= now:
-            raise InvalidField("starts_at", "Must be in the future.")
+        _require_future(new_event.starts_at, now)
         return await self._events.add(new_event, now=now)
 
     async def update(self, event_id: str, changes: EventChanges) -> Event:
-        event = await self._events.update(event_id, changes, now=self._clock.now())
+        now = self._clock.now()
+        _require_future(changes.starts_at, now)
+        event = await self._events.update(event_id, changes, now=now)
         if event is None:
             raise EventNotFound("No event has this id.")
         return event
@@ -31,3 +33,10 @@ class EventService:
         # The confirmed-bookings check (R10, A6) arrives with bookings (T056).
         if not await self._events.delete(event_id):
             raise EventNotFound("No event has this id.")
+
+
+def _require_future(starts_at: datetime, now: datetime) -> None:
+    # Checked here, not in the schema, because "now" comes from the injected clock.
+    # Create and update share the rule (R44).
+    if starts_at <= now:
+        raise InvalidField("starts_at", "Must be in the future.")
