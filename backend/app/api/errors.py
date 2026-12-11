@@ -18,6 +18,7 @@ _ROUTING_ERRORS: dict[int, tuple[str, str]] = {
 
 # The one table deciding the HTTP status of each domain error code (02 §5).
 _DOMAIN_ERROR_STATUS: dict[str, int] = {
+    "UNAUTHENTICATED": 401,
     "INVALID_CREDENTIALS": 401,
     "EMAIL_ALREADY_REGISTERED": 409,
 }

@@ -11,6 +11,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import Settings
+from app.domain.errors import Unauthenticated
 from app.domain.models import User
 from app.domain.ports import Clock, PasswordHasher, TokenService
 from app.infrastructure.clock import SystemClock
@@ -58,8 +59,15 @@ def get_auth_service(
     return AuthService(MongoUserRepository(database), hasher, tokens, clock, dummy_password_hash)
 
 
+# auto_error=False: a missing or non-Bearer header comes back as None, so it is
+# reported through our own error envelope instead of FastAPI's.
+_bearer = HTTPBearer(auto_error=False)
+
+
 async def get_current_user(
-    credentials: Annotated[HTTPAuthorizationCredentials, Depends(HTTPBearer())],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
     auth: Annotated[AuthService, Depends(get_auth_service)],
 ) -> User:
+    if credentials is None:
+        raise Unauthenticated("A bearer token is required.")
     return await auth.current_user(credentials.credentials)
