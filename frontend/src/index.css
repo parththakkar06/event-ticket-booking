@@ -1,1 +1,96 @@
+@import '@fontsource-variable/anek-latin/wdth.css';
 @import 'tailwindcss';
+
+/*
+ * Design tokens for the "ticket stock" direction (ADR-0025).
+ * The default palette, type sizes and radii are removed, so a class outside this
+ * list simply doesn't exist. Spacing keeps Tailwind's 4px step.
+ */
+@theme {
+  --color-*: initial;
+  --color-page: #f6f6f7;
+  --color-card: #ffffff;
+  --color-raised: #ececee;
+  --color-hairline: #e2e2e5;
+  --color-field: #85858b; /* input borders: 3:1 or more against card and page */
+  --color-ink: #18181a;
+  --color-ink-hover: #3a3a3e;
+  --color-secondary: #515156;
+  --color-muted: #69696f;
+  --color-error: #c0262d;
+  --color-success: #1b6e48;
+
+  /* Ticket stock: one colour per category, and grey once it can't be used. */
+  --color-concert: #a82a5f;
+  --color-conference: #1f5c99;
+  --color-sports: #1b6e48;
+  --color-theatre: #8a5200;
+  --color-void: #6b6b6f;
+
+  --font-sans: 'Anek Latin Variable', sans-serif;
+
+  --text-*: initial;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.25rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.5rem;
+  --text-figure: 1.375rem;
+  --text-figure--line-height: 1.5rem;
+  --text-heading: 2rem;
+  --text-heading--line-height: 2.25rem;
+  --text-date: 3rem;
+  --text-date--line-height: 2.75rem;
+
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --radius-*: initial;
+  --radius-control: 0.5rem;
+  --radius-ticket: 0.75rem;
+  --radius-dialog: 1rem;
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-body text-ink;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* The narrow lettering printed tickets use, for titles and dates. */
+@utility condensed {
+  font-stretch: 84%;
+}
+
+/*
+ * The signature: a perforated edge. Half-holes are cut out of the stub's right edge
+ * and the body's left edge, so together they show whole holes, and a torn-off stub
+ * keeps the edge a real one has. `round` fits whole holes to any height, so both
+ * halves always line up.
+ */
+@utility perforated-r {
+  mask: radial-gradient(circle at right center, transparent 3.5px, #000 4px) right top / 100% 12px
+    no-repeat round;
+}
+
+@utility perforated-l {
+  mask: radial-gradient(circle at left center, transparent 3.5px, #000 4px) left top / 100% 12px
+    no-repeat round;
+}
+
+/* Outlines a ticket along its perforated shape, which a border can't follow. */
+@utility ticket-edge {
+  filter: drop-shadow(0 0 0.5px rgb(24 24 26 / 0.4)) drop-shadow(0 1px 2px rgb(24 24 26 / 0.06));
+}
