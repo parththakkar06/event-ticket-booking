@@ -42,3 +42,19 @@ test('a new user registers from the login page and lands where they were going',
   ]);
   expect(tokenStorage.get()).toBe('token-of-Asha Rao');
 });
+
+test('an invalid form explains each field and sends nothing', async () => {
+  const received = acceptRegistration();
+  renderApp('/register');
+
+  await submit('   ', 'asha', 'short');
+
+  expect(await screen.findByText('Enter your name.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(
+    'Enter an email address, like name@example.com.',
+  );
+  expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
+    'Use at least 8 characters.',
+  );
+  expect(received).toEqual([]);
+});
