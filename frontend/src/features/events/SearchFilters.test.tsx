@@ -86,3 +86,24 @@ test('ranges that end before they start are explained, and nothing is searched',
   );
   expect(location()).toBe('/');
 });
+
+test('says how many events were found', async () => {
+  serveEvents(eventPage([anEvent()], { total: 30 }));
+  renderApp('/?name=raga');
+  expect(await screen.findByText('30 events')).toHaveRole('status');
+
+  serveEvents(eventPage([anEvent()]));
+  await userEvent.click(screen.getByRole('link', { name: 'Clear filters' }));
+
+  expect(await screen.findByText('1 event')).toHaveRole('status');
+});
+
+test('a new search starts at its first page', async () => {
+  serveEvents(eventPage([anEvent()], { total: 30 }));
+  const { location } = renderApp('/?page=3');
+
+  await userEvent.type(screen.getByLabelText('Event name'), 'raga');
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+  await waitFor(() => expect(location()).toBe('/?name=raga'));
+});
