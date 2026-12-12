@@ -15,7 +15,9 @@ test('filters in the URL search the events', async () => {
 
   await screen.findByRole('heading', { name: 'Monsoon Raga' });
 
-  expect(requests).toEqual([`${SEARCH}?name=raga&category=concert&max_price_paise=150000`]);
+  expect(requests).toEqual([
+    `${SEARCH}?name=raga&category=concert&max_price_paise=150000&limit=12&offset=0`,
+  ]);
 });
 
 test('submitting the form puts the filters in the URL and searches', async () => {
@@ -51,7 +53,7 @@ test('clearing the filters empties the form and lists every event again', async 
   expect(location()).toBe('/');
   expect(screen.getByLabelText('Event name')).toHaveValue('');
   expect(screen.getByLabelText('Category')).toHaveValue('');
-  await waitFor(() => expect(requests.at(-1)).toBe('/api/events'));
+  await waitFor(() => expect(requests.at(-1)).toBe('/api/events?limit=12&offset=0'));
   expect(screen.queryByRole('link', { name: 'Clear filters' })).not.toBeInTheDocument();
 });
 
