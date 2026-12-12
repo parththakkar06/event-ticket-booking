@@ -1,3 +1,10 @@
+import { Navigate, Route, Routes } from 'react-router';
+
 export function App() {
-  return <h1>Event Ticket Booking</h1>;
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/login" element={<h1>Log in</h1>} />
+    </Routes>
+  );
 }
