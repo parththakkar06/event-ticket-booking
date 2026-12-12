@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -89,6 +89,75 @@ describe('deleting', () => {
       'This event has confirmed bookings, so it can’t be deleted.',
     );
     expect(dialog.queryByRole('button', { name: 'Delete event' })).not.toBeInTheDocument();
+    expect(dialog.getByRole('button', { name: 'Close' })).toBeEnabled();
+  });
+});
+
+describe('adding seats', () => {
+  const ADD = `${EVENT}/add-seats`;
+  const openAdd = () => openDialog('Add seats to', 'Add seats to Monsoon Raga');
+
+  test('adds them and says how many there are now', async () => {
+    let sent: unknown;
+    const dialog = await openAdd();
+    expect(dialog.getByText('34 seats are left now.')).toBeInTheDocument();
+    server.use(
+      http.post(ADD, async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ ...raga, seats_available: 84 });
+      }),
+    );
+    serveEvents(eventPage([{ ...raga, seats_available: 84 }]));
+
+    await userEvent.type(dialog.getByLabelText('Seats to add'), '50');
+    await userEvent.click(dialog.getByRole('button', { name: 'Add seats' }));
+
+    expect(await screen.findByText('Monsoon Raga now has 84 seats left.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByRole('cell', { name: /84/ })).toBeInTheDocument();
+    expect(sent).toEqual({ seats: 50 });
+  });
+
+  test.each(['', '0', '1.5', '100001'])('%j seats can’t be added', async (typed) => {
+    const sent = vi.fn();
+    server.use(http.post(ADD, sent));
+    const dialog = await openAdd();
+
+    const seats = dialog.getByLabelText('Seats to add');
+    if (typed) await userEvent.type(seats, typed);
+    await userEvent.click(dialog.getByRole('button', { name: 'Add seats' }));
+
+    await waitFor(() =>
+      expect(seats).toHaveAccessibleDescription('Enter a whole number from 1 to 1,00,000.'),
+    );
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  test('a lost answer shows the seats there are, so they aren’t added twice', async () => {
+    const dialog = await openAdd();
+    server.use(http.post(ADD, () => HttpResponse.error()));
+    serveEvents(eventPage([{ ...raga, seats_available: 84 }]));
+
+    await userEvent.type(dialog.getByLabelText('Seats to add'), '50');
+    await userEvent.click(dialog.getByRole('button', { name: 'Add seats' }));
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(/couldn’t reach the server/);
+    expect(await dialog.findByText('84 seats are left now.')).toBeInTheDocument();
+  });
+
+  test('once the event has started, it can only be closed', async () => {
+    const dialog = await openAdd();
+    server.use(
+      http.post(ADD, () => errorResponse(409, { code: 'EVENT_ALREADY_STARTED', message: 'raw' })),
+    );
+
+    await userEvent.type(dialog.getByLabelText('Seats to add'), '50');
+    await userEvent.click(dialog.getByRole('button', { name: 'Add seats' }));
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'This event has already started, so this isn’t possible any more.',
+    );
+    expect(dialog.queryByRole('button', { name: 'Add seats' })).not.toBeInTheDocument();
     expect(dialog.getByRole('button', { name: 'Close' })).toBeEnabled();
   });
 });
