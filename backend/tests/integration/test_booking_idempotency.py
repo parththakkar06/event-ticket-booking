@@ -7,6 +7,9 @@ from bson import ObjectId
 from fastapi import FastAPI
 from httpx import AsyncClient
 
+from app.api.dependencies import get_booking_repository
+from app.domain.models import Booking
+from app.infrastructure.mongo.booking_repository import MongoBookingRepository
 from tests.integration.factories import (
     auth_headers,
     event_payload,
@@ -120,3 +123,55 @@ async def test_two_users_can_use_the_same_key(client: AsyncClient, app: FastAPI)
     assert (first.status_code, second.status_code) == (201, 201)
     assert first.json()["id"] != second.json()["id"]
     assert await seats_left(app, event_id) == 116
+
+
+class PausingBookingRepository:
+    """The real booking repository, paused once after the first key lookup.
+
+    That lookup signals `reached` and waits for `release` (5 s at most, so a bug fails
+    instead of hanging); later ones go straight through (07 §3).
+    """
+
+    def __init__(self, real: MongoBookingRepository) -> None:
+        self._real = real
+        self.reached = asyncio.Event()
+        self.release = asyncio.Event()
+        self._paused = False
+
+    def __getattr__(self, name: str) -> Any:
+        # Every other method is the real one.
+        return getattr(self._real, name)
+
+    async def find_by_key(self, *args: Any) -> Booking | None:
+        found = await self._real.find_by_key(*args)
+        if not self._paused:
+            self._paused = True
+            self.reached.set()
+            await asyncio.wait_for(self.release.wait(), timeout=5)
+        return found
+
+
+async def test_a_duplicate_that_loses_the_last_seats_to_its_twin_gets_the_same_booking(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    event_id = await create_event(client, app, seats_available=2)
+    token = (await register_user(client))["access_token"]
+    barrier = PausingBookingRepository(MongoBookingRepository(app.state.database))
+    app.dependency_overrides[get_booking_repository] = lambda: barrier
+    try:
+        # 1. One request finds its key unused, then waits at the barrier.
+        paused = asyncio.create_task(book(client, event_id, 2, token, "key-1"))
+        await asyncio.wait_for(barrier.reached.wait(), timeout=5)
+        # 2. Its twin takes the last seats and commits.
+        winner = await book(client, event_id, 2, token, "key-1")
+        # 3. The first one goes on, and finds no seats.
+        barrier.release.set()
+        loser = await paused
+    finally:
+        del app.dependency_overrides[get_booking_repository]
+
+    assert winner.status_code == 201
+    assert loser.status_code == 200, loser.text
+    assert loser.json() == winner.json()
+    assert await seats_left(app, event_id) == 0
+    assert await app.state.database["bookings"].count_documents({}) == 1
