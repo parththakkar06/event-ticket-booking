@@ -97,8 +97,11 @@ async def seed_events(client: AsyncClient, email: str, password: str, today: dat
     headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
     report = []
     for sample in SAMPLES:
-        await client.post("/api/events", json=_to_request(sample, today), headers=headers)
-        report.append(f"Added {sample.name}")
+        created = await client.post("/api/events", json=_to_request(sample, today), headers=headers)
+        if created.is_success:
+            report.append(f"Added {sample.name}")
+        elif created.json()["error"]["code"] == "EVENT_CODE_TAKEN":
+            report.append(f"Skipped {sample.name}: it already exists")
     return report
 
 
