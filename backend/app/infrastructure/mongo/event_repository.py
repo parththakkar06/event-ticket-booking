@@ -189,11 +189,13 @@ class MongoEventRepository:
             # A confirmed booking's event always exists (I5); if not, fail loudly.
             raise RuntimeError(f"Event {event_id} of a confirmed booking is missing.")
 
-    async def delete(self, event_id: str) -> bool:
+    async def delete(self, event_id: str, tx: Transaction) -> bool:
         object_id = _object_id(event_id)
         if object_id is None:
             return False
-        result = await self._events.delete_one({"_id": object_id})
+        result = await self._events.delete_one(
+            {"_id": object_id}, session=cast(AsyncClientSession, tx)
+        )
         return result.deleted_count == 1
 
 

@@ -55,12 +55,16 @@ class EventService:
         return await self._events.search(search, self._clock.now(), limit, offset)
 
     async def delete(self, event_id: str) -> None:
-        # Check, then delete, deliberately without a transaction for now (07 Phase
-        # 3): T143 forces the race where a booking lands in between.
-        if await self._bookings.has_confirmed_for_event(event_id):
-            raise EventHasBookings("This event has confirmed bookings.")
-        if not await self._events.delete(event_id):
-            raise EventNotFound("No event has this id.")
+        async def work(tx: Transaction) -> None:
+            # Check and delete in one transaction. A booking that commits between
+            # them has written the event document, so the delete's write conflicts,
+            # the transaction reruns, and the check then finds it (05 §6, I5).
+            if await self._bookings.has_confirmed_for_event(event_id, tx):
+                raise EventHasBookings("This event has confirmed bookings.")
+            if not await self._events.delete(event_id, tx):
+                raise EventNotFound("No event has this id.")
+
+        await self._uow.run(work)
 
 
 def _require_future(starts_at: datetime, now: datetime) -> None:

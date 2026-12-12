@@ -132,7 +132,7 @@ class EventRepository(Protocol):
         """
         ...
 
-    async def delete(self, event_id: str) -> bool:
+    async def delete(self, event_id: str, tx: Transaction) -> bool:
         """Remove the event; False if there was no such event."""
         ...
 
@@ -157,7 +157,7 @@ class BookingRepository(Protocol):
         """The user's bookings, newest booked_at first, with the total count."""
         ...
 
-    async def has_confirmed_for_event(self, event_id: str) -> bool:
+    async def has_confirmed_for_event(self, event_id: str, tx: Transaction) -> bool:
         """Whether any confirmed booking points at this event (A6)."""
         ...
 

@@ -71,11 +71,13 @@ class MongoBookingRepository:
         bookings = [_to_booking(document) async for document in cursor]
         return bookings, await self._bookings.count_documents(mine)
 
-    async def has_confirmed_for_event(self, event_id: str) -> bool:
+    async def has_confirmed_for_event(self, event_id: str, tx: Transaction) -> bool:
         if not ObjectId.is_valid(event_id):
             return False
         found = await self._bookings.count_documents(
-            {"event_id": ObjectId(event_id), "status": BookingStatus.CONFIRMED.value}, limit=1
+            {"event_id": ObjectId(event_id), "status": BookingStatus.CONFIRMED.value},
+            limit=1,
+            session=cast(AsyncClientSession, tx),
         )
         return found > 0
 
