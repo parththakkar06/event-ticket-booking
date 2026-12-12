@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Navigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { useLogin } from '../../api/auth';
 import { errorMessage } from '../../api/errorMessage';
 import type { LoginRequest } from '../../api/types';
@@ -11,6 +11,7 @@ import { TextField } from '../../components/TextField';
 
 export function LoginPage() {
   const [searchParams] = useSearchParams();
+  const { search } = useLocation();
   const { isLoggedIn, logIn } = useAuth();
   const login = useLogin();
   const {
@@ -52,6 +53,9 @@ export function LoginPage() {
           {login.isPending ? 'Logging in…' : 'Log in'}
         </button>
       </form>
+      <p>
+        New here? <Link to={{ pathname: '/register', search }}>Create an account</Link>
+      </p>
     </main>
   );
 }
