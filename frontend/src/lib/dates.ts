@@ -27,3 +27,11 @@ export function formatStartLine(iso: string): string {
   const { weekday, day, monthAndYear, time } = formatStart(iso);
   return `${weekday}, ${day} ${monthAndYear}, ${time}`;
 }
+
+/** A time as a datetime-local input holds it: local, to the minute, like 2026-12-20T19:00. */
+export function toLocalInput(iso: string): string {
+  const time = new Date(iso);
+  const two = (part: number) => String(part).padStart(2, '0');
+  const day = `${time.getFullYear()}-${two(time.getMonth() + 1)}-${two(time.getDate())}`;
+  return `${day}T${two(time.getHours())}:${two(time.getMinutes())}`;
+}

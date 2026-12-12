@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from './client';
 import { refreshEventsAndBookings } from './refresh';
-import type { Event, EventCreate, EventPage } from './types';
+import type { Event, EventCreate, EventPage, EventUpdate } from './types';
 
 /** Twelve fills whole rows in a grid of one, two or three columns. */
 export const EVENTS_PER_PAGE = 12;
@@ -21,11 +21,31 @@ export function useEvents(filters: URLSearchParams, page: number) {
   });
 }
 
-export function useCreateEvent() {
+/**
+ * One event, for editing. Never from the cache: the form starts from this, and saving old
+ * values would undo someone else's changes.
+ */
+export function useEvent(id: string) {
+  return useQuery({
+    queryKey: ['events', id],
+    queryFn: () => apiRequest<Event>(`/api/events/${encodeURIComponent(id)}`),
+    gcTime: 0,
+  });
+}
+
+interface SaveRequest {
+  /** The event to change, or undefined for a new one. */
+  id?: string;
+  body: EventCreate | EventUpdate;
+}
+
+export function useSaveEvent() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (event: EventCreate) =>
-      apiRequest<Event>('/api/events', { method: 'POST', body: event }),
+    mutationFn: ({ id, body }: SaveRequest) =>
+      id === undefined
+        ? apiRequest<Event>('/api/events', { method: 'POST', body })
+        : apiRequest<Event>(`/api/events/${id}`, { method: 'PUT', body }),
     onSettled: () => refreshEventsAndBookings(queryClient),
   });
 }
