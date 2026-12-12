@@ -146,6 +146,9 @@ Tooling commits (`build:`, `chore:`, `ci:`): `uv` project, ruff, mypy, pytest co
 | T034 | I | `create_admin` with a new email creates an admin who can log in and use an admin endpoint | A1 |
 | T035 | I | `create_admin` with an existing email (any case) promotes that user, never asks for a name or password, and keeps the old ones | A1 |
 | T036 | I | `create_admin` rejects an invalid email or a 7-character password and creates no user | A1, A5 |
+| T144 | I | `seed_events` adds six events on days to come, in every category | R41 |
+| T145 | I | A second `seed_events` adds only what is missing and changes no existing event | R41 |
+| T146 | I | `seed_events` stops with the API's reason for a wrong password or a user who isn't an admin, and adds nothing | R41 |
 
 ### Phase 3: event administration
 

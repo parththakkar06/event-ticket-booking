@@ -132,7 +132,8 @@ backend/
 │   │   ├── schemas/          # request and response models (auth, events, bookings, common)
 │   │   └── routers/          # health, auth, events, bookings
 │   └── scripts/
-│       └── create_admin.py
+│       ├── create_admin.py
+│       └── seed_events.py    # sample events, added through the API
 └── tests/
     ├── unit/                 # pure rules, limiter, token service
     └── integration/          # through HTTP against a real replica set
