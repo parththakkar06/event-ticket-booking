@@ -29,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => tokenStorage.subscribe(() => queryClient.clear()), [queryClient]);
 
   function logIn(newToken: string) {
+    setHasLoggedOut(false);
     tokenStorage.set(newToken);
   }
 
