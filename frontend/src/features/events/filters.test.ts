@@ -42,6 +42,14 @@ describe('readFilters', () => {
     });
   });
 
+  test('ignores values outside the API’s limits', () => {
+    const beyond = 'from=1999-12-31&to=2101-01-01&min=100001&max=100000.01';
+    expect(readFilters(new URLSearchParams(beyond))).toEqual(NO_FILTERS);
+
+    const { max } = readFilters(new URLSearchParams('max=100000'));
+    expect(max).toBe('100000');
+  });
+
   test('ignores values that make no sense', () => {
     const url = `name=${'x'.repeat(101)}&category=opera&from=2026-02-31&to=soon&min=-5&max=99999999`;
 
