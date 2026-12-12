@@ -53,7 +53,7 @@ cd frontend && npm install && npm run dev
    user's password protect it. That's why the password is long and random and the user can
    touch one database only. See also [06 §4](06-security.md#4-secrets-and-configuration).
 4. Copy the `mongodb+srv://` connection string into Render's `MONGODB_URI`.
-5. Indexes and validators are created by the API on startup (`ensure_indexes()`,
+5. Indexes are created by the API on startup (`ensure_indexes()`,
    idempotent). There are no migrations.
 6. Create the first admin from your machine:
 
@@ -173,7 +173,7 @@ Run after the first deploy and before submitting.
 | # | Check | Expected |
 |---|---|---|
 | 1 | `curl https://<api>/api/health` | 200 `{"status":"ok"}` |
-| 2 | Atlas → Collections → Indexes | All indexes from [03](03-data-model.md) present; validators on `events`, `bookings`, `users` |
+| 2 | Atlas → Collections → Indexes | All indexes from [03](03-data-model.md) present |
 | 3 | Register, log in, see events (SPA) | Works; token in `localStorage` |
 | 4 | Admin: create, edit, add seats, delete an event | Works; errors shown in place |
 | 5 | Book, then cancel; check seats | Seats go down then back up |
@@ -187,7 +187,7 @@ Run after the first deploy and before submitting.
 
 | Concern | Approach |
 |---|---|
-| Logs | Render log stream; every line has the request id once X11 is built; 500s include the stack trace |
+| Logs | Render log stream; 500s include the stack trace |
 | Health | Render's health check on `/api/health`; Atlas cluster metrics |
 | Rollback (API) | Render dashboard → previous deploy → Rollback |
 | Rollback (SPA) | Vercel → previous deployment → Instant Rollback |

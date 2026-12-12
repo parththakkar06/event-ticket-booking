@@ -97,10 +97,10 @@ and the test plan ([07](07-test-plan.md)) refer to them.
 | X5 | Optional `Idempotency-Key` header on booking | POLISH | 3 |
 | X6 | "Waking up the server" UI state backed by `GET /api/health` | POLISH | keep |
 | X7 | Content-Security-Policy and security headers on the SPA | POLISH | 7 |
-| X8 | MongoDB `$jsonSchema` collection validators for core invariants | POLISH | 4 |
+| X8 | MongoDB `$jsonSchema` collection validators for core invariants | POLISH | 4 (cut) |
 | X9 | TypeScript API types generated from OpenAPI, with a CI drift check | POLISH | 2 (drift check only) |
 | X10 | Added endpoints: `GET /api/auth/me`, `GET /api/health`, `GET /api/events/:id` | POLISH | keep |
-| X11 | `X-Request-ID` on every response, and in log lines | POLISH | 1 |
+| X11 | `X-Request-ID` on every response, and in log lines | POLISH | 1 (cut) |
 
 ---
 
@@ -162,7 +162,7 @@ Part B defaults (accepted): monorepo `backend/` `frontend/` `docs/`; `uv`, `ruff
 `mypy --strict`, `pytest` + `pytest-asyncio` + `httpx.AsyncClient`; Vite, TS strict,
 ESLint, Prettier, Vitest; `pydantic-settings` failing fast; FastAPI `Depends` wired in one
 place; injected `Clock`; `ensure_indexes()` at startup; ObjectId as string, malformed id →
-the resource's 404 code; HS256 via `PyJWT`; stdout logs (with `X-Request-ID` once X11 is built); GitHub
+the resource's 404 code; HS256 via `PyJWT`; stdout logs; GitHub
 Actions with a test-report artifact.
 
 ---
@@ -173,13 +173,17 @@ If time runs short, cut from the top. Each cut is independent of the ones below 
 
 | Rank | Item | What remains if cut | Cost to build |
 |---|---|---|---|
-| 1 | X11 `X-Request-ID` | Logs without a per-request id; errors still logged with their stack trace | ~30 min |
+| 1 | X11 `X-Request-ID` (**cut**, 12 Dec 2026) | Logs without a per-request id; errors still logged with their stack trace | ~30 min |
 | 2 | X9 drift check (CI step only) | Types still generated; drift caught by review | ~15 min |
 | 3 | X5 `Idempotency-Key` | UI pending-state guard still stops double-clicks | ~1.5 h (index, two paths, 4 tests) |
-| 4 | X8 `$jsonSchema` validators | Conditional updates still prevent overselling | ~30 min |
+| 4 | X8 `$jsonSchema` validators (**cut**, 12 Dec 2026) | Conditional updates still prevent overselling | ~30 min |
 | 5 | R46 rate limiting | Argon2 cost still slows brute force | ~1 h (limiter, wiring, tests) |
 | 6 | X2 pagination | Fixed cap of 100 results, documented | ~1 h front and back |
 | 7 | X7 CSP and headers | React escaping only | ~15 min |
+
+**What was cut.** X11 and X8 were not built, so the time went to booking correctness, the
+UI and deployment. Neither changes what a user sees, and the conditional updates
+([05](05-concurrency.md)) still prevent overselling on their own. X5, R46, X2 and X7 were built.
 
 **Where this differs from your suggested order, and why**
 

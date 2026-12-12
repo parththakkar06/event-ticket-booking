@@ -20,7 +20,7 @@ One short record per significant decision. Status of all: **Accepted**, 11 Dec 2
 | [0014](0014-generated-api-types.md) | TypeScript API types generated from OpenAPI | D13, X9 |
 | [0015](0015-compose-replica-set-everywhere.md) | One Docker Compose file with a single-node replica set everywhere | D14, X4 |
 | [0016](0016-render-deploys-dockerfile.md) | Render deploys the same backend Dockerfile | D15 |
-| [0017](0017-mongo-schema-validators.md) | Minimal MongoDB $jsonSchema validators | D16, X8 |
+| [0017](0017-mongo-schema-validators.md) | Minimal MongoDB $jsonSchema validators (not built) | D16, X8 |
 | [0018](0018-money-as-integer-paise.md) | Money as integer paise, INR only | A12 |
 | [0019](0019-utc-time-and-upcoming-definition.md) | UTC everywhere; upcoming means starts_at > now | A13, A14, A15 |
 | [0020](0020-admin-bootstrap-cli.md) | Admins created by a CLI script | A1 |

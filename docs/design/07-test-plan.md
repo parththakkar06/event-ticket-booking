@@ -88,7 +88,7 @@ plan are the bar.
 |---|---|
 | Mongo | `docker compose up -d mongo` (single-node replica set, healthcheck waits for `rs.initiate`). CI uses the same file |
 | Database per run | `event_booking_test_<uuid>`; dropped at session end |
-| Isolation | Collections emptied before each integration test; indexes and validators created once per session by the real `ensure_indexes()` |
+| Isolation | Collections emptied before each integration test; indexes created once per session by the real `ensure_indexes()` |
 | App | `create_app(settings)` with test settings; `httpx.AsyncClient(transport=ASGITransport(app))` |
 | Clock | `FrozenClock` injected via dependency override; tests move it with `clock.advance(...)` |
 | Rate limiter | Reset before every test (`app.state.rate_limiter.reset()`); only T033 exercises it |
@@ -252,13 +252,13 @@ transaction**. T143 (Phase 7) forces the race that breaks it.
 |---|---|---|---|
 | T013 | U | Sliding window: allows N hits per window, rejects N+1, recovers after the window; `retry_after` correct; `reset()` clears | R46 |
 | T033 | I | 6th login within 60 s from one IP returns 429 `RATE_LIMITED` with `Retry-After`; the rightmost `X-Forwarded-For` entry is the key when proxy trust is on | R46 |
-| T003 | I | A direct insert with `seats_available: -1` is rejected by the collection validator | X8 |
+| T003 | I | (Cut with X8) A direct insert with `seats_available: -1` is rejected by the collection validator | X8 |
 | T099 | I | Same `Idempotency-Key` twice → 201 then 200 with the same booking; seats decremented once | X5 |
 | T100 | I | Same key with different tickets → 409 `IDEMPOTENCY_KEY_REUSED` | X5 |
 | T147 | I | Two requests with one key race for the last seats (barrier after the first one's key lookup) → 201 and 200 with the same booking | X5 |
 | T101 | I | Without a key, two identical requests create two bookings | A19 |
 | T102 | I | 10 parallel requests with one key → one booking, seats decremented once | X5 |
-| T006 | I | Every response, errors included, carries `X-Request-ID`; a valid incoming one is reused | X11 |
+| T006 | I | (Cut with X11) Every response, errors included, carries `X-Request-ID`; a valid incoming one is reused | X11 |
 
 ## 5. Frontend tests
 

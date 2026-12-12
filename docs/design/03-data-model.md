@@ -91,7 +91,9 @@ index was rejected because it matches whole words only, so partial-name search b
 Why a snapshot and not a `$lookup`: `bookings/me` stays a single indexed query, and
 cancelled bookings of deleted events stay readable ([ADR-0005](adr/0005-refresh-booking-snapshots-on-event-update.md)).
 
-## 5. Collection validators (X8)
+## 5. Collection validators (X8, cut)
+
+**Not built** ([01 §4](01-requirements.md#4-polish-cut-order)). This is what they would be.
 
 Defence in depth for invariants that must hold even if application code is wrong.
 Applied by `ensure_indexes()` with `collMod` (or `create_collection`), `validationLevel: strict`,

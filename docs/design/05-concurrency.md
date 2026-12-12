@@ -7,7 +7,7 @@ requests and partial failures.
 
 | # | Invariant | Guarded by |
 |---|---|---|
-| I1 | `seats_available ≥ 0`, always (no overselling) | Conditional `$inc` filter; `$jsonSchema` validator as backstop |
+| I1 | `seats_available ≥ 0`, always (no overselling) | Conditional `$inc` filter |
 | I2 | For every event: initial seats + seats added − tickets in confirmed bookings = `seats_available` | Book and cancel change both sides in one transaction |
 | I3 | A booking is cancelled at most once; its tickets return at most once | Conditional `confirmed → cancelled` update |
 | I4 | No booking or cancel after `starts_at` | `starts_at > now` inside the conditional filters |
@@ -100,7 +100,7 @@ last seats can't both match: the second sees the decremented value, or hits a wr
 conflict and retries, then sees it.
 
 **Why seats and bookings can't disagree (R42).** The decrement and the insert commit
-together. If the insert fails (validator, network, crash), the decrement is rolled back.
+together. If the insert fails (network, crash), the decrement is rolled back.
 
 **Explaining a rejection.** When the filter matches nothing, one follow-up read of the
 event decides the error, in this order:
@@ -240,7 +240,7 @@ read: 404 or 409.
 |---|---|---|
 | Two bookings race for the last seat | One matches; the other matches nothing | 201 and 409 `INSUFFICIENT_SEATS` |
 | Write conflict between transactions | `with_transaction` retries the callback | Normal result, slightly slower |
-| Insert fails after the seat decrement (validator, bug) | Transaction aborts; decrement rolled back | 500 `INTERNAL_ERROR`; seats unchanged (T098) |
+| Insert fails after the seat decrement (network, bug) | Transaction aborts; decrement rolled back | 500 `INTERNAL_ERROR`; seats unchanged (T098) |
 | Seat return fails after marking cancelled | Transaction aborts; booking stays confirmed | 409 or 500; data unchanged (T125) |
 | API process crashes mid-transaction | Never committed; server aborts it after `transactionLifetimeLimitSeconds` (60 s) | Connection error; data unchanged |
 | Network drops during commit | `UnknownTransactionCommitResult`; commit retried (commit is idempotent) | Normal result |

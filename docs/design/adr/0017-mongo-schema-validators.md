@@ -1,6 +1,6 @@
 # ADR-0017: Minimal MongoDB $jsonSchema validators
 
-- **Status:** Accepted, 11 Dec 2026
+- **Status:** Accepted, 11 Dec 2026; **not built**, cut for time on 12 Dec 2026 ([01 §4](../01-requirements.md#4-polish-cut-order))
 - **Covers:** D16, X8
 
 ## Context
@@ -20,4 +20,4 @@ Validators enforce `seats_available ≥ 0`, non-negative prices, `tickets ≥ 1`
 
 - A buggy `$inc` fails instead of overselling.
 - Validator errors surface as 500s (they mean a bug), not user-facing messages.
-- Third on the cut list: the conditional update already gives the main guarantee.
+- On the cut list, because the conditional update already gives the main guarantee. It was cut, so a bug that skipped that update's filter would not be caught by the database.

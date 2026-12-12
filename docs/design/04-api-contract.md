@@ -15,7 +15,7 @@ All paths from the PDF are kept exactly. Endpoints we added are marked **Additio
 | Limits | Every number and date has an upper and lower limit, so no value can be too big for the database. Outside them → 422 with the field in `details`. |
 | Integers | JSON integers only. `2.5`, `"2"` and `true` are rejected for integer fields (strict validation). |
 | Pagination (X2) | Query `limit` (1–50, default 20) and `offset` (0–100 000, default 0). Response `{ "items": [...], "total": n, "limit": l, "offset": o }`. |
-| Headers | Every response carries `X-Request-ID` (POLISH X11, built last). 429 responses carry `Retry-After` (seconds). |
+| Headers | 429 responses carry `Retry-After` (seconds). |
 | CORS | Allowed origins from `CORS_ORIGINS`; methods `GET, POST, PUT, DELETE`; request headers `Authorization, Content-Type, Idempotency-Key`; exposed `X-Request-ID, Retry-After`. No credentials (Bearer, not cookies). |
 
 ### Error envelope
