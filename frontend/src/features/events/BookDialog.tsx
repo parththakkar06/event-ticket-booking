@@ -41,11 +41,12 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
       { eventId: event.id, tickets, idempotencyKey },
       {
         onSuccess: (booking) => {
-          const { tickets, total_price_paise, event } = booking;
-          const price = total_price_paise === 0 ? '' : `: ${formatPrice(total_price_paise)}`;
-          const count =
-            total_price_paise === 0 ? describeTickets(tickets, 0) : countTickets(tickets);
-          showToast(`Booked ${count} for ${event.name}${price}.`);
+          const { event: booked, tickets: count, total_price_paise: total } = booking;
+          showToast(
+            total === 0
+              ? `Booked ${describeTickets(count, total)} for ${booked.name}.`
+              : `Booked ${countTickets(count)} for ${booked.name}: ${formatPrice(total)}.`,
+          );
           onClose();
         },
       },
