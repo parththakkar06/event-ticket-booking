@@ -38,3 +38,17 @@ test('logging in stores the token and goes to the page the user wanted', async (
   expect(received).toEqual([{ email: 'asha@example.com', password: 'correct horse 42' }]);
   expect(tokenStorage.get()).toBe('token-of-Asha Rao');
 });
+
+test('an empty or malformed form explains each field and sends nothing', async () => {
+  const received = acceptLogin();
+  renderApp('/login');
+
+  await submit('asha', '');
+
+  expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(
+    'Enter an email address, like name@example.com.',
+  );
+  expect(screen.getByLabelText('Email')).toBeInvalid();
+  expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Enter your password.');
+  expect(received).toEqual([]);
+});
