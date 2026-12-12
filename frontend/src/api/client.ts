@@ -7,7 +7,10 @@ interface RequestOptions {
   headers?: Record<string, string>;
 }
 
-/** Calls the API and returns the JSON body of a successful response. */
+/**
+ * Calls the API and returns the JSON body of a successful response, or undefined for a
+ * 204. Anything else rejects with an ApiError.
+ */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers(options.headers);
   if (options.body) headers.set('Content-Type', 'application/json');
@@ -25,6 +28,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   if (!response.ok) {
     throw await toApiError(response);
   }
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
