@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
@@ -178,4 +178,21 @@ test('the number of tickets can’t change while the booking is being sent', asy
 
   expect(dialog.getByLabelText('Tickets')).toBeDisabled();
   expect(dialog.getByRole('button', { name: 'One ticket more' })).toBeDisabled();
+});
+
+test('Escape doesn’t close the dialog while the booking is being sent', async () => {
+  const { dialog } = await openDialog();
+  server.use(http.post(BOOK, () => delay('infinite')));
+  // What the browser sends on Escape; it closes the dialog unless someone prevents it.
+  const pressEscape = () => {
+    const cancel = new Event('cancel', { cancelable: true });
+    fireEvent(screen.getByRole('dialog'), cancel);
+    return cancel;
+  };
+  expect(pressEscape().defaultPrevented).toBe(false);
+
+  await userEvent.click(confirmButton());
+  await dialog.findByRole('button', { name: 'Booking…' });
+
+  expect(pressEscape().defaultPrevented).toBe(true);
 });
