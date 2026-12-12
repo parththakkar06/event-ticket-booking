@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/errorMessage';
 import { useEvents } from '../../api/events';
 import { buttonStyles } from '../../components/buttonStyles';
@@ -21,7 +21,8 @@ export function EventsPage() {
 }
 
 function EventResults({ filters }: { filters: Filters }) {
-  const { data: page, isPending, error, refetch } = useEvents(toApiQuery(filters));
+  const query = toApiQuery(filters);
+  const { data: page, isPending, error, refetch } = useEvents(query);
 
   if (isPending) return <p role="status">Loading events…</p>;
   if (error) {
@@ -30,6 +31,19 @@ function EventResults({ filters }: { filters: Filters }) {
         <button type="button" className={buttonStyles.primary} onClick={() => void refetch()}>
           Try again
         </button>
+      </MessagePage>
+    );
+  }
+  if (page.total === 0 && query.size > 0) {
+    return (
+      <MessagePage
+        heading="h2"
+        title="No events match these filters"
+        message="Try fewer filters, or a wider range of dates or prices."
+      >
+        <Link to="/" className={buttonStyles.secondary}>
+          Clear filters
+        </Link>
       </MessagePage>
     );
   }
