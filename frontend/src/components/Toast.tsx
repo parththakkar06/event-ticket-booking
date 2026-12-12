@@ -24,7 +24,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext value={show}>
       {children}
       {/* Always present, so screen readers announce the text when it appears. */}
-      <div role="status">{toast && <p>{toast.message}</p>}</div>
+      <div role="status" className="fixed inset-x-4 bottom-4 sm:left-auto sm:max-w-md">
+        {toast && (
+          <p className="rounded-control bg-ink px-4 py-3 font-medium text-card">{toast.message}</p>
+        )}
+      </div>
     </ToastContext>
   );
 }

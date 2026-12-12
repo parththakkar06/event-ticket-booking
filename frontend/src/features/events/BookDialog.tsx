@@ -52,15 +52,20 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
   const start = formatStart(event.starts_at);
   return (
     <Dialog title={`Book ${event.name}`} onClose={onClose} isBusy={book.isPending}>
-      <p>{event.venue}</p>
-      <p>
+      <p className="mt-1 text-secondary">{event.venue}</p>
+      <p className="mt-1 font-medium">
         {start.weekday}, {start.day} {start.monthAndYear}, {start.time}
       </p>
-      <form onSubmit={submit}>
-        <fieldset disabled={book.isPending}>
+      <form className="mt-5 flex flex-col gap-5" onSubmit={submit}>
+        {/* The buttons start below the label, level with the input. */}
+        <fieldset
+          disabled={book.isPending}
+          className="grid grid-cols-[auto_1fr_auto] items-start gap-3"
+        >
           <button
             type="button"
             aria-label="One ticket fewer"
+            className={`${buttonStyles.secondary} mt-6 text-title`}
             disabled={tickets <= 1}
             onClick={() => choose(String(tickets - 1))}
           >
@@ -76,33 +81,40 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
           <button
             type="button"
             aria-label="One ticket more"
+            className={`${buttonStyles.secondary} mt-6 text-title`}
             disabled={tickets >= seats}
             onClick={() => choose(String(tickets + 1))}
           >
             +
           </button>
         </fieldset>
-        {isValid && <p>Total: {formatPrice(tickets * event.price_paise)}</p>}
+        {isValid && (
+          <p className="text-figure font-semibold">
+            Total: {formatPrice(tickets * event.price_paise)}
+          </p>
+        )}
         {book.error && (
           <p role="alert" className="text-error">
             {errorMessage(book.error)}
           </p>
         )}
-        <button
-          type="button"
-          className={buttonStyles.secondary}
-          disabled={book.isPending}
-          onClick={onClose}
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          className={buttonStyles.primary}
-          disabled={!isValid || book.isPending}
-        >
-          {book.isPending ? 'Booking…' : 'Confirm booking'}
-        </button>
+        <div className="flex flex-wrap justify-end gap-3">
+          <button
+            type="button"
+            className={buttonStyles.secondary}
+            disabled={book.isPending}
+            onClick={onClose}
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className={buttonStyles.primary}
+            disabled={!isValid || book.isPending}
+          >
+            {book.isPending ? 'Booking…' : 'Confirm booking'}
+          </button>
+        </div>
       </form>
     </Dialog>
   );

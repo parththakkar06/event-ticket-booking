@@ -37,7 +37,7 @@ export function EventCard({ event, now, onBook }: EventCardProps) {
   return (
     <li className="ticket-edge flex">
       <div
-        className={`flex w-28 shrink-0 flex-col items-center rounded-l-ticket px-3 py-4 text-center text-card perforated-r condensed ${STUB_COLOUR[event.category]}`}
+        className={`flex w-28 shrink-0 flex-col items-center rounded-l-ticket px-3 py-4 text-center text-card perforated-r condensed ${closed ? 'bg-void' : STUB_COLOUR[event.category]}`}
       >
         <span className="font-medium">{start.weekday}</span>
         <span className="text-date font-semibold">{start.day}</span>

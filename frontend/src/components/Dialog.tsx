@@ -33,13 +33,16 @@ export function Dialog({ title, onClose, isBusy = false, children }: DialogProps
   return (
     <dialog
       ref={ref}
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-dialog bg-card p-5 text-ink backdrop:bg-ink/60 sm:p-6"
       aria-labelledby={titleId}
       onClose={handleClose}
       onCancel={(cancel) => {
         if (isBusy) cancel.preventDefault();
       }}
     >
-      <h2 id={titleId}>{title}</h2>
+      <h2 id={titleId} className="text-title font-semibold break-words condensed">
+        {title}
+      </h2>
       {children}
     </dialog>
   );
