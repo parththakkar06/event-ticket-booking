@@ -26,7 +26,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new ApiError('NETWORK_ERROR', String(cause));
   });
   if (!response.ok) {
-    throw await toApiError(response);
+    const error = await toApiError(response);
+    if (error.code === 'UNAUTHENTICATED') tokenStorage.clear();
+    throw error;
   }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
