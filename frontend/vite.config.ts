@@ -9,7 +9,9 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
-    env: { VITE_API_BASE_URL: 'http://api.test' },
+    // A fixed zone, so local times are the same here and in CI. Not UTC, so forgetting to
+    // convert fails a test.
+    env: { VITE_API_BASE_URL: 'http://api.test', TZ: 'Asia/Kolkata' },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
