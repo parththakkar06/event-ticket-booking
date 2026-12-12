@@ -1,4 +1,7 @@
+import { useId } from 'react';
 import type { Category, Event } from '../../api/types';
+import { buttonStyles } from '../../components/buttonStyles';
+import { availabilityOf, type Availability } from '../../lib/eventAvailability';
 import { formatStart } from '../../lib/dates';
 import { formatPrice } from '../../lib/money';
 
@@ -10,10 +13,20 @@ const STUB_COLOUR: Record<Category, string> = {
   theatre: 'bg-theatre',
 };
 
+/** What replaces "Book tickets" when an event can't be booked. */
+const CLOSED: Partial<Record<Availability, { label: string; reason: string }>> = {
+  soldOut: {
+    label: 'Sold out',
+    reason: 'Every seat is booked. Seats reappear here if someone cancels.',
+  },
+};
+
 /** One event, as a ticket: the date on the stub and the rest on the body. */
 export function EventCard({ event }: { event: Event }) {
   const start = formatStart(event.starts_at);
   const seats = event.seats_available;
+  const closed = CLOSED[availabilityOf(event)];
+  const reasonId = useId();
   return (
     <li className="ticket-edge flex">
       <div
@@ -28,12 +41,27 @@ export function EventCard({ event }: { event: Event }) {
         <h2 className="text-title font-semibold break-words condensed">{event.name}</h2>
         <p className="mt-1 text-secondary">{event.venue}</p>
         <p className="mt-1 text-meta font-medium">{start.time}</p>
-        {/* Pinned to the bottom, so a row of cards lines up. */}
-        <div className="mt-auto pt-4">
-          <p className="text-figure font-semibold">{formatPrice(event.price_paise)}</p>
-          <p className="text-meta text-muted">
-            {seats === 1 ? '1 seat left' : `${seats} seats left`}
+        {closed && (
+          <p id={reasonId} className="mt-3 text-meta text-secondary">
+            {closed.reason}
           </p>
+        )}
+        {/* Pinned to the bottom, so a row of cards lines up. */}
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-4">
+          <div>
+            <p className="text-figure font-semibold">{formatPrice(event.price_paise)}</p>
+            <p className="text-meta text-muted">
+              {seats === 1 ? '1 seat left' : `${seats} seats left`}
+            </p>
+          </div>
+          <button
+            type="button"
+            className={buttonStyles.primary}
+            disabled={closed !== undefined}
+            aria-describedby={closed && reasonId}
+          >
+            {closed?.label ?? 'Book tickets'}
+          </button>
         </div>
       </div>
     </li>
