@@ -49,3 +49,11 @@ export function useSaveEvent() {
     onSettled: () => refreshEventsAndBookings(queryClient),
   });
 }
+
+export function useDeleteEvent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiRequest<undefined>(`/api/events/${id}`, { method: 'DELETE' }),
+    onSettled: () => refreshEventsAndBookings(queryClient),
+  });
+}

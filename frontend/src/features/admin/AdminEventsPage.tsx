@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { EVENTS_PER_PAGE, useEvents } from '../../api/events';
 import type { Event } from '../../api/types';
@@ -9,6 +10,7 @@ import { formatStartLine } from '../../lib/dates';
 import { formatPrice } from '../../lib/money';
 import { readPage } from '../../lib/paging';
 import { useFocusOnPageChange } from '../../lib/useFocusOnPageChange';
+import { DeleteEventDialog } from './DeleteEventDialog';
 
 const NO_FILTERS = new URLSearchParams();
 
@@ -18,6 +20,14 @@ export function AdminEventsPage() {
   const pageNumber = readPage(searchParams);
   const heading = useFocusOnPageChange(pageNumber);
   const result = useEvents(NO_FILTERS, pageNumber);
+
+  const [deleting, setDeleting] = useState<Event | null>(null);
+  // The button that had the focus goes away with the event, so the heading takes it. An
+  // effect, because the closing dialog first gives the focus back to the button.
+  const [deletedId, setDeletedId] = useState<string | null>(null);
+  useEffect(() => {
+    if (deletedId) heading.current?.focus();
+  }, [deletedId, heading]);
 
   return (
     <>
@@ -47,13 +57,25 @@ export function AdminEventsPage() {
           </MessagePage>
         }
       >
-        {(events) => <EventTable events={events} />}
+        {(events) => <EventTable events={events} onDelete={setDeleting} />}
       </PagedList>
+      {deleting && (
+        <DeleteEventDialog
+          event={deleting}
+          onClose={() => setDeleting(null)}
+          onDeleted={() => setDeletedId(deleting.id)}
+        />
+      )}
     </>
   );
 }
 
-function EventTable({ events }: { events: Event[] }) {
+interface EventTableProps {
+  events: Event[];
+  onDelete: (event: Event) => void;
+}
+
+function EventTable({ events, onDelete }: EventTableProps) {
   return (
     <table>
       <thead>
@@ -80,6 +102,13 @@ function EventTable({ events }: { events: Event[] }) {
               <Link to={`/admin/events/${event.id}/edit`} className={buttonStyles.secondary}>
                 Edit <span className="sr-only">{event.name}</span>
               </Link>
+              <button
+                type="button"
+                className={buttonStyles.secondary}
+                onClick={() => onDelete(event)}
+              >
+                Delete <span className="sr-only">{event.name}</span>
+              </button>
             </td>
           </tr>
         ))}

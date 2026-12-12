@@ -47,3 +47,14 @@ export class ApiError extends Error {
     this.details = details;
   }
 }
+
+const FINAL: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
+  'EVENT_NOT_FOUND',
+  'EVENT_ALREADY_STARTED',
+  'EVENT_HAS_BOOKINGS',
+]);
+
+/** Whether the API refused to change an event for a reason that trying again won't change. */
+export function isFinalRefusal(error: unknown): boolean {
+  return error instanceof ApiError && FINAL.has(error.code);
+}
