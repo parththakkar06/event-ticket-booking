@@ -1,11 +1,17 @@
 from datetime import datetime, timedelta
 
+import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from app.scripts.seed_events import seed_events
+from app.scripts.seed_events import SeedError, seed_events
 from tests.clock import FrozenClock
-from tests.integration.factories import DEFAULT_PASSWORD, auth_headers, register_admin
+from tests.integration.factories import (
+    DEFAULT_PASSWORD,
+    auth_headers,
+    register_admin,
+    register_user,
+)
 
 ADMIN = "admin@example.com"
 
@@ -50,3 +56,16 @@ async def test_a_second_run_leaves_events_that_already_exist_alone(
     assert all(event in after["items"] for event in before["items"][1:])
     assert report[0] == "Added Monsoon Raga: An Evening of Sitar"
     assert report[1] == "Skipped Tughlaq: it already exists"
+
+async def test_stops_with_a_clear_reason_when_the_login_or_the_role_is_wrong(
+    client: AsyncClient, app: FastAPI, clock: FrozenClock
+) -> None:
+    await register_user(client, email="asha@example.com")
+    today = clock.now().date()
+
+    with pytest.raises(SeedError, match="email or password"):
+        await seed_events(client, "asha@example.com", "wrong password 1", today)
+    with pytest.raises(SeedError, match="(?i)admin"):
+        await seed_events(client, "asha@example.com", DEFAULT_PASSWORD, today)
+
+    assert await app.state.database["events"].count_documents({}) == 0

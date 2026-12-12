@@ -15,6 +15,10 @@ from httpx import AsyncClient
 INDIA = ZoneInfo("Asia/Kolkata")
 
 
+class SeedError(Exception):
+    """The API refused; the message says why."""
+
+
 class Sample(NamedTuple):
     code: str
     name: str
