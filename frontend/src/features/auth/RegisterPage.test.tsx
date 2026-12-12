@@ -2,7 +2,9 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { expect, test } from 'vitest';
+import type { ErrorEnvelope } from '../../api/errors';
 import { tokenStorage } from '../../auth/tokenStorage';
+import { errorResponse } from '../../test/errorResponse';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
 import { asha, tokenResponse } from '../../test/users';
@@ -57,4 +59,25 @@ test('an invalid form explains each field and sends nothing', async () => {
     'Use at least 8 characters.',
   );
   expect(received).toEqual([]);
+});
+
+function rejectRegistration(status: number, error: ErrorEnvelope['error']) {
+  server.use(http.post(REGISTER, () => errorResponse(status, error)));
+}
+
+test('field errors from the server appear under the right inputs', async () => {
+  rejectRegistration(422, {
+    code: 'VALIDATION_ERROR',
+    message: 'The request has invalid fields.',
+    details: [{ field: 'email', message: 'The domain name is not valid.' }],
+  });
+  renderApp('/register');
+
+  await submit('Asha Rao', 'asha@nowhere', 'correct horse 42');
+
+  expect(await screen.findByText('The domain name is not valid.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(
+    'The domain name is not valid.',
+  );
+  expect(screen.getByLabelText('Password')).toBeValid();
 });
