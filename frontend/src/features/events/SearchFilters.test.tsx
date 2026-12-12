@@ -63,3 +63,24 @@ test('a search without matches says so and offers to clear the filters', async (
 
   expect(within(message.parentElement!).getByRole('link', { name: 'Clear filters' })).toBeVisible();
 });
+
+test('ranges that end before they start are explained, and nothing is searched', async () => {
+  serveEvents(eventPage([anEvent()]));
+  const { location } = renderApp('/');
+
+  fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-12-20' } });
+  fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-12-19' } });
+  await userEvent.type(screen.getByLabelText('Lowest price (₹)'), '1000');
+  await userEvent.type(screen.getByLabelText('Highest price (₹)'), '500');
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+  await waitFor(() =>
+    expect(screen.getByLabelText('To')).toHaveAccessibleDescription(
+      'Choose the same day as From, or a later one.',
+    ),
+  );
+  expect(screen.getByLabelText('Highest price (₹)')).toHaveAccessibleDescription(
+    'Enter at least the lowest price.',
+  );
+  expect(location()).toBe('/');
+});
