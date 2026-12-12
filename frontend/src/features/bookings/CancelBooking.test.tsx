@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { aBooking, bookingPage, serveBookings } from '../../test/bookings';
+import { errorResponse } from '../../test/errorResponse';
 import { anEvent } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
@@ -113,4 +114,23 @@ test('a failure that may pass is explained and can be tried again', async () => 
   );
   expect(message).toHaveFocus();
   expect(dialog.getByRole('button', { name: 'Cancel booking' })).toBeEnabled();
+});
+
+test.each([
+  ['BOOKING_ALREADY_CANCELLED', cancelledBooking, 'This booking is already cancelled.'],
+  [
+    'EVENT_ALREADY_STARTED',
+    { ...ragaBooking, can_cancel: false },
+    'This event has already started, so this isn’t possible any more.',
+  ],
+] as const)('after %s it can only be closed', async (code, refreshed, reason) => {
+  const dialog = await openDialog();
+  server.use(http.post(CANCEL, () => errorResponse(409, { code, message: 'raw server text' })));
+  serveBookings(bookingPage([refreshed]));
+
+  await confirm(dialog);
+
+  expect(await dialog.findByRole('alert')).toHaveTextContent(reason);
+  expect(await dialog.findByRole('button', { name: 'Close' })).toBeEnabled();
+  expect(dialog.queryByRole('button', { name: 'Cancel booking' })).not.toBeInTheDocument();
 });
