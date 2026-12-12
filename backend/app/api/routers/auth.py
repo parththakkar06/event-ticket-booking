@@ -24,7 +24,11 @@ def _token_response(authenticated: Authenticated, settings: Settings) -> TokenRe
     )
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_attempts("register", per_minute=3))],
+)
 async def register(
     body: RegisterRequest,
     auth: Annotated[AuthService, Depends(get_auth_service)],
