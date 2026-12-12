@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test } from 'vitest';
 import { anEvent, eventPage, serveEvents } from '../../test/events';
@@ -53,4 +53,13 @@ test('clearing the filters empties the form and lists every event again', async 
   expect(screen.getByLabelText('Category')).toHaveValue('');
   await waitFor(() => expect(requests.at(-1)).toBe('/api/events'));
   expect(screen.queryByRole('link', { name: 'Clear filters' })).not.toBeInTheDocument();
+});
+
+test('a search without matches says so and offers to clear the filters', async () => {
+  serveEvents(eventPage([]));
+  renderApp('/?name=opera');
+
+  const message = await screen.findByRole('heading', { name: 'No events match these filters' });
+
+  expect(within(message.parentElement!).getByRole('link', { name: 'Clear filters' })).toBeVisible();
 });
