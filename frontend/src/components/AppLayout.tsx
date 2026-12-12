@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router';
 import { useMe } from '../api/auth';
 import { useAuth } from '../auth/AuthProvider';
+import { ToastProvider } from './Toast';
 
 const NAV_LINK =
   'flex min-h-11 items-center border-b-2 border-transparent whitespace-nowrap text-secondary transition-colors hover:text-ink aria-[current=page]:border-ink aria-[current=page]:text-ink';
@@ -11,7 +12,7 @@ export function AppLayout() {
   const { data: user } = useMe();
 
   return (
-    <>
+    <ToastProvider>
       <header className="border-b border-hairline bg-card">
         {/* On phones the links take their own row under the name and Log out. */}
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 px-4 sm:px-8">
@@ -47,6 +48,6 @@ export function AppLayout() {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
         <Outlet />
       </main>
-    </>
+    </ToastProvider>
   );
 }
