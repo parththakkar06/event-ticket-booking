@@ -42,9 +42,30 @@ interface EventResultsProps {
 
 function EventResults({ filters, pageNumber }: EventResultsProps) {
   const query = toApiQuery(filters);
-  const { data: page, isPending, error, refetch } = useEvents(query, pageNumber);
+  const result = useEvents(query, pageNumber);
+  const total = result.data?.total;
 
-  if (isPending) return <p role="status">Loading events…</p>;
+  return (
+    <>
+      {/* Always present, so screen readers announce each change of its text. */}
+      <p role="status">
+        {result.isPending && 'Loading events…'}
+        {total !== undefined && (total === 1 ? '1 event' : `${total} events`)}
+      </p>
+      <EventList result={result} filters={filters} pageNumber={pageNumber} />
+    </>
+  );
+}
+
+interface EventListProps extends EventResultsProps {
+  result: ReturnType<typeof useEvents>;
+}
+
+/** The events, or why there are none and what to do about it. */
+function EventList({ result, filters, pageNumber }: EventListProps) {
+  const { data: page, isPending, error, refetch } = result;
+
+  if (isPending) return null;
   if (error) {
     return (
       <MessagePage heading="h2" title="We couldn’t load the events" message={errorMessage(error)}>
@@ -54,7 +75,7 @@ function EventResults({ filters, pageNumber }: EventResultsProps) {
       </MessagePage>
     );
   }
-  if (page.total === 0 && query.size > 0) {
+  if (page.total === 0 && toUrlQuery(filters).size > 0) {
     return (
       <MessagePage
         heading="h2"
