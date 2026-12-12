@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import type { User } from '../api/types';
+import type { TokenResponse, User } from '../api/types';
 import { tokenStorage } from '../auth/tokenStorage';
 import { server } from './server';
 
@@ -16,6 +16,16 @@ export const admin: User = {
   email: 'meera@example.com',
   role: 'admin',
 };
+
+/** What register and login answer for `user`. */
+export function tokenResponse(user: User): TokenResponse {
+  return {
+    access_token: `token-of-${user.name}`,
+    token_type: 'bearer',
+    expires_in: 3600,
+    user,
+  };
+}
 
 /** Starts the test logged in as `user`. */
 export function logInAs(user: User) {

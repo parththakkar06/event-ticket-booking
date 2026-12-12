@@ -1,0 +1,40 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { expect, test } from 'vitest';
+import { tokenStorage } from '../../auth/tokenStorage';
+import { renderApp } from '../../test/renderApp';
+import { server } from '../../test/server';
+import { asha, tokenResponse } from '../../test/users';
+
+const LOGIN = 'http://api.test/api/auth/login';
+
+async function submit(email: string, password: string) {
+  if (email) await userEvent.type(screen.getByLabelText('Email'), email);
+  if (password) await userEvent.type(screen.getByLabelText('Password'), password);
+  await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+}
+
+/** Accepts any login and records what was sent. */
+function acceptLogin() {
+  const received: unknown[] = [];
+  server.use(
+    http.post(LOGIN, async ({ request }) => {
+      received.push(await request.json());
+      return HttpResponse.json(tokenResponse(asha));
+    }),
+    http.get('http://api.test/api/auth/me', () => HttpResponse.json(asha)),
+  );
+  return received;
+}
+
+test('logging in stores the token and goes to the page the user wanted', async () => {
+  const received = acceptLogin();
+  const { location } = renderApp('/login?next=%2Fbookings%3Foffset%3D20');
+
+  await submit('asha@example.com', 'correct horse 42');
+
+  await waitFor(() => expect(location()).toBe('/bookings?offset=20'));
+  expect(received).toEqual([{ email: 'asha@example.com', password: 'correct horse 42' }]);
+  expect(tokenStorage.get()).toBe('token-of-Asha Rao');
+});
