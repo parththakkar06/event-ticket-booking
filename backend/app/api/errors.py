@@ -7,6 +7,7 @@ from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.domain.errors import DomainError, InvalidField
 
@@ -62,6 +63,46 @@ def _validation_details(errors: Sequence[Any]) -> list[dict[str, str]]:
     return details
 
 
+class UnexpectedErrorMiddleware:
+    """Turns any exception nothing else handles into the 500 envelope, and logs it.
+
+    A middleware and not an exception handler: Starlette runs an `Exception` handler
+    outside every middleware, so its response would have no CORS header and the
+    browser would hide it from the SPA. Must be added before CORSMiddleware, so that
+    it runs inside it (02 §5).
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self._app(scope, receive, send)
+            return
+
+        response_started = False
+
+        async def tracking_send(message: Message) -> None:
+            nonlocal response_started
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+
+        try:
+            await self._app(scope, receive, tracking_send)
+        except Exception as exc:
+            # The details go to the log only: exception text can name hosts, queries
+            # or data (06 §6). The path is logged without its query string.
+            logger.error("Unhandled error on %s %s", scope["method"], scope["path"], exc_info=exc)
+            if response_started:
+                # Too late for a second response; let the server drop the connection.
+                raise
+            response = error_response(
+                500, "INTERNAL_ERROR", "Something went wrong. Please try again."
+            )
+            await response(scope, receive, send)
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_exception(request: Request, exc: StarletteHTTPException) -> Response:
@@ -89,10 +130,3 @@ def register_exception_handlers(app: FastAPI) -> None:
             "The request has invalid fields.",
             details=_validation_details(exc.errors()),
         )
-
-    @app.exception_handler(Exception)
-    async def handle_unexpected_error(request: Request, exc: Exception) -> Response:
-        # The details go to the log only: exception text can name hosts, queries or
-        # data (06 §6). The path is logged without its query string.
-        logger.error("Unhandled error on %s %s", request.method, request.url.path, exc_info=exc)
-        return error_response(500, "INTERNAL_ERROR", "Something went wrong. Please try again.")

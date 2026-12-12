@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.errors import register_exception_handlers
+from app.api.errors import UnexpectedErrorMiddleware, register_exception_handlers
 from app.api.routers import auth, bookings, events, health
 from app.config import Settings
 from app.infrastructure.mongo.client import create_client
@@ -35,6 +35,9 @@ def create_app(settings: Settings) -> FastAPI:
     application.state.password_hasher = hasher
     # Hashed once at startup: login verifies against it when an email is unknown.
     application.state.dummy_password_hash = hasher.hash(secrets.token_urlsafe(32))
+    # The last middleware added is the outermost, so this one runs inside CORS and
+    # its 500s get the CORS headers too.
+    application.add_middleware(UnexpectedErrorMiddleware)
     application.add_middleware(
         CORSMiddleware,
         # Exact origins only, no wildcards; CORS is not authentication, every
