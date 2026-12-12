@@ -28,6 +28,7 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
   // Digits only: Number() would also take "1e1", " 2" and "".
   const tickets = /^\d+$/.test(quantity.trim()) ? Number(quantity) : 0;
   const isValid = tickets >= 1 && tickets <= seats;
+
   function choose(next: string) {
     setQuantity(next);
     book.reset(); // an earlier error was about the earlier number
@@ -56,29 +57,31 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
         {start.weekday}, {start.day} {start.monthAndYear}, {start.time}
       </p>
       <form onSubmit={submit}>
-        <button
-          type="button"
-          aria-label="One ticket fewer"
-          disabled={tickets <= 1}
-          onClick={() => choose(String(tickets - 1))}
-        >
-          −
-        </button>
-        <TextField
-          label="Tickets"
-          inputMode="numeric"
-          error={isValid ? undefined : rangeMessage(seats)}
-          value={quantity}
-          onChange={(change) => choose(change.target.value)}
-        />
-        <button
-          type="button"
-          aria-label="One ticket more"
-          disabled={tickets >= seats}
-          onClick={() => choose(String(tickets + 1))}
-        >
-          +
-        </button>
+        <fieldset disabled={book.isPending}>
+          <button
+            type="button"
+            aria-label="One ticket fewer"
+            disabled={tickets <= 1}
+            onClick={() => choose(String(tickets - 1))}
+          >
+            −
+          </button>
+          <TextField
+            label="Tickets"
+            inputMode="numeric"
+            error={isValid ? undefined : rangeMessage(seats)}
+            value={quantity}
+            onChange={(change) => choose(change.target.value)}
+          />
+          <button
+            type="button"
+            aria-label="One ticket more"
+            disabled={tickets >= seats}
+            onClick={() => choose(String(tickets + 1))}
+          >
+            +
+          </button>
+        </fieldset>
         {isValid && <p>Total: {formatPrice(tickets * event.price_paise)}</p>}
         {book.error && (
           <p role="alert" className="text-error">
