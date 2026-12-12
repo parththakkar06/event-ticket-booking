@@ -1,0 +1,44 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { expect, test } from 'vitest';
+import { tokenStorage } from '../../auth/tokenStorage';
+import { renderApp } from '../../test/renderApp';
+import { server } from '../../test/server';
+import { asha, tokenResponse } from '../../test/users';
+
+const REGISTER = 'http://api.test/api/auth/register';
+
+async function submit(name: string, email: string, password: string) {
+  if (name) await userEvent.type(screen.getByLabelText('Name'), name);
+  if (email) await userEvent.type(screen.getByLabelText('Email'), email);
+  if (password) await userEvent.type(screen.getByLabelText('Password'), password);
+  await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+}
+
+/** Accepts any registration and records what was sent. */
+function acceptRegistration() {
+  const received: unknown[] = [];
+  server.use(
+    http.post(REGISTER, async ({ request }) => {
+      received.push(await request.json());
+      return HttpResponse.json(tokenResponse(asha), { status: 201 });
+    }),
+    http.get('http://api.test/api/auth/me', () => HttpResponse.json(asha)),
+  );
+  return received;
+}
+
+test('a new user registers from the login page and lands where they were going', async () => {
+  const received = acceptRegistration();
+  const { location } = renderApp('/login?next=%2Fbookings');
+  await userEvent.click(screen.getByRole('link', { name: 'Create an account' }));
+
+  await submit('Asha Rao', 'asha@example.com', 'correct horse 42');
+
+  await waitFor(() => expect(location()).toBe('/bookings'));
+  expect(received).toEqual([
+    { name: 'Asha Rao', email: 'asha@example.com', password: 'correct horse 42' },
+  ]);
+  expect(tokenStorage.get()).toBe('token-of-Asha Rao');
+});
