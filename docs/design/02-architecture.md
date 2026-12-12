@@ -255,7 +255,7 @@ shows a "Not allowed" page for non-admins. The server enforces roles regardless.
 
 | Component | Behaviour | Requirements |
 |---|---|---|
-| `SearchFilters` | Name, venue, category select, date from/to, min/max price (₹). Values live in the URL query string so results can be shared and survive refresh. Calls `/search` when any filter is set, else `/events`. | R26, A21 |
+| `SearchFilters` | Name, venue, category select, date from/to, min/max price (₹). Values live in the URL query string so results can be shared and survive refresh. Calls `/search` when any filter is set, else `/events`. While the form has an error, the results are hidden, because they would belong to an earlier search. | R26, A21 |
 | `EventCard` | Name, category (text and stub colour), venue, local date and time with zone, price (₹ or "Free"), seats left. The stub turns grey when sold out or started. The event code is an admin detail: it shows in the admin screens, not here or in My Bookings. Cards in a row line up, with price and action pinned to the bottom. | R25, A16 |
 | Book button | Disabled when `seats_available === 0` or `now >= starts_at` (re-evaluated every 30 s); its label becomes "Sold out" or "Started" and the reason is shown above the price. Opens `BookDialog`. | R27, A14 |
 | `BookDialog` | Quantity stepper 1..seats left, live total. Sends a new `Idempotency-Key` per dialog. Submit disabled while pending. Maps `INSUFFICIENT_SEATS` / `EVENT_ALREADY_STARTED` to inline messages and refreshes the event. | R13, R14, R27, X5 |

@@ -271,7 +271,7 @@ real envelope shapes from [04](04-api-contract.md).
 | F02 | Login: client validation; success stores the token and navigates to `next`; `INVALID_CREDENTIALS` shows a message | R4, R24 |
 | F03 | Register: field errors from `details` appear under the right inputs; success logs in | R3, R24 |
 | F04 | Dashboard lists events with ₹ price ("Free" for 0), local date and time with zone, seats left | R25, A12, A13 |
-| F05 | Filters update the URL and call `/search`; clearing filters calls `/events`; pagination controls work | R26, X2 |
+| F05 | Filters update the URL and call `/search`; clearing filters calls `/events`; a refused search hides the earlier results until the form is corrected; pagination controls work | R26, X2 |
 | F06 | Book is disabled and "Sold out" shown when seats are 0 | R27 |
 | F07 | Book is disabled and "Started" shown when `starts_at` has passed (fake timers) | R27, A14 |
 | F08 | Book dialog: quantity limited to seats left; live total; submit disabled while pending; sends `Idempotency-Key`; `INSUFFICIENT_SEATS` shown inline; success refreshes the list | R13, R14, R27, X5 |
