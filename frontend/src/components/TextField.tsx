@@ -11,15 +11,22 @@ export function TextField({ label, error, ...input }: TextFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
   return (
-    <div>
-      <label htmlFor={id}>{label}</label>
+    <div className="mb-5">
+      <label htmlFor={id} className="mb-1 block font-medium">
+        {label}
+      </label>
       <input
+        className="block min-h-11 w-full rounded-control border border-field bg-card px-3 text-input aria-invalid:border-error"
         id={id}
         aria-invalid={error !== undefined}
         aria-describedby={error && errorId}
         {...input}
       />
-      {error && <p id={errorId}>{error}</p>}
+      {error && (
+        <p id={errorId} className="mt-1 text-meta text-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { useRegister } from '../../api/auth';
 import type { RegisterRequest } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
+import { buttonStyles } from '../../components/buttonStyles';
 import { TextField } from '../../components/TextField';
 import { showServerErrors } from '../../lib/showServerErrors';
 import { registerSchema } from './schemas';
@@ -58,8 +59,16 @@ export function RegisterPage() {
           error={errors.password?.message}
           {...register('password')}
         />
-        {errors.root && <p role="alert">{errors.root.message}</p>}
-        <button type="submit" disabled={registration.isPending}>
+        {errors.root && (
+          <p role="alert" className="mb-5 text-error">
+            {errors.root.message}
+          </p>
+        )}
+        <button
+          type="submit"
+          className={`${buttonStyles.primary} w-full`}
+          disabled={registration.isPending}
+        >
           {registration.isPending ? 'Creating account…' : 'Create account'}
         </button>
       </form>

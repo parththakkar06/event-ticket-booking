@@ -22,13 +22,26 @@ export function AuthPage({ title, alternative, children }: AuthPageProps) {
   if (isLoggedIn) return <Navigate to={returnPath(searchParams.get('next'))} replace />;
 
   return (
-    <main>
-      <h1>{title}</h1>
-      {children}
-      <p>
-        {alternative.question}{' '}
-        <Link to={{ pathname: alternative.to, search }}>{alternative.label}</Link>
-      </p>
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-16">
+      <p className="mb-4 text-title font-semibold condensed sm:hidden">Event Ticket Booking</p>
+      <div className="ticket-edge flex w-full">
+        <div className="hidden w-40 shrink-0 items-end rounded-l-ticket bg-ink p-5 text-title font-semibold text-card perforated-r condensed sm:flex">
+          Event Ticket Booking
+        </div>
+        <div className="min-w-0 grow rounded-ticket bg-card p-5 sm:rounded-l-none sm:p-8 sm:perforated-l">
+          <h1 className="mb-6 text-heading font-semibold condensed">{title}</h1>
+          {children}
+          <p className="mt-4 text-secondary">
+            {alternative.question}{' '}
+            <Link
+              to={{ pathname: alternative.to, search }}
+              className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4"
+            >
+              {alternative.label}
+            </Link>
+          </p>
+        </div>
+      </div>
     </main>
   );
 }

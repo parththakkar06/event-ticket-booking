@@ -6,6 +6,7 @@ import type { LoginRequest } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
 import { loginSchema } from './schemas';
 import { AuthPage } from './AuthPage';
+import { buttonStyles } from '../../components/buttonStyles';
 import { TextField } from '../../components/TextField';
 
 export function LoginPage() {
@@ -44,8 +45,16 @@ export function LoginPage() {
           error={errors.password?.message}
           {...register('password')}
         />
-        {login.error && <p role="alert">{errorMessage(login.error)}</p>}
-        <button type="submit" disabled={login.isPending}>
+        {login.error && (
+          <p role="alert" className="mb-5 text-error">
+            {errorMessage(login.error)}
+          </p>
+        )}
+        <button
+          type="submit"
+          className={`${buttonStyles.primary} w-full`}
+          disabled={login.isPending}
+        >
           {login.isPending ? 'Logging in…' : 'Log in'}
         </button>
       </form>
