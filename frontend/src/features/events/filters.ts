@@ -1,17 +1,36 @@
+import { z } from 'zod';
 import type { Category } from '../../api/types';
 
+export const CATEGORIES = [
+  'concert',
+  'conference',
+  'sports',
+  'theatre',
+] as const satisfies readonly Category[];
+
+const text = z.string().max(100, 'Use at most 100 characters.');
+const category = z.enum(['', ...CATEGORIES]);
+const day = z.union([z.literal(''), z.iso.date()], 'Enter a full date.');
+// Prices go up to ₹1,00,000 (04 §5).
+const rupees = z
+  .string()
+  .trim()
+  .regex(/^(\d{1,6}(\.\d{1,2})?)?$/, 'Enter an amount in rupees, like 499.');
+
 /** The search form's values, as typed. An empty string means "any". */
-export interface Filters {
-  name: string;
-  venue: string;
-  category: Category | '';
+export const filterSchema = z.object({
+  name: text,
+  venue: text,
+  category,
   /** Local calendar days, such as 2026-12-20. */
-  from: string;
-  to: string;
+  from: day,
+  to: day,
   /** Rupees, such as 499 or 499.50. */
-  min: string;
-  max: string;
-}
+  min: rupees,
+  max: rupees,
+});
+
+export type Filters = z.infer<typeof filterSchema>;
 
 export const NO_FILTERS: Filters = {
   name: '',
@@ -46,5 +65,15 @@ export function toApiQuery(filters: Filters): URLSearchParams {
 
 /** The filters in the page's URL. A value the form couldn't hold is ignored. */
 export function readFilters(params: URLSearchParams): Filters {
-  return { ...NO_FILTERS, name: params.get('name') ?? '' };
+  const read = <T extends string>(param: string, schema: z.ZodType<T>): T | '' =>
+    schema.safeParse(params.get(param) ?? '').data ?? '';
+  return {
+    name: read('name', text),
+    venue: read('venue', text),
+    category: read('category', category),
+    from: read('from', day),
+    to: read('to', day),
+    min: read('min', rupees),
+    max: read('max', rupees),
+  };
 }
