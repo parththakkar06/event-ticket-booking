@@ -111,3 +111,20 @@ test('booking closes by itself when the event starts', async () => {
   expect(button).toBeDisabled();
   expect(button).toHaveAccessibleDescription('Booking closed when the event started.');
 });
+
+test('a failed refresh keeps the events on the screen', async () => {
+  serveEvents(eventPage([anEvent({ name: 'Monsoon Raga' })]));
+  const { queryClient } = renderApp('/');
+  await card('Monsoon Raga');
+
+  server.use(
+    http.get(EVENTS, () => errorResponse(500, { code: 'INTERNAL_ERROR', message: 'raw text' })),
+  );
+  await act(async () => {
+    await queryClient.invalidateQueries();
+    // The query library tells components about the failure one tick later.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
+  expect(screen.getByRole('heading', { name: 'Monsoon Raga' })).toBeInTheDocument();
+});
