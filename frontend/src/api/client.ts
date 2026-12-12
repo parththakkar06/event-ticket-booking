@@ -23,8 +23,13 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new ApiError('NETWORK_ERROR', String(cause));
   });
   if (!response.ok) {
-    const { error } = (await response.json()) as ErrorEnvelope;
-    throw new ApiError(error.code, error.message, error.details);
+    throw await toApiError(response);
   }
   return (await response.json()) as T;
+}
+
+async function toApiError(response: Response): Promise<ApiError> {
+  const body = (await response.json().catch(() => null)) as Partial<ErrorEnvelope> | null;
+  if (!body?.error) return new ApiError('UNEXPECTED_RESPONSE', `HTTP ${response.status}`);
+  return new ApiError(body.error.code, body.error.message, body.error.details);
 }
