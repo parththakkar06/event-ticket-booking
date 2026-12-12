@@ -6,3 +6,6 @@ export type User = Schemas['UserResponse'];
 export type RegisterRequest = Schemas['RegisterRequest'];
 export type LoginRequest = Schemas['LoginRequest'];
 export type TokenResponse = Schemas['TokenResponse'];
+export type Event = Schemas['EventResponse'];
+export type EventPage = Schemas['EventPage'];
+export type Category = Schemas['Category'];
