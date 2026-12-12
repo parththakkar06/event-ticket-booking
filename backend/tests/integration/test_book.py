@@ -72,8 +72,8 @@ async def book(client: AsyncClient, event_id: str, body: Any, token: str) -> Any
     return await client.post(f"/api/events/{event_id}/book", json=body, headers=auth_headers(token))
 
 
-@pytest.mark.parametrize("tickets", [0, -1])
-async def test_fewer_than_one_ticket_returns_422(
+@pytest.mark.parametrize("tickets", [0, -1, 100_001])
+async def test_an_out_of_range_ticket_count_returns_422(
     client: AsyncClient, app: FastAPI, tickets: int
 ) -> None:
     event = await create_event(client, app)
