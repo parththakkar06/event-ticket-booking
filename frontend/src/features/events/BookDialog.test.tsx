@@ -1,9 +1,11 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
 import type { Event } from '../../api/types';
-import { anEvent, eventPage, serveEvents } from '../../test/events';
+import { aBooking, anEvent, eventPage, serveEvents } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
+import { server } from '../../test/server';
 import { asha, logInAs } from '../../test/users';
 
 beforeEach(() => logInAs(asha));
@@ -54,4 +56,34 @@ test.each(['0', '4', '2.5', 'two', ''])('%j tickets can’t be booked', async (t
   );
   expect(dialog.getByRole('button', { name: 'Confirm booking' })).toBeDisabled();
   expect(dialog.queryByText(/Total/)).not.toBeInTheDocument();
+});
+
+const BOOK = `http://api.test/api/events/${raga.id}/book`;
+
+/** Accepts bookings of `raga` and records each body and idempotency key. */
+function acceptBookings() {
+  const received: { body: unknown; key: string | null }[] = [];
+  server.use(
+    http.post(BOOK, async ({ request }) => {
+      const body = (await request.json()) as { tickets: number };
+      received.push({ body, key: request.headers.get('Idempotency-Key') });
+      return HttpResponse.json(aBooking(raga, body.tickets), { status: 201 });
+    }),
+  );
+  return received;
+}
+
+test('booking sends the tickets, closes the dialog, says so and refreshes the seats', async () => {
+  const { dialog } = await openDialog();
+  const received = acceptBookings();
+  serveEvents(eventPage([{ ...raga, seats_available: 1 }]));
+  await userEvent.click(dialog.getByRole('button', { name: 'One ticket more' }));
+
+  await userEvent.click(dialog.getByRole('button', { name: 'Confirm booking' }));
+
+  expect(await screen.findByText('Booked 2 tickets for Monsoon Raga: ₹2,400.')).toBeVisible();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(await screen.findByText('1 seat left')).toBeInTheDocument();
+  expect(received.map(({ body }) => body)).toEqual([{ tickets: 2 }]);
+  expect(received[0]?.key).toMatch(/^[\w-]{36}$/);
 });
