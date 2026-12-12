@@ -13,6 +13,7 @@ interface Auth {
   isLoggedIn: boolean;
   /** True after the user chose to log out, as opposed to their session ending. */
   hasLoggedOut: boolean;
+  logIn: (token: string) => void;
   logOut: () => void;
 }
 
@@ -27,13 +28,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   useEffect(() => tokenStorage.subscribe(() => queryClient.clear()), [queryClient]);
 
+  function logIn(newToken: string) {
+    tokenStorage.set(newToken);
+  }
+
   function logOut() {
     setHasLoggedOut(true);
     tokenStorage.clear();
   }
 
   return (
-    <AuthContext value={{ isLoggedIn: token !== null, hasLoggedOut, logOut }}>
+    <AuthContext value={{ isLoggedIn: token !== null, hasLoggedOut, logIn, logOut }}>
       {children}
     </AuthContext>
   );

@@ -6,13 +6,14 @@ import { buttonStyles } from './components/buttonStyles';
 import { MessagePage } from './components/MessagePage';
 import { RequireAdmin } from './auth/RequireAdmin';
 import { RequireAuth } from './auth/RequireAuth';
+import { LoginPage } from './features/auth/LoginPage';
 
 export function App() {
   return (
     <AuthProvider>
       <ServerWakingBanner />
       <Routes>
-        <Route path="/login" element={<h1>Log in</h1>} />
+        <Route path="/login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
           <Route element={<AppLayout />}>
             <Route path="/" element={<h1>Upcoming events</h1>} />
