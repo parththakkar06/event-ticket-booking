@@ -141,6 +141,7 @@ async def test_an_operator_shaped_parameter_is_ignored(client: AsyncClient, app:
         pytest.param("date_from=0001-01-01T00:00:00%2B05:30", "date_from", id="date-from-year-1"),
         pytest.param("date_to=9999-12-31T23:59:59-05:00", "date_to", id="date-to-year-9999"),
         pytest.param("name=" + "x" * 101, "name", id="long-name"),
+        pytest.param("name=%00", "name", id="nul-in-name"),
         pytest.param("venue=" + "x" * 101, "venue", id="long-venue"),
     ],
 )
