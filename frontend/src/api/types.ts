@@ -13,3 +13,6 @@ export type Booking = Schemas['BookingResponse'];
 
 export type BookingPage = Schemas['BookingPage'];
 export type EventSnapshot = Schemas['EventSnapshotResponse'];
+
+export type EventCreate = Schemas['EventCreate'];
+export type EventUpdate = Schemas['EventUpdate'];

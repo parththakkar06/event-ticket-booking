@@ -5,7 +5,8 @@ import { Link } from 'react-router';
 import { buttonStyles } from '../../components/buttonStyles';
 import { SelectField } from '../../components/SelectField';
 import { TextField } from '../../components/TextField';
-import { CATEGORIES, filterSchema, toUrlQuery, type Filters } from './filters';
+import { CategoryOptions } from './CategoryOptions';
+import { filterSchema, toUrlQuery, type Filters } from './filters';
 
 interface SearchFiltersProps {
   filters: Filters;
@@ -51,11 +52,7 @@ export function SearchFilters({ filters, onSearch }: SearchFiltersProps) {
         />
         <SelectField label="Category" className="lg:col-span-2" {...register('category')}>
           <option value="">Any category</option>
-          {CATEGORIES.map((category) => (
-            <option key={category} value={category}>
-              {category.charAt(0).toUpperCase() + category.slice(1)}
-            </option>
-          ))}
+          <CategoryOptions />
         </SelectField>
         <TextField label="From" type="date" error={errors.from?.message} {...register('from')} />
         <TextField label="To" type="date" error={errors.to?.message} {...register('to')} />

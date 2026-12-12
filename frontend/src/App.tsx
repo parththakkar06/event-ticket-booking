@@ -7,6 +7,7 @@ import { MessagePage } from './components/MessagePage';
 import { RequireAdmin } from './auth/RequireAdmin';
 import { RequireAuth } from './auth/RequireAuth';
 import { AdminEventsPage } from './features/admin/AdminEventsPage';
+import { NewEventPage } from './features/admin/NewEventPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { MyBookingsPage } from './features/bookings/MyBookingsPage';
@@ -25,6 +26,7 @@ export function App() {
             <Route path="/bookings" element={<MyBookingsPage />} />
             <Route element={<RequireAdmin />}>
               <Route path="/admin/events" element={<AdminEventsPage />} />
+              <Route path="/admin/events/new" element={<NewEventPage />} />
             </Route>
           </Route>
         </Route>

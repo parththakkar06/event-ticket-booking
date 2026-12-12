@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
@@ -44,7 +44,7 @@ test('adds an event, with the time in UTC and the price in paise', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Add event' }));
 
   expect(await screen.findByText('Added Monsoon Raga.')).toBeInTheDocument();
-  expect(location()).toBe('/admin/events');
+  await waitFor(() => expect(location()).toBe('/admin/events'));
   expect(sent).toEqual({
     code: 'RAGA-26',
     name: 'Monsoon Raga',
