@@ -1,30 +1,27 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useId, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import type { UseFormReturn } from 'react-hook-form';
 import { Link } from 'react-router';
 import { buttonStyles } from '../../components/buttonStyles';
 import { SelectField } from '../../components/SelectField';
 import { TextField } from '../../components/TextField';
 import { CategoryOptions } from './CategoryOptions';
-import { filterSchema, toUrlQuery, type Filters } from './filters';
+import { toUrlQuery, type Filters } from './filters';
 
 interface SearchFiltersProps {
+  form: UseFormReturn<Filters>;
+  /** The filters in use, which are those in the URL. */
   filters: Filters;
   onSearch: (filters: Filters) => void;
   onClear: () => void;
 }
 
-/** The search form. It starts from the filters in the URL and hands back new ones. */
-export function SearchFilters({ filters, onSearch, onClear }: SearchFiltersProps) {
+/** The search form. It hands back new filters once they are valid. */
+export function SearchFilters({ form, filters, onSearch, onClear }: SearchFiltersProps) {
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Filters>({
-    resolver: zodResolver(filterSchema),
-    // `values`, not `defaultValues`: the form follows the URL, also on Back and Clear.
-    values: filters,
-  });
+  } = form;
 
   // On phones everything but the name folds away. An invalid field must never stay hidden.
   const [isOpen, setIsOpen] = useState(() => toUrlQuery({ ...filters, name: '' }).size > 0);

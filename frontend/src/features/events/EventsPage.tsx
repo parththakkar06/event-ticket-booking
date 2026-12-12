@@ -1,4 +1,6 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { Link, useSearchParams } from 'react-router';
 import { EVENTS_PER_PAGE, useEvents } from '../../api/events';
 import type { Event } from '../../api/types';
@@ -12,13 +14,20 @@ import { readPage } from '../../lib/paging';
 import { useNow } from '../../lib/useNow';
 import { BookDialog } from './BookDialog';
 import { EventCard } from './EventCard';
-import { readFilters, toApiQuery, toUrlQuery, type Filters } from './filters';
+import { filterSchema, readFilters, toApiQuery, toUrlQuery, type Filters } from './filters';
 import { SearchFilters } from './SearchFilters';
 
 export function EventsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = readFilters(searchParams);
   const pageNumber = readPage(searchParams);
+  const form = useForm<Filters>({
+    resolver: zodResolver(filterSchema),
+    // `values`, not `defaultValues`: the form follows the URL, also on Back and Clear.
+    values: filters,
+  });
+  // The form was refused, so the results would be those of an earlier search.
+  const isRefused = Object.keys(form.formState.errors).length > 0;
   // A Clear filters link goes away once used, so the heading takes its focus.
   const [timesCleared, setTimesCleared] = useState(0);
   const onClear = () => setTimesCleared((times) => times + 1);
@@ -27,11 +36,20 @@ export function EventsPage() {
     <>
       <PageHeading focusKey={`${pageNumber} ${timesCleared}`}>Upcoming events</PageHeading>
       <SearchFilters
+        form={form}
         filters={filters}
         onClear={onClear}
         onSearch={(next) => setSearchParams(toUrlQuery(next))}
       />
-      <EventResults filters={filters} onClear={onClear} pageNumber={pageNumber} />
+      {isRefused ? (
+        <MessagePage
+          heading="h2"
+          title="Check your filters"
+          message="Correct the fields marked above to see events."
+        />
+      ) : (
+        <EventResults filters={filters} onClear={onClear} pageNumber={pageNumber} />
+      )}
     </>
   );
 }
