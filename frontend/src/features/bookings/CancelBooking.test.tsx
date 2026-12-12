@@ -144,3 +144,18 @@ test('the focus goes to the cancelled booking, whose button is gone', async () =
 
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Monsoon Raga' })).toHaveFocus());
 });
+
+test('closing after a refusal moves the focus to the booking too', async () => {
+  const dialog = await openDialog();
+  server.use(
+    http.post(CANCEL, () =>
+      errorResponse(409, { code: 'BOOKING_ALREADY_CANCELLED', message: 'raw server text' }),
+    ),
+  );
+  serveBookings(bookingPage([cancelledBooking]));
+  await confirm(dialog);
+
+  await userEvent.click(await dialog.findByRole('button', { name: 'Close' }));
+
+  expect(screen.getByRole('heading', { name: 'Monsoon Raga' })).toHaveFocus();
+});
