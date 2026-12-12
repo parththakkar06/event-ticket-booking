@@ -58,4 +58,10 @@ describe('a failed request', () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ code: 'VALIDATION_ERROR', message: 'Invalid fields.', details });
   });
+
+  test('rejects with NETWORK_ERROR when the server cannot be reached', async () => {
+    server.use(http.get('http://api.test/api/events', () => HttpResponse.error()));
+
+    await expect(apiRequest('/api/events')).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
+  });
 });
