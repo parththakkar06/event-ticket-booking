@@ -87,7 +87,8 @@ function EventList({ result, filters, pageNumber }: EventListProps) {
   const now = useNow();
 
   if (isPending) return <EventSkeletons />;
-  if (error) {
+  // A failed refresh keeps the events it already has.
+  if (!page) {
     return (
       <MessagePage heading="h2" title="We couldn’t load the events" message={errorMessage(error)}>
         <button type="button" className={buttonStyles.primary} onClick={() => void refetch()}>
