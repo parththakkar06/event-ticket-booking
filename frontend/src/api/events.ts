@@ -57,3 +57,12 @@ export function useDeleteEvent() {
     onSettled: () => refreshEventsAndBookings(queryClient),
   });
 }
+
+export function useAddSeats() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, seats }: { id: string; seats: number }) =>
+      apiRequest<Event>(`/api/events/${id}/add-seats`, { method: 'POST', body: { seats } }),
+    onSettled: () => refreshEventsAndBookings(queryClient),
+  });
+}

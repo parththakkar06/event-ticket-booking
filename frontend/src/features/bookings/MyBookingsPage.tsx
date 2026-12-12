@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { BOOKINGS_PER_PAGE, useMyBookings } from '../../api/bookings';
-import type { Booking, BookingPage } from '../../api/types';
+import type { Booking } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
 import { PagedList } from '../../components/PagedList';
 import { TICKET_GRID, TicketSkeletons } from '../../components/Ticket';
+import { latest } from '../../lib/latest';
 import { readPage } from '../../lib/paging';
 import { useFocusOnPageChange } from '../../lib/useFocusOnPageChange';
 import { BookingCard } from './BookingCard';
@@ -71,9 +72,4 @@ export function MyBookingsPage() {
       )}
     </>
   );
-}
-
-/** The booking as the last refresh found it, or as it was if it's not on this page now. */
-function latest(booking: Booking, page?: BookingPage): Booking {
-  return page?.items.find(({ id }) => id === booking.id) ?? booking;
 }

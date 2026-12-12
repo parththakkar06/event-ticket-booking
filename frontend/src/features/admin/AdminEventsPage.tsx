@@ -8,8 +8,10 @@ import { PagedList } from '../../components/PagedList';
 import { TicketSkeletons } from '../../components/Ticket';
 import { formatStartLine } from '../../lib/dates';
 import { formatPrice } from '../../lib/money';
+import { latest } from '../../lib/latest';
 import { readPage } from '../../lib/paging';
 import { useFocusOnPageChange } from '../../lib/useFocusOnPageChange';
+import { AddSeatsDialog } from './AddSeatsDialog';
 import { DeleteEventDialog } from './DeleteEventDialog';
 
 const NO_FILTERS = new URLSearchParams();
@@ -21,6 +23,7 @@ export function AdminEventsPage() {
   const heading = useFocusOnPageChange(pageNumber);
   const result = useEvents(NO_FILTERS, pageNumber);
 
+  const [addingTo, setAddingTo] = useState<Event | null>(null);
   const [deleting, setDeleting] = useState<Event | null>(null);
   // The button that had the focus goes away with the event, so the heading takes it. An
   // effect, because the closing dialog first gives the focus back to the button.
@@ -57,8 +60,11 @@ export function AdminEventsPage() {
           </MessagePage>
         }
       >
-        {(events) => <EventTable events={events} onDelete={setDeleting} />}
+        {(events) => <EventTable events={events} onAddSeats={setAddingTo} onDelete={setDeleting} />}
       </PagedList>
+      {addingTo && (
+        <AddSeatsDialog event={latest(addingTo, result.data)} onClose={() => setAddingTo(null)} />
+      )}
       {deleting && (
         <DeleteEventDialog
           event={deleting}
@@ -72,10 +78,11 @@ export function AdminEventsPage() {
 
 interface EventTableProps {
   events: Event[];
+  onAddSeats: (event: Event) => void;
   onDelete: (event: Event) => void;
 }
 
-function EventTable({ events, onDelete }: EventTableProps) {
+function EventTable({ events, onAddSeats, onDelete }: EventTableProps) {
   return (
     <table>
       <thead>
@@ -102,6 +109,13 @@ function EventTable({ events, onDelete }: EventTableProps) {
               <Link to={`/admin/events/${event.id}/edit`} className={buttonStyles.secondary}>
                 Edit <span className="sr-only">{event.name}</span>
               </Link>
+              <button
+                type="button"
+                className={buttonStyles.secondary}
+                onClick={() => onAddSeats(event)}
+              >
+                Add seats <span className="sr-only">to {event.name}</span>
+              </button>
               <button
                 type="button"
                 className={buttonStyles.secondary}

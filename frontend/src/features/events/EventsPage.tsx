@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { EVENTS_PER_PAGE, useEvents } from '../../api/events';
-import type { Event, EventPage } from '../../api/types';
+import type { Event } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
 import { PagedList } from '../../components/PagedList';
 import { TICKET_GRID, TicketSkeletons } from '../../components/Ticket';
+import { latest } from '../../lib/latest';
 import { readPage } from '../../lib/paging';
 import { useFocusOnPageChange } from '../../lib/useFocusOnPageChange';
 import { useNow } from '../../lib/useNow';
@@ -30,11 +31,6 @@ export function EventsPage() {
       <EventResults filters={filters} pageNumber={pageNumber} />
     </>
   );
-}
-
-/** The event as the last refresh found it, or as it was if it's no longer listed. */
-function latest(event: Event, page?: EventPage): Event {
-  return page?.items.find(({ id }) => id === event.id) ?? event;
 }
 
 interface EventResultsProps {
