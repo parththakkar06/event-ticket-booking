@@ -25,3 +25,20 @@ test('opens on one ticket, with the event’s place, time and price', async () =
   expect(dialog.getByLabelText('Tickets')).toHaveValue('1');
   expect(dialog.getByText('Total: ₹1,200')).toBeInTheDocument();
 });
+
+test('the total follows the number of tickets, up to the seats left', async () => {
+  const { dialog } = await openDialog();
+  const more = dialog.getByRole('button', { name: 'One ticket more' });
+  const fewer = dialog.getByRole('button', { name: 'One ticket fewer' });
+  expect(fewer).toBeDisabled();
+
+  await userEvent.click(more);
+  await userEvent.click(more);
+
+  expect(dialog.getByLabelText('Tickets')).toHaveValue('3');
+  expect(dialog.getByText('Total: ₹3,600')).toBeInTheDocument();
+  expect(more).toBeDisabled();
+
+  await userEvent.click(fewer);
+  expect(dialog.getByText('Total: ₹2,400')).toBeInTheDocument();
+});
