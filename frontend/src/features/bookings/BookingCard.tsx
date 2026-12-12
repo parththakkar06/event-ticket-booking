@@ -7,8 +7,13 @@ import { countTickets } from '../../lib/tickets';
 
 const STATUS = { confirmed: 'Confirmed', cancelled: 'Cancelled' };
 
+interface BookingCardProps {
+  booking: Booking;
+  onCancel: (booking: Booking) => void;
+}
+
 /** One booking, with the event as it was when it was booked. */
-export function BookingCard({ booking }: { booking: Booking }) {
+export function BookingCard({ booking, onCancel }: BookingCardProps) {
   return (
     <Ticket event={booking.event} isVoid={booking.status === 'cancelled'}>
       <p className="mt-1 text-meta text-muted">Booked {formatStartLine(booking.booked_at)}</p>
@@ -23,7 +28,11 @@ export function BookingCard({ booking }: { booking: Booking }) {
           </p>
         </div>
         {booking.can_cancel && (
-          <button type="button" className={buttonStyles.secondary}>
+          <button
+            type="button"
+            className={buttonStyles.secondary}
+            onClick={() => onCancel(booking)}
+          >
             Cancel booking
           </button>
         )}

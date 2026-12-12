@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { BOOKINGS_PER_PAGE, useMyBookings } from '../../api/bookings';
 import { errorMessage } from '../../api/errorMessage';
+import type { Booking } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
 import { Pagination } from '../../components/Pagination';
@@ -8,12 +10,14 @@ import { TICKET_GRID, TicketSkeletons } from '../../components/Ticket';
 import { readPage } from '../../lib/paging';
 import { useFocusOnPageChange } from '../../lib/useFocusOnPageChange';
 import { BookingCard } from './BookingCard';
+import { CancelDialog } from './CancelDialog';
 
 export function MyBookingsPage() {
   const [searchParams] = useSearchParams();
   const pageNumber = readPage(searchParams);
   const heading = useFocusOnPageChange(pageNumber);
   const result = useMyBookings(pageNumber);
+  const [cancelling, setCancelling] = useState<Booking | null>(null);
   const total = result.data?.total;
   return (
     <>
@@ -25,7 +29,8 @@ export function MyBookingsPage() {
         {result.isPending && 'Loading your bookings…'}
         {total !== undefined && (total === 1 ? '1 booking' : `${total} bookings`)}
       </p>
-      <BookingList result={result} pageNumber={pageNumber} />
+      <BookingList result={result} pageNumber={pageNumber} onCancel={setCancelling} />
+      {cancelling && <CancelDialog booking={cancelling} onClose={() => setCancelling(null)} />}
     </>
   );
 }
@@ -33,10 +38,11 @@ export function MyBookingsPage() {
 interface BookingListProps {
   result: ReturnType<typeof useMyBookings>;
   pageNumber: number;
+  onCancel: (booking: Booking) => void;
 }
 
 /** The bookings, or why there are none and what to do about it. */
-function BookingList({ result, pageNumber }: BookingListProps) {
+function BookingList({ result, pageNumber, onCancel }: BookingListProps) {
   const { data: page, isPending, error, refetch } = result;
 
   if (isPending) return <TicketSkeletons />;
@@ -84,7 +90,7 @@ function BookingList({ result, pageNumber }: BookingListProps) {
     <>
       <ul className={TICKET_GRID}>
         {page.items.map((booking) => (
-          <BookingCard key={booking.id} booking={booking} />
+          <BookingCard key={booking.id} booking={booking} onCancel={onCancel} />
         ))}
       </ul>
       <Pagination page={pageNumber} pageCount={Math.ceil(page.total / BOOKINGS_PER_PAGE)} />
