@@ -2,6 +2,7 @@ import { useCancelBooking } from '../../api/bookings';
 import type { Booking } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { Dialog } from '../../components/Dialog';
+import { DialogError } from '../../components/DialogError';
 import { useToast } from '../../components/Toast';
 import { countTickets } from '../../lib/tickets';
 
@@ -27,6 +28,11 @@ export function CancelDialog({ booking, onClose }: CancelDialogProps) {
   return (
     <Dialog title="Cancel this booking?" onClose={onClose} isBusy={cancel.isPending}>
       <p className="mt-3 break-words">This gives up your {tickets}. It can’t be undone.</p>
+      {cancel.error && (
+        <div className="mt-4">
+          <DialogError error={cancel.error} />
+        </div>
+      )}
       <div className="mt-6 flex flex-wrap justify-end gap-3">
         <button
           type="button"

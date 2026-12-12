@@ -1,9 +1,9 @@
 import { useState, type SubmitEvent } from 'react';
 import { useBook } from '../../api/bookings';
-import { errorMessage } from '../../api/errorMessage';
 import type { Event } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { Dialog } from '../../components/Dialog';
+import { DialogError } from '../../components/DialogError';
 import { TextField } from '../../components/TextField';
 import { useToast } from '../../components/Toast';
 import { formatStartLine } from '../../lib/dates';
@@ -19,9 +19,6 @@ function rangeMessage(seats: number) {
   if (seats === 0) return 'No seats are left.';
   return seats === 1 ? 'Only 1 seat is left.' : `Enter a number from 1 to ${seats}.`;
 }
-
-/** Sending disables the focused button, which drops the focus. The message picks it up. */
-const focusOnArrival = (message: HTMLElement | null) => message?.focus();
 
 export function BookDialog({ event, onClose }: BookDialogProps) {
   const [quantity, setQuantity] = useState('1');
@@ -94,11 +91,7 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
             Total: {formatPrice(tickets * event.price_paise)}
           </p>
         )}
-        {book.error && (
-          <p ref={focusOnArrival} tabIndex={-1} role="alert" className="text-error">
-            {errorMessage(book.error)}
-          </p>
-        )}
+        {book.error && <DialogError error={book.error} />}
         <div className="flex flex-wrap justify-end gap-3">
           <button
             type="button"
