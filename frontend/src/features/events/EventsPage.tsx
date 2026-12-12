@@ -19,12 +19,19 @@ export function EventsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = readFilters(searchParams);
   const pageNumber = readPage(searchParams);
+  // A Clear filters link goes away once used, so the heading takes its focus.
+  const [timesCleared, setTimesCleared] = useState(0);
+  const onClear = () => setTimesCleared((times) => times + 1);
 
   return (
     <>
-      <PageHeading focusKey={pageNumber}>Upcoming events</PageHeading>
-      <SearchFilters filters={filters} onSearch={(next) => setSearchParams(toUrlQuery(next))} />
-      <EventResults filters={filters} pageNumber={pageNumber} />
+      <PageHeading focusKey={`${pageNumber} ${timesCleared}`}>Upcoming events</PageHeading>
+      <SearchFilters
+        filters={filters}
+        onClear={onClear}
+        onSearch={(next) => setSearchParams(toUrlQuery(next))}
+      />
+      <EventResults filters={filters} onClear={onClear} pageNumber={pageNumber} />
     </>
   );
 }
@@ -32,9 +39,10 @@ export function EventsPage() {
 interface EventResultsProps {
   filters: Filters;
   pageNumber: number;
+  onClear: () => void;
 }
 
-function EventResults({ filters, pageNumber }: EventResultsProps) {
+function EventResults({ filters, pageNumber, onClear }: EventResultsProps) {
   const result = useEvents(toApiQuery(filters), pageNumber);
   const now = useNow();
   const [booking, setBooking] = useState<Event | null>(null);
@@ -49,6 +57,7 @@ function EventResults({ filters, pageNumber }: EventResultsProps) {
         skeleton={<TicketSkeletons />}
         empty={
           <NoEvents
+            onClear={onClear}
             isFiltered={toUrlQuery(filters).size > 0}
             onCheckAgain={() => void result.refetch()}
           />
@@ -71,10 +80,11 @@ function EventResults({ filters, pageNumber }: EventResultsProps) {
 
 interface NoEventsProps {
   isFiltered: boolean;
+  onClear: () => void;
   onCheckAgain: () => void;
 }
 
-function NoEvents({ isFiltered, onCheckAgain }: NoEventsProps) {
+function NoEvents({ isFiltered, onClear, onCheckAgain }: NoEventsProps) {
   if (isFiltered) {
     return (
       <MessagePage
@@ -82,7 +92,7 @@ function NoEvents({ isFiltered, onCheckAgain }: NoEventsProps) {
         title="No events match these filters"
         message="Try fewer filters, or a wider range of dates or prices."
       >
-        <Link to="/" className={buttonStyles.secondary}>
+        <Link to="/" className={buttonStyles.secondary} onClick={onClear}>
           Clear filters
         </Link>
       </MessagePage>

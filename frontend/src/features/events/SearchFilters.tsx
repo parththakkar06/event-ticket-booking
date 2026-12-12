@@ -11,10 +11,11 @@ import { filterSchema, toUrlQuery, type Filters } from './filters';
 interface SearchFiltersProps {
   filters: Filters;
   onSearch: (filters: Filters) => void;
+  onClear: () => void;
 }
 
 /** The search form. It starts from the filters in the URL and hands back new ones. */
-export function SearchFilters({ filters, onSearch }: SearchFiltersProps) {
+export function SearchFilters({ filters, onSearch, onClear }: SearchFiltersProps) {
   const {
     register,
     handleSubmit,
@@ -86,6 +87,7 @@ export function SearchFilters({ filters, onSearch }: SearchFiltersProps) {
         {toUrlQuery(filters).size > 0 && (
           <Link
             to="/"
+            onClick={onClear}
             className="inline-flex min-h-11 items-center font-medium whitespace-nowrap underline underline-offset-4"
           >
             Clear filters
