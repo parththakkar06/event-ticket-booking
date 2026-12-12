@@ -1,8 +1,11 @@
 import { screen, within } from '@testing-library/react';
-import { beforeEach, expect, test } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { http } from 'msw';
+import { beforeEach, expect, test, vi } from 'vitest';
 import { aBooking, bookingPage, serveBookings } from '../../test/bookings';
 import { anEvent } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
+import { server } from '../../test/server';
 import { asha, logInAs } from '../../test/users';
 
 beforeEach(() => logInAs(asha));
@@ -36,4 +39,28 @@ test('only a booking that can still be cancelled offers it', async () => {
   const tughlaq = await ticket('Tughlaq');
   expect(tughlaq.queryByRole('button', button)).not.toBeInTheDocument();
   expect(tughlaq.queryByText(reason)).not.toBeInTheDocument();
+});
+
+const CANCEL = `http://api.test/api/bookings/${ragaBooking.id}/cancel`;
+
+async function openDialog() {
+  serveBookings(bookingPage([ragaBooking]));
+  renderApp('/bookings');
+  await userEvent.click(await screen.findByRole('button', { name: 'Cancel booking' }));
+  return within(screen.getByRole('dialog', { name: 'Cancel this booking?' }));
+}
+
+test('asks first, naming the event and the tickets; keeping the booking sends nothing', async () => {
+  const sent = vi.fn();
+  server.use(http.post(CANCEL, sent));
+  const dialog = await openDialog();
+
+  expect(
+    dialog.getByText('This gives up your 2 tickets for Monsoon Raga. It can’t be undone.'),
+  ).toBeInTheDocument();
+  await userEvent.click(dialog.getByRole('button', { name: 'Keep booking' }));
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect((await ticket('Monsoon Raga')).getByText('Confirmed')).toBeInTheDocument();
+  expect(sent).not.toHaveBeenCalled();
 });
