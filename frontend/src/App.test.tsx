@@ -86,4 +86,13 @@ describe('admin pages', () => {
     expect(screen.getByRole('link', { name: 'My bookings' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Manage events' })).not.toBeInTheDocument();
   });
+
+  test('tell other users they are not allowed', async () => {
+    logInAs(asha);
+    renderApp('/admin/events');
+
+    expect(await screen.findByRole('heading', { name: 'Admins only' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Manage events' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse events' })).toHaveAttribute('href', '/');
+  });
 });
