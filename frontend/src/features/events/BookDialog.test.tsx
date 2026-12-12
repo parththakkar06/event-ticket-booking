@@ -225,3 +225,13 @@ test('a new booking is already in My Bookings, even if that page was open before
   expect(screen.queryByText('No bookings yet')).not.toBeInTheDocument();
   expect(await screen.findByText('1 ticket, ₹1,200')).toBeInTheDocument();
 });
+
+test('says that free tickets were free', async () => {
+  const rehearsal = { ...raga, name: 'Open Rehearsal', price_paise: 0 };
+  await openDialog(rehearsal);
+  server.use(http.post(BOOK, () => HttpResponse.json(aBooking(rehearsal, 1), { status: 201 })));
+
+  await userEvent.click(confirmButton());
+
+  expect(await screen.findByText('Booked 1 free ticket for Open Rehearsal.')).toBeInTheDocument();
+});

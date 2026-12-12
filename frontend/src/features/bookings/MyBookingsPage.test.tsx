@@ -94,3 +94,19 @@ test('a page past the end links back to the first', async () => {
     '/bookings',
   );
 });
+
+test('having no bookings is said once', async () => {
+  serveBookings(bookingPage([]));
+  renderApp('/bookings');
+  await screen.findByRole('heading', { name: 'No bookings yet' });
+
+  expect(screen.queryByText('0 bookings')).not.toBeInTheDocument();
+});
+
+test('free tickets are called free, without a price', async () => {
+  const free = anEvent({ name: 'Open Rehearsal', price_paise: 0 });
+  serveBookings(bookingPage([aBooking(free, 3)]));
+  renderApp('/bookings');
+
+  expect((await ticket('Open Rehearsal')).getByText('3 free tickets')).toBeInTheDocument();
+});
