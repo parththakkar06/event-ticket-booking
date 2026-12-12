@@ -10,12 +10,17 @@ export const CATEGORIES = [
 
 const text = z.string().max(100, 'Use at most 100 characters.');
 const category = z.enum(['', ...CATEGORIES]);
-const day = z.union([z.literal(''), z.iso.date()], 'Enter a full date.');
+// The API takes 2000 to 2100 in UTC. A year less at each end is safe in any time zone.
+const day = z.union(
+  [z.literal(''), z.iso.date().refine((date) => date >= '2001' && date < '2100')],
+  'Enter a date from 2001 to 2099.',
+);
 // Prices go up to ₹1,00,000 (04 §5).
 const rupees = z
   .string()
   .trim()
-  .regex(/^(\d{1,6}(\.\d{1,2})?)?$/, 'Enter an amount in rupees, like 499.');
+  .regex(/^(\d{1,6}(\.\d{1,2})?)?$/, 'Enter an amount in rupees, like 499.')
+  .refine((amount) => Number(amount) <= 100_000, 'Enter at most 1,00,000.');
 
 /** The search form's values, as typed. An empty string means "any". */
 export const filterSchema = z
