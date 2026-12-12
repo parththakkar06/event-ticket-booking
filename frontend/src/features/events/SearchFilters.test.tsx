@@ -159,3 +159,14 @@ test.each(['beside the form', 'in the empty list'])(
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
   },
 );
+
+test('a search without results is announced', async () => {
+  serveEvents(eventPage([]));
+  renderApp('/?name=raga');
+
+  await waitFor(() =>
+    expect(screen.getAllByRole('status').map((region) => region.textContent)).toContain(
+      'No events found',
+    ),
+  );
+});
