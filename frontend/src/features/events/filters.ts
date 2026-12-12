@@ -18,17 +18,27 @@ const rupees = z
   .regex(/^(\d{1,6}(\.\d{1,2})?)?$/, 'Enter an amount in rupees, like 499.');
 
 /** The search form's values, as typed. An empty string means "any". */
-export const filterSchema = z.object({
-  name: text,
-  venue: text,
-  category,
-  /** Local calendar days, such as 2026-12-20. */
-  from: day,
-  to: day,
-  /** Rupees, such as 499 or 499.50. */
-  min: rupees,
-  max: rupees,
-});
+export const filterSchema = z
+  .object({
+    name: text,
+    venue: text,
+    category,
+    /** Local calendar days, such as 2026-12-20. */
+    from: day,
+    to: day,
+    /** Rupees, such as 499 or 499.50. */
+    min: rupees,
+    max: rupees,
+  })
+  // The error goes on the upper end, as in the API. Days compare correctly as text.
+  .refine(({ from, to }) => !from || !to || from <= to, {
+    path: ['to'],
+    message: 'Choose the same day as From, or a later one.',
+  })
+  .refine(({ min, max }) => !min || !max || Number(min) <= Number(max), {
+    path: ['max'],
+    message: 'Enter at least the lowest price.',
+  });
 
 export type Filters = z.infer<typeof filterSchema>;
 
