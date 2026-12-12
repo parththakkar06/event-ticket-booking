@@ -1,8 +1,12 @@
 import { screen, within } from '@testing-library/react';
+import { delay, http } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
 import { anEvent, eventPage, serveEvents } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
+import { server } from '../../test/server';
 import { asha, logInAs } from '../../test/users';
+
+const EVENTS = 'http://api.test/api/events';
 
 beforeEach(() => logInAs(asha));
 
@@ -32,4 +36,11 @@ test('lists events with price, local start, venue, category and seats left', asy
   expect(raga.queryByText('MONSOON-RAGA')).not.toBeInTheDocument();
 
   expect(within(await card('Open Rehearsal')).getByText('Free')).toBeInTheDocument();
+});
+
+test('says that events are loading', async () => {
+  server.use(http.get(EVENTS, () => delay('infinite')));
+  renderApp('/');
+
+  expect(await screen.findByText('Loading events…')).toBeInTheDocument();
 });
