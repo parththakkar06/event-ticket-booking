@@ -1,4 +1,7 @@
+import { errorMessage } from '../../api/errorMessage';
 import { useEvents } from '../../api/events';
+import { buttonStyles } from '../../components/buttonStyles';
+import { MessagePage } from '../../components/MessagePage';
 import { EventCard } from './EventCard';
 
 export function EventsPage() {
@@ -11,12 +14,21 @@ export function EventsPage() {
 }
 
 function EventResults() {
-  const { data: page, isPending } = useEvents();
+  const { data: page, isPending, error, refetch } = useEvents();
 
   if (isPending) return <p role="status">Loading events…</p>;
+  if (error) {
+    return (
+      <MessagePage heading="h2" title="We couldn’t load the events" message={errorMessage(error)}>
+        <button type="button" className={buttonStyles.primary} onClick={() => void refetch()}>
+          Try again
+        </button>
+      </MessagePage>
+    );
+  }
   return (
     <ul>
-      {page?.items.map((event) => (
+      {page.items.map((event) => (
         <EventCard key={event.id} event={event} />
       ))}
     </ul>
