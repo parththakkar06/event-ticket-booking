@@ -52,3 +52,13 @@ test('a page past the end leads back to the first one', async () => {
 
   expect(location()).toBe('/?category=concert');
 });
+
+test('changing the page moves focus to the top of the list', async () => {
+  serveEvents(eventPage([anEvent()], { total: 30 }));
+  renderApp('/');
+  expect(document.body).toHaveFocus(); // opening the app doesn't move it
+
+  await userEvent.click(await screen.findByRole('link', { name: 'Next' }));
+
+  expect(screen.getByRole('heading', { name: 'Upcoming events' })).toHaveFocus();
+});
