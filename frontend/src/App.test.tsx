@@ -6,7 +6,7 @@ import { tokenStorage } from './auth/tokenStorage';
 import { errorResponse } from './test/errorResponse';
 import { renderApp } from './test/renderApp';
 import { server } from './test/server';
-import { asha, logInAs } from './test/users';
+import { admin, asha, logInAs } from './test/users';
 
 describe('without a token', () => {
   test('a protected page redirects to login and remembers where the user was going', () => {
@@ -51,5 +51,19 @@ describe('with a token', () => {
 
     expect(tokenStorage.get()).toBeNull();
     expect(location()).toBe('/login');
+  });
+
+  test('the next person to log in never sees the last one’s data', async () => {
+    logInAs(asha);
+    const { unmount, queryClient } = renderApp('/bookings');
+    await screen.findByText('Asha Rao');
+    await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
+    unmount();
+
+    logInAs(admin);
+    renderApp('/bookings', queryClient);
+
+    expect(screen.queryByText('Asha Rao')).not.toBeInTheDocument();
+    expect(await screen.findByText('Meera Iyer')).toBeInTheDocument();
   });
 });

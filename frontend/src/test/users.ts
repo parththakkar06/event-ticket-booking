@@ -10,6 +10,13 @@ export const asha: User = {
   role: 'user',
 };
 
+export const admin: User = {
+  id: '6759a0aac2a4b81e2f3d4a02',
+  name: 'Meera Iyer',
+  email: 'meera@example.com',
+  role: 'admin',
+};
+
 /** Starts the test logged in as `user`. */
 export function logInAs(user: User) {
   tokenStorage.set(`token-of-${user.name}`);
