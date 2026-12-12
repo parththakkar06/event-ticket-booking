@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Navigate, useSearchParams } from 'react-router';
 import { useLogin } from '../../api/auth';
+import { errorMessage } from '../../api/errorMessage';
 import type { LoginRequest } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
 import { returnPath } from '../../lib/returnPath';
@@ -46,6 +47,7 @@ export function LoginPage() {
           error={errors.password?.message}
           {...register('password')}
         />
+        {login.error && <p role="alert">{errorMessage(login.error)}</p>}
         <button type="submit">Log in</button>
       </form>
     </main>
