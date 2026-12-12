@@ -10,10 +10,11 @@ All paths from the PDF are kept exactly. Endpoints we added are marked **Additio
 | Format | JSON, UTF-8. Request bodies reject unknown fields (`extra="forbid"`) → 422. |
 | Auth | `Authorization: Bearer <jwt>`. "user" = any authenticated user; "admin" = role `admin` **read from the database** on each request (R45). |
 | IDs | 24-hex ObjectId strings. A malformed id returns the resource's 404 code, never 422. |
-| Times | ISO-8601. Requests **must** include an offset (`Z` or `+05:30`); naive times → 422. Responses are always UTC with `Z`. |
+| Times | ISO-8601. Requests **must** include an offset (`Z` or `+05:30`); naive times → 422. The year as sent must be 2000–2100. Responses are always UTC with `Z`. |
 | Money | Integer paise (`price_paise`), INR. `0` means free. |
+| Limits | Every number and date has an upper and lower limit, so no value can be too big for the database. Outside them → 422 with the field in `details`. |
 | Integers | JSON integers only. `2.5`, `"2"` and `true` are rejected for integer fields (strict validation). |
-| Pagination (X2) | Query `limit` (1–50, default 20) and `offset` (≥ 0, default 0). Response `{ "items": [...], "total": n, "limit": l, "offset": o }`. |
+| Pagination (X2) | Query `limit` (1–50, default 20) and `offset` (0–100 000, default 0). Response `{ "items": [...], "total": n, "limit": l, "offset": o }`. |
 | Headers | Every response carries `X-Request-ID` (POLISH X11, built last). 429 responses carry `Retry-After` (seconds). |
 | CORS | Allowed origins from `CORS_ORIGINS`; methods `GET, POST, PUT, DELETE`; request headers `Authorization, Content-Type, Idempotency-Key`; exposed `X-Request-ID, Retry-After`. No credentials (Bearer, not cookies). |
 
@@ -170,13 +171,13 @@ Auth: user. Upcoming events only, filters ANDed, same ordering as the list.
 
 | Query param | Type | Rule |
 |---|---|---|
-| `name` | string | 1–100 chars; case-insensitive substring, regex characters taken literally |
+| `name` | string | 1–100 chars, no NUL character (the database can't search for one); case-insensitive substring, regex characters taken literally |
 | `venue` | string | as `name` |
 | `category` | enum | one of the four categories |
 | `date_from` | datetime with offset | `starts_at ≥ date_from` |
 | `date_to` | datetime with offset | `starts_at ≤ date_to`; must be ≥ `date_from` |
-| `min_price_paise` | int ≥ 0 | `price_paise ≥ min` |
-| `max_price_paise` | int ≥ 0 | `price_paise ≤ max`; must be ≥ min |
+| `min_price_paise` | int 0 – 10 000 000 | `price_paise ≥ min` |
+| `max_price_paise` | int 0 – 10 000 000 | `price_paise ≤ max`; must be ≥ min |
 | `limit`, `offset` | | pagination |
 
 No filters returns the same result as `GET /api/events`. Unknown query params are ignored
@@ -257,7 +258,7 @@ Auth: user (admins too, A3).
 
 Headers: `Idempotency-Key` **optional**, 1–100 printable ASCII chars.
 
-Request: `{ "tickets": 2 }` (strict int ≥ 1).
+Request: `{ "tickets": 2 }` (strict int 1 – 100 000, the cap on seats).
 
 Effects, in one transaction: decrement seats only if `seats_available ≥ tickets` and the
 event hasn't started; insert the booking with the price snapshot.

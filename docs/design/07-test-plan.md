@@ -184,6 +184,7 @@ transaction**. T143 (Phase 7) forces the race that breaks it.
 | T062 | I | List without a token returns 401 | R7, A2 |
 | T063 | I | `limit`/`offset` page correctly; `total` counts all matches | X2 |
 | T064 | I | `limit` 0 or 51 and negative `offset` return 422 | X2 |
+| T067 | I | `offset` over 100 000 returns 422 | X2 |
 | T065 | I | `GET /api/events/:id` returns an event (also a started one); unknown returns 404 | X10 |
 | T066 | I | `GET /api/events/:id` without a token returns 401 | X10, A2 |
 | T070 | I | Search by partial name, case-insensitive | R8 |
@@ -195,6 +196,8 @@ transaction**. T143 (Phase 7) forces the race that breaks it.
 | T076 | I | `name=.*` matches only names that literally contain `.*` | A21 |
 | T077 | I | `?name[$ne]=x` is ignored as an unknown param and returns the unfiltered list | A21 |
 | T078 | I | Inverted date or price range, a negative `min_price_paise` or `max_price_paise`, and text over 100 chars, return 422 | A21 |
+| T068 | I | Search: `min_price_paise` or `max_price_paise` over 10 000 000, a `date_from` or `date_to` outside 2000–2100, and a NUL character in the text, return 422 with `details` on the field | A21 |
+| T069 | I | Book with over 100 000 tickets, and create with `starts_at` outside 2000–2100, return 422 with `details` on the field | R13, R44 |
 | T079 | I | Search never returns past events, even when `date_from` is in the past | A14 |
 
 ### Phase 5: booking
