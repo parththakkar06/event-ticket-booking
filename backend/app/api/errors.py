@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -8,6 +9,8 @@ from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.domain.errors import DomainError, InvalidField
+
+logger = logging.getLogger(__name__)
 
 # Routing failures raised by Starlette, expressed in our envelope.
 _ROUTING_ERRORS: dict[int, tuple[str, str]] = {
@@ -86,3 +89,10 @@ def register_exception_handlers(app: FastAPI) -> None:
             "The request has invalid fields.",
             details=_validation_details(exc.errors()),
         )
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(request: Request, exc: Exception) -> Response:
+        # The details go to the log only: exception text can name hosts, queries or
+        # data (06 §6). The path is logged without its query string.
+        logger.error("Unhandled error on %s %s", request.method, request.url.path, exc_info=exc)
+        return error_response(500, "INTERNAL_ERROR", "Something went wrong. Please try again.")
