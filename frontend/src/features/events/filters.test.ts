@@ -1,0 +1,27 @@
+import { describe, expect, test } from 'vitest';
+import { NO_FILTERS, toApiQuery } from './filters';
+
+describe('toApiQuery', () => {
+  test('leaves out empty filters and trims text', () => {
+    const query = toApiQuery({ ...NO_FILTERS, name: ' raga ', venue: '  ', category: 'concert' });
+
+    expect(Object.fromEntries(query)).toEqual({ name: 'raga', category: 'concert' });
+  });
+
+  test('covers both local days completely', () => {
+    const query = toApiQuery({ ...NO_FILTERS, from: '2026-12-19', to: '2026-12-20' });
+
+    // Midnight in India is 18:30 UTC on the day before.
+    expect(Object.fromEntries(query)).toEqual({
+      date_from: '2026-12-18T18:30:00.000Z',
+      date_to: '2026-12-20T18:29:59.999Z',
+    });
+  });
+
+  test('turns rupees into paise', () => {
+    const query = toApiQuery({ ...NO_FILTERS, min: '0', max: '1136.10' });
+
+    // 1136.10 * 100 is 113609.99999999999 in floating point.
+    expect(Object.fromEntries(query)).toEqual({ min_price_paise: '0', max_price_paise: '113610' });
+  });
+});
