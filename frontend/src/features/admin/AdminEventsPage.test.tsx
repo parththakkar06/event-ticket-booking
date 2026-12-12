@@ -161,3 +161,61 @@ describe('adding seats', () => {
     expect(dialog.getByRole('button', { name: 'Close' })).toBeEnabled();
   });
 });
+
+test.each([
+  [
+    'adding an event',
+    async () => {
+      server.use(http.post('http://api.test/api/events', () => HttpResponse.json(raga)));
+      await userEvent.click(screen.getByRole('link', { name: 'Add an event' }));
+      await userEvent.type(await screen.findByLabelText('Event code'), 'NEW-1');
+      await userEvent.type(screen.getByLabelText('Name'), 'New');
+      await userEvent.type(screen.getByLabelText('Venue'), 'Hall');
+      await userEvent.selectOptions(screen.getByLabelText('Category'), 'Sports');
+      await userEvent.type(screen.getByLabelText(/^Starts/), '2099-01-01T10:00');
+      await userEvent.type(screen.getByLabelText(/^Price/), '0');
+      await userEvent.type(screen.getByLabelText('Seats'), '5');
+      await userEvent.click(screen.getByRole('button', { name: 'Add event' }));
+    },
+  ],
+  [
+    'editing an event',
+    async () => {
+      server.use(
+        http.get(EVENT, () => HttpResponse.json(raga)),
+        http.put(EVENT, () => HttpResponse.json(raga)),
+      );
+      await userEvent.click(screen.getByRole('link', { name: 'Edit Monsoon Raga' }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Save changes' }));
+    },
+  ],
+  [
+    'deleting an event',
+    async () => {
+      server.use(http.delete(EVENT, () => new HttpResponse(null, { status: 204 })));
+      await userEvent.click(screen.getByRole('button', { name: 'Delete Monsoon Raga' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Delete event' }));
+    },
+  ],
+  [
+    'adding seats',
+    async () => {
+      server.use(http.post(`${EVENT}/add-seats`, () => HttpResponse.json(raga)));
+      await userEvent.click(screen.getByRole('button', { name: 'Add seats to Monsoon Raga' }));
+      await userEvent.type(screen.getByLabelText('Seats to add'), '5');
+      await userEvent.click(screen.getByRole('button', { name: 'Add seats' }));
+    },
+  ],
+])('%s reloads the public events list while it is off the screen', async (_, change) => {
+  // Filtered, so it's a different list from the one the admin page shows.
+  const requests = serveEvents(eventPage([raga]));
+  renderApp('/?name=raga');
+  await userEvent.click(await screen.findByRole('link', { name: 'Manage events' }));
+  await screen.findByRole('row', { name: /Monsoon Raga/ });
+  const searches = () => requests.filter((path) => path.startsWith('/api/events/search'));
+  expect(searches()).toHaveLength(1);
+
+  await change();
+
+  await waitFor(() => expect(searches()).toHaveLength(2));
+});
