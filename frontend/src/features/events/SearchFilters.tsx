@@ -52,13 +52,19 @@ export function SearchFilters({ form, filters, onSearch, onClear }: SearchFilter
           <option value="">Any category</option>
           <CategoryOptions />
         </SelectField>
-        <TextField label="From" type="date" error={errors.from?.message} {...register('from')} />
+        {/* A range's error is on its upper end, so a new lower end checks that again. */}
+        <TextField
+          label="From"
+          type="date"
+          error={errors.from?.message}
+          {...register('from', { deps: 'to' })}
+        />
         <TextField label="To" type="date" error={errors.to?.message} {...register('to')} />
         <TextField
           label="Lowest price (₹)"
           inputMode="decimal"
           error={errors.min?.message}
-          {...register('min')}
+          {...register('min', { deps: 'max' })}
         />
         <TextField
           label="Highest price (₹)"
