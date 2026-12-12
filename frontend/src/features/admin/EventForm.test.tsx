@@ -138,3 +138,55 @@ describe('when the API refuses', () => {
     expect(await screen.findByRole('button', { name: 'Saving…' })).toBeDisabled();
   });
 });
+
+describe('editing', () => {
+  const raga = anEvent({
+    code: 'RAGA-26',
+    name: 'Monsoon Raga',
+    starts_at: '2099-12-20T13:30:45Z',
+    price_paise: 49950,
+    seats_available: 0,
+  });
+  const EVENT = `${EVENTS}/${raga.id}`;
+  const EDIT = `/admin/events/${raga.id}/edit`;
+
+  test('starts from the event as it is now, without its seats', async () => {
+    server.use(http.get(EVENT, () => HttpResponse.json(raga)));
+    renderApp(EDIT);
+
+    expect(await screen.findByLabelText('Event code')).toHaveValue('RAGA-26');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Edit Monsoon Raga');
+    expect(screen.getByLabelText('Name')).toHaveValue('Monsoon Raga');
+    expect(screen.getByLabelText('Venue')).toHaveValue('Shanmukhananda Hall, Mumbai');
+    expect(screen.getByLabelText('Category')).toHaveValue('concert');
+    expect(screen.getByLabelText(/^Starts/)).toHaveValue('2099-12-20T19:00');
+    expect(screen.getByLabelText(/^Price/)).toHaveValue('499.5');
+    expect(screen.queryByLabelText(/^Seats/)).not.toBeInTheDocument();
+  });
+
+  test('saves the changes, and keeps a start that wasn’t touched exactly', async () => {
+    let sent: unknown;
+    server.use(
+      http.get(EVENT, () => HttpResponse.json(raga)),
+      http.put(EVENT, async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ ...raga, name: 'Winter Raga' });
+      }),
+    );
+    const { location } = renderApp(EDIT);
+
+    await fill(/^Name/, 'Winter Raga');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText('Saved Winter Raga.')).toBeInTheDocument();
+    await waitFor(() => expect(location()).toBe('/admin/events'));
+    expect(sent).toEqual({
+      code: 'RAGA-26',
+      name: 'Winter Raga',
+      venue: raga.venue,
+      category: 'concert',
+      starts_at: '2099-12-20T13:30:45Z',
+      price_paise: 49950,
+    });
+  });
+});
