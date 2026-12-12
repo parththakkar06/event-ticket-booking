@@ -39,6 +39,10 @@ class MongoUserRepository:
             role=role,
         )
 
+    async def set_role(self, email: str, role: Role) -> bool:
+        result = await self._users.update_one({"email": email}, {"$set": {"role": role.value}})
+        return result.matched_count == 1
+
     async def find_by_email(self, email: str) -> User | None:
         document = await self._users.find_one({"email": email})
         return _to_user(document) if document is not None else None
