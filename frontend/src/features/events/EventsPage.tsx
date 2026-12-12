@@ -26,6 +26,19 @@ function EventResults() {
       </MessagePage>
     );
   }
+  if (page.total === 0) {
+    return (
+      <MessagePage
+        heading="h2"
+        title="No upcoming events"
+        message="New events appear here as soon as they’re added."
+      >
+        <button type="button" className={buttonStyles.secondary} onClick={() => void refetch()}>
+          Check again
+        </button>
+      </MessagePage>
+    );
+  }
   return (
     <ul>
       {page.items.map((event) => (
