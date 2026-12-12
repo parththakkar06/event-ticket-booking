@@ -53,14 +53,28 @@ export function EventForm({ event }: EventFormProps) {
   );
 
   return (
-    <form noValidate onSubmit={(submitted) => void submit(submitted)}>
+    <form
+      className="mt-6 grid max-w-3xl gap-5 rounded-ticket border border-hairline bg-card p-4 sm:grid-cols-2 sm:p-6"
+      noValidate
+      onSubmit={(submitted) => void submit(submitted)}
+    >
       <TextField label="Event code" error={errors.code?.message} {...register('code')} />
-      <TextField label="Name" error={errors.name?.message} {...register('name')} />
-      <TextField label="Venue" error={errors.venue?.message} {...register('venue')} />
       <SelectField label="Category" error={errors.category?.message} {...register('category')}>
         <option value="">Choose a category</option>
         <CategoryOptions />
       </SelectField>
+      <TextField
+        label="Name"
+        className="sm:col-span-2"
+        error={errors.name?.message}
+        {...register('name')}
+      />
+      <TextField
+        label="Venue"
+        className="sm:col-span-2"
+        error={errors.venue?.message}
+        {...register('venue')}
+      />
       <TextField
         label="Starts (your local time)"
         type="datetime-local"
@@ -81,13 +95,19 @@ export function EventForm({ event }: EventFormProps) {
           {...register('seats_available')}
         />
       )}
-      {errors.root && save.error && <SubmitError error={save.error} />}
-      <Link to="/admin/events" className={buttonStyles.secondary}>
-        Cancel
-      </Link>
-      <button type="submit" className={buttonStyles.primary} disabled={save.isPending}>
-        {save.isPending ? 'Saving…' : submitLabel}
-      </button>
+      {errors.root && save.error && (
+        <div className="sm:col-span-2">
+          <SubmitError error={save.error} />
+        </div>
+      )}
+      <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">
+        <Link to="/admin/events" className={buttonStyles.secondary}>
+          Cancel
+        </Link>
+        <button type="submit" className={buttonStyles.primary} disabled={save.isPending}>
+          {save.isPending ? 'Saving…' : submitLabel}
+        </button>
+      </div>
     </form>
   );
 }
