@@ -34,7 +34,7 @@ export function SearchFilters({ filters, onSearch, onClear }: SearchFiltersProps
   return (
     <form
       role="search"
-      className="mt-5 grid items-start gap-4 rounded-ticket border border-hairline bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-6"
+      className="mt-6 grid items-start gap-4 rounded-ticket border border-hairline bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-6"
       noValidate
       onSubmit={(event) => void submit(event)}
     >

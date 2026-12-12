@@ -13,7 +13,7 @@ interface MessagePageProps {
 /** Explains why there is nothing to show, such as an error, and offers the next step. */
 export function MessagePage({ heading = 'h1', title, message, children }: MessagePageProps) {
   return (
-    <section className="mx-auto max-w-lg px-4 py-16">
+    <section className={heading === 'h1' ? 'mx-auto max-w-lg px-4 py-16' : 'max-w-lg py-8'}>
       {heading === 'h1' ? (
         <PageHeading>{title}</PageHeading>
       ) : (

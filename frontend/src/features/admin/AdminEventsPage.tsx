@@ -30,7 +30,8 @@ export function AdminEventsPage() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <PageHeading focusKey={`${pageNumber} ${deletedId}`}>Manage events</PageHeading>
-        <Link to="/admin/events/new" className={buttonStyles.primary}>
+        {/* No taller than the heading, which keeps its place from page to page. */}
+        <Link to="/admin/events/new" className={`${buttonStyles.primary} -my-1`}>
           Add an event
         </Link>
       </div>
