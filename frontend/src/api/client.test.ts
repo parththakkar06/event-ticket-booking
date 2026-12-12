@@ -84,3 +84,16 @@ test('resolves with nothing for a 204 response', async () => {
 
   await expect(apiRequest('/api/events/e1', { method: 'DELETE' })).resolves.toBeUndefined();
 });
+
+describe('an UNAUTHENTICATED response', () => {
+  const rejectToken = () =>
+    errorResponse(401, { code: 'UNAUTHENTICATED', message: 'Token expired.' });
+
+  test('clears the stored token', async () => {
+    tokenStorage.set('expired');
+    server.use(http.get('http://api.test/api/events', rejectToken));
+
+    await expect(apiRequest('/api/events')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    expect(tokenStorage.get()).toBeNull();
+  });
+});
