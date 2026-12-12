@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -133,4 +133,14 @@ test.each([
   expect(await dialog.findByRole('alert')).toHaveTextContent(reason);
   expect(await dialog.findByRole('button', { name: 'Close' })).toBeEnabled();
   expect(dialog.queryByRole('button', { name: 'Cancel booking' })).not.toBeInTheDocument();
+});
+
+test('the focus goes to the cancelled booking, whose button is gone', async () => {
+  const dialog = await openDialog();
+  server.use(http.post(CANCEL, () => HttpResponse.json(cancelledBooking)));
+  serveBookings(bookingPage([cancelledBooking]));
+
+  await confirm(dialog);
+
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Monsoon Raga' })).toHaveFocus());
 });
