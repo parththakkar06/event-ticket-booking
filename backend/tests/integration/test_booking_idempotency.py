@@ -4,7 +4,13 @@ from bson import ObjectId
 from fastapi import FastAPI
 from httpx import AsyncClient
 
-from tests.integration.factories import auth_headers, event_payload, register_admin, register_user
+from tests.integration.factories import (
+    auth_headers,
+    event_payload,
+    login,
+    register_admin,
+    register_user,
+)
 
 
 async def create_event(client: AsyncClient, app: FastAPI, **overrides: Any) -> str:
@@ -44,3 +50,24 @@ async def test_a_repeated_key_returns_the_original_booking(
     assert second.json() == first.json()
     assert await seats_left(app, event_id) == 118
     assert await app.state.database["bookings"].count_documents({}) == 1
+
+
+async def test_a_key_reused_for_other_tickets_or_another_event_returns_409(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    event_id = await create_event(client, app)
+    admin_token = await login(client, "admin@example.com")
+    other = await client.post(
+        "/api/events", json=event_payload(code="OTHER"), headers=auth_headers(admin_token)
+    )
+    token = (await register_user(client))["access_token"]
+    await book(client, event_id, 2, token, "key-1")
+
+    other_tickets = await book(client, event_id, 3, token, "key-1")
+    other_event = await book(client, other.json()["id"], 2, token, "key-1")
+
+    for response in (other_tickets, other_event):
+        assert response.status_code == 409
+        assert response.json()["error"]["code"] == "IDEMPOTENCY_KEY_REUSED"
+    assert await seats_left(app, event_id) == 118
+    assert await seats_left(app, other.json()["id"]) == 120
