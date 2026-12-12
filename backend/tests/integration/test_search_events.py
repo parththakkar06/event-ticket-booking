@@ -136,6 +136,10 @@ async def test_an_operator_shaped_parameter_is_ignored(client: AsyncClient, app:
         pytest.param("max_price_paise=-1", "max_price_paise", id="negative-max-price"),
         pytest.param("min_price_paise=10000001", "min_price_paise", id="huge-min-price"),
         pytest.param("max_price_paise=10000001", "max_price_paise", id="huge-max-price"),
+        pytest.param("date_from=1999-12-31T00:00:00Z", "date_from", id="date-from-too-early"),
+        # These two can't even be converted to UTC: the result has no valid year.
+        pytest.param("date_from=0001-01-01T00:00:00%2B05:30", "date_from", id="date-from-year-1"),
+        pytest.param("date_to=9999-12-31T23:59:59-05:00", "date_to", id="date-to-year-9999"),
         pytest.param("name=" + "x" * 101, "name", id="long-name"),
         pytest.param("venue=" + "x" * 101, "venue", id="long-venue"),
     ],

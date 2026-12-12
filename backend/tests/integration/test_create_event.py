@@ -139,3 +139,16 @@ async def test_a_free_event_can_be_created(client: AsyncClient, app: FastAPI) ->
 
     assert response.status_code == 201
     assert response.json()["price_paise"] == 0
+
+
+async def test_a_start_outside_the_supported_years_returns_422(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    headers = auth_headers((await register_admin(client, app))["access_token"])
+
+    response = await client.post(
+        "/api/events", json=event_payload(starts_at="9999-12-31T23:59:59-05:00"), headers=headers
+    )
+
+    assert response.status_code == 422
+    assert [d["field"] for d in response.json()["error"]["details"]] == ["starts_at"]
