@@ -134,13 +134,13 @@ async def test_an_operator_shaped_parameter_is_ignored(client: AsyncClient, app:
         ),
         pytest.param("min_price_paise=-1", "min_price_paise", id="negative-min-price"),
         pytest.param("max_price_paise=-1", "max_price_paise", id="negative-max-price"),
+        pytest.param("min_price_paise=10000001", "min_price_paise", id="huge-min-price"),
+        pytest.param("max_price_paise=10000001", "max_price_paise", id="huge-max-price"),
         pytest.param("name=" + "x" * 101, "name", id="long-name"),
         pytest.param("venue=" + "x" * 101, "venue", id="long-venue"),
     ],
 )
-async def test_inverted_ranges_and_overlong_text_return_422(
-    client: AsyncClient, query: str, field: str
-) -> None:
+async def test_out_of_range_filters_return_422(client: AsyncClient, query: str, field: str) -> None:
     user_headers = auth_headers((await register_user(client))["access_token"])
 
     response = await client.get(f"/api/events/search?{query}", headers=user_headers)
