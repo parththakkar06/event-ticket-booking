@@ -1,4 +1,5 @@
 import type { Booking } from '../../api/types';
+import { buttonStyles } from '../../components/buttonStyles';
 import { Ticket } from '../../components/Ticket';
 import { formatStartLine } from '../../lib/dates';
 import { formatPrice } from '../../lib/money';
@@ -11,6 +12,9 @@ export function BookingCard({ booking }: { booking: Booking }) {
   return (
     <Ticket event={booking.event} isVoid={booking.status === 'cancelled'}>
       <p className="mt-1 text-meta text-muted">Booked {formatStartLine(booking.booked_at)}</p>
+      {booking.status === 'confirmed' && !booking.can_cancel && (
+        <p className="mt-3 text-meta text-secondary">Cancelling closed when the event started.</p>
+      )}
       <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-4">
         <div>
           <p className="font-semibold">{STATUS[booking.status]}</p>
@@ -18,6 +22,11 @@ export function BookingCard({ booking }: { booking: Booking }) {
             {countTickets(booking.tickets)}, {formatPrice(booking.total_price_paise)}
           </p>
         </div>
+        {booking.can_cancel && (
+          <button type="button" className={buttonStyles.secondary}>
+            Cancel booking
+          </button>
+        )}
       </div>
     </Ticket>
   );
