@@ -25,6 +25,13 @@ def _to_utc(value: datetime) -> datetime:
     return value.astimezone(UTC)
 
 
+def _without_nul(value: str) -> str:
+    # MongoDB refuses a regular expression containing one.
+    if "\0" in value:
+        raise ValueError("Must not contain a NUL character.")
+    return value
+
+
 EventCode = Annotated[str, AfterValidator(normalise_event_code)]
 # AwareDatetime rejects times without an offset (A13).
 StartsAt = Annotated[AwareDatetime, AfterValidator(_to_utc)]
@@ -36,7 +43,9 @@ PricePaise = Annotated[StrictInt, Field(ge=0, le=MAX_PRICE_PAISE)]
 PriceFilter = Annotated[int, Field(ge=0, le=MAX_PRICE_PAISE)]
 Seats = Annotated[StrictInt, Field(ge=1, le=100_000)]
 # Bounded so a search can't send an arbitrarily long pattern to the database (A21).
-SearchText = Annotated[str, StringConstraints(min_length=1, max_length=100)]
+SearchText = Annotated[
+    str, StringConstraints(min_length=1, max_length=100), AfterValidator(_without_nul)
+]
 
 
 class EventCreate(BaseModel):
