@@ -22,8 +22,9 @@ export function BookingCard({ booking, onCancel, wasJustCancelled }: BookingCard
     if (wasJustCancelled) heading.current?.focus();
   }, [wasJustCancelled]);
 
+  const isCancelled = booking.status === 'cancelled';
   return (
-    <Ticket event={booking.event} headingRef={heading} isVoid={booking.status === 'cancelled'}>
+    <Ticket event={booking.event} headingRef={heading} isVoid={isCancelled} isTorn={isCancelled}>
       <p className="mt-1 text-meta text-muted">Booked {formatStartLine(booking.booked_at)}</p>
       {booking.status === 'confirmed' && !booking.can_cancel && (
         <p className="mt-3 text-meta text-secondary">Cancelling closed when the event started.</p>

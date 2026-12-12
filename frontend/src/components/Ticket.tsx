@@ -17,18 +17,26 @@ interface TicketProps {
   event: Pick<EventSnapshot, 'name' | 'venue' | 'category' | 'starts_at'>;
   /** Grey, for a ticket that can't be used. */
   isVoid?: boolean;
+  /** With the stub torn off. */
+  isTorn?: boolean;
   /** For moving the focus to this ticket. */
   headingRef?: Ref<HTMLHeadingElement>;
   children: ReactNode;
 }
 
 /** An event as a list item shaped like a ticket: the date on the stub, the rest on the body. */
-export function Ticket({ event, isVoid = false, headingRef, children }: TicketProps) {
+export function Ticket({
+  event,
+  isVoid = false,
+  isTorn = false,
+  headingRef,
+  children,
+}: TicketProps) {
   const start = formatStart(event.starts_at);
   return (
-    <li className="ticket-edge flex">
+    <li className={`ticket-edge flex ${isTorn ? 'gap-3' : ''}`}>
       <div
-        className={`flex w-28 shrink-0 flex-col items-center rounded-l-ticket px-3 py-4 text-center text-card perforated-r condensed ${isVoid ? 'bg-void' : STUB_COLOUR[event.category]}`}
+        className={`flex w-28 shrink-0 flex-col items-center rounded-l-ticket px-3 py-4 text-center text-card perforated-r condensed ${isVoid ? 'bg-void' : STUB_COLOUR[event.category]} ${isTorn ? 'origin-bottom-right -rotate-2' : ''}`}
       >
         <span className="font-medium">{start.weekday}</span>
         <span className="text-date font-semibold">{start.day}</span>
