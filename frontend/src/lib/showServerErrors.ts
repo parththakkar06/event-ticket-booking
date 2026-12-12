@@ -9,7 +9,10 @@ interface FieldsOf<T extends FieldValues> {
   codes?: Partial<Record<ErrorCode, FieldPath<T>>>;
 }
 
-/** Puts an API error under the form field it is about, or on the form (`root`) if none is. */
+/**
+ * Puts an API error under the form field it is about and moves the focus there, or on the
+ * form (`root`) if it's about none.
+ */
 export function showServerErrors<T extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<T>,
@@ -26,5 +29,9 @@ export function showServerErrors<T extends FieldValues>(
   }
 
   if (messages.size === 0) setError('root', { message: errorMessage(error) });
-  messages.forEach((message, field) => setError(field, { message }));
+  let shouldFocus = true; // the first one only
+  messages.forEach((message, field) => {
+    setError(field, { message }, { shouldFocus });
+    shouldFocus = false;
+  });
 }

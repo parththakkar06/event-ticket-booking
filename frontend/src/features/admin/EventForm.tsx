@@ -4,10 +4,14 @@ import { Link, useNavigate } from 'react-router';
 import { useCreateEvent } from '../../api/events';
 import { buttonStyles } from '../../components/buttonStyles';
 import { SelectField } from '../../components/SelectField';
+import { SubmitError } from '../../components/SubmitError';
 import { TextField } from '../../components/TextField';
 import { useToast } from '../../components/Toast';
+import { showServerErrors } from '../../lib/showServerErrors';
 import { CategoryOptions } from '../events/CategoryOptions';
 import { eventSchema, toRequest, type EventFormValues } from './eventSchema';
+
+const FIELDS = eventSchema.keyof().options;
 
 export function EventForm() {
   const create = useCreateEvent();
@@ -16,6 +20,7 @@ export function EventForm() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
@@ -27,6 +32,11 @@ export function EventForm() {
         showToast(`Added ${event.name}.`);
         void navigate('/admin/events');
       },
+      onError: (error) =>
+        showServerErrors(error, setError, {
+          fields: FIELDS,
+          codes: { EVENT_CODE_TAKEN: 'code' },
+        }),
     }),
   );
 
@@ -57,11 +67,12 @@ export function EventForm() {
         error={errors.seats_available?.message}
         {...register('seats_available')}
       />
+      {errors.root && create.error && <SubmitError error={create.error} />}
       <Link to="/admin/events" className={buttonStyles.secondary}>
         Cancel
       </Link>
-      <button type="submit" className={buttonStyles.primary}>
-        Add event
+      <button type="submit" className={buttonStyles.primary} disabled={create.isPending}>
+        {create.isPending ? 'Saving…' : 'Add event'}
       </button>
     </form>
   );
