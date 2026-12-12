@@ -170,3 +170,21 @@ test('a search without results is announced', async () => {
     ),
   );
 });
+
+test('a refused search hides the results of the one before until the form is corrected', async () => {
+  serveEvents(eventPage([anEvent({ name: 'Monsoon Raga' })]));
+  renderApp('/');
+  await screen.findByRole('heading', { name: 'Monsoon Raga' });
+  fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-12-20' } });
+  fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-12-19' } });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+  expect(await screen.findByRole('heading', { name: 'Check your filters' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Monsoon Raga' })).not.toBeInTheDocument();
+  expect(screen.queryByText('1 event')).not.toBeInTheDocument();
+
+  fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-12-21' } });
+
+  expect(await screen.findByRole('heading', { name: 'Monsoon Raga' })).toBeInTheDocument();
+});
