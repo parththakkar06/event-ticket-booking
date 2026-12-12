@@ -1,4 +1,6 @@
-import type { Booking, Event } from '../api/types';
+import { http, HttpResponse } from 'msw';
+import type { Booking, BookingPage, Event } from '../api/types';
+import { server } from './server';
 
 /** A confirmed booking for `event`, with any fields replaced. */
 export function aBooking(event: Event, tickets: number, overrides: Partial<Booking> = {}): Booking {
@@ -16,4 +18,20 @@ export function aBooking(event: Event, tickets: number, overrides: Partial<Booki
     can_cancel: true,
     ...overrides,
   };
+}
+
+export function bookingPage(items: Booking[], page: Partial<BookingPage> = {}): BookingPage {
+  return { items, total: items.length, limit: 12, offset: 0, ...page };
+}
+
+/** Answers the user's bookings with `page` and records the query of each request. */
+export function serveBookings(page: BookingPage) {
+  const queries: string[] = [];
+  server.use(
+    http.get('http://api.test/api/bookings/me', ({ request }) => {
+      queries.push(new URL(request.url).search);
+      return HttpResponse.json(page);
+    }),
+  );
+  return queries;
 }
