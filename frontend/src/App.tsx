@@ -12,6 +12,7 @@ export function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<h1>Upcoming events</h1>} />
             <Route path="/bookings" element={<h1>My bookings</h1>} />
+            <Route path="/admin/events" element={<h1>Manage events</h1>} />
           </Route>
         </Route>
       </Routes>
