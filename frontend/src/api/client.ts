@@ -8,13 +8,15 @@ interface RequestOptions {
 
 /** Calls the API and returns the JSON body of a successful response. */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const headers = new Headers();
+  const headers = new Headers(options.headers);
+  if (options.body) headers.set('Content-Type', 'application/json');
   const token = tokenStorage.get();
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
   const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}${path}`, {
     method: options.method ?? 'GET',
     headers,
+    body: options.body && JSON.stringify(options.body),
   });
   return (await response.json()) as T;
 }
