@@ -67,3 +67,23 @@ describe('with a token', () => {
     expect(await screen.findByText('Meera Iyer')).toBeInTheDocument();
   });
 });
+
+describe('admin pages', () => {
+  test('are linked and shown for an admin', async () => {
+    logInAs(admin);
+    renderApp('/');
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Manage events' }));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Manage events');
+  });
+
+  test('are not linked for other users', async () => {
+    logInAs(asha);
+    renderApp('/');
+
+    await screen.findByText('Asha Rao');
+    expect(screen.getByRole('link', { name: 'My bookings' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Manage events' })).not.toBeInTheDocument();
+  });
+});
