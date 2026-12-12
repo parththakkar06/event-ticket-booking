@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { NO_FILTERS, toApiQuery } from './filters';
+import { NO_FILTERS, readFilters, toApiQuery } from './filters';
 
 describe('toApiQuery', () => {
   test('leaves out empty filters and trims text', () => {
@@ -23,5 +23,28 @@ describe('toApiQuery', () => {
 
     // 1136.10 * 100 is 113609.99999999999 in floating point.
     expect(Object.fromEntries(query)).toEqual({ min_price_paise: '0', max_price_paise: '113610' });
+  });
+});
+
+describe('readFilters', () => {
+  test('reads every filter from the URL', () => {
+    const url =
+      'name=raga&venue=Mumbai&category=concert&from=2026-12-19&to=2026-12-20&min=0&max=499.50';
+
+    expect(readFilters(new URLSearchParams(url))).toEqual({
+      name: 'raga',
+      venue: 'Mumbai',
+      category: 'concert',
+      from: '2026-12-19',
+      to: '2026-12-20',
+      min: '0',
+      max: '499.50',
+    });
+  });
+
+  test('ignores values that make no sense', () => {
+    const url = `name=${'x'.repeat(101)}&category=opera&from=2026-02-31&to=soon&min=-5&max=99999999`;
+
+    expect(readFilters(new URLSearchParams(url))).toEqual(NO_FILTERS);
   });
 });

@@ -43,3 +43,8 @@ export function toApiQuery(filters: Filters): URLSearchParams {
   add('max_price_paise', filters.max, toPaise);
   return query;
 }
+
+/** The filters in the page's URL. A value the form couldn't hold is ignored. */
+export function readFilters(params: URLSearchParams): Filters {
+  return { ...NO_FILTERS, name: params.get('name') ?? '' };
+}
