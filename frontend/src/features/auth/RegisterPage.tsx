@@ -1,3 +1,4 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { useRegister } from '../../api/auth';
@@ -5,13 +6,19 @@ import type { RegisterRequest } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
 import { TextField } from '../../components/TextField';
 import { returnPath } from '../../lib/returnPath';
+import { registerSchema } from './schemas';
 
 export function RegisterPage() {
   const [searchParams] = useSearchParams();
   const { search } = useLocation();
   const { isLoggedIn, logIn } = useAuth();
   const registration = useRegister();
-  const { register, handleSubmit } = useForm<RegisterRequest>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterRequest>({
+    resolver: zodResolver(registerSchema),
     defaultValues: { name: '', email: '', password: '' },
   });
 
@@ -26,12 +33,24 @@ export function RegisterPage() {
     <main>
       <h1>Create an account</h1>
       <form noValidate onSubmit={(event) => void submit(event)}>
-        <TextField label="Name" autoComplete="name" {...register('name')} />
-        <TextField label="Email" type="email" autoComplete="email" {...register('email')} />
+        <TextField
+          label="Name"
+          autoComplete="name"
+          error={errors.name?.message}
+          {...register('name')}
+        />
+        <TextField
+          label="Email"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register('email')}
+        />
         <TextField
           label="Password"
           type="password"
           autoComplete="new-password"
+          error={errors.password?.message}
           {...register('password')}
         />
         <button type="submit" disabled={registration.isPending}>
