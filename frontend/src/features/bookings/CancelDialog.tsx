@@ -40,16 +40,18 @@ export function CancelDialog({ booking, onClose }: CancelDialogProps) {
           disabled={cancel.isPending}
           onClick={onClose}
         >
-          Keep booking
+          {booking.can_cancel ? 'Keep booking' : 'Close'}
         </button>
-        <button
-          type="button"
-          className={buttonStyles.primary}
-          disabled={cancel.isPending}
-          onClick={confirm}
-        >
-          {cancel.isPending ? 'Cancelling…' : 'Cancel booking'}
-        </button>
+        {booking.can_cancel && (
+          <button
+            type="button"
+            className={buttonStyles.primary}
+            disabled={cancel.isPending}
+            onClick={confirm}
+          >
+            {cancel.isPending ? 'Cancelling…' : 'Cancel booking'}
+          </button>
+        )}
       </div>
     </Dialog>
   );

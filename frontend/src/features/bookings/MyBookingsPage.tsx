@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { BOOKINGS_PER_PAGE, useMyBookings } from '../../api/bookings';
 import { errorMessage } from '../../api/errorMessage';
-import type { Booking } from '../../api/types';
+import type { Booking, BookingPage } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
 import { Pagination } from '../../components/Pagination';
@@ -30,9 +30,19 @@ export function MyBookingsPage() {
         {total !== undefined && (total === 1 ? '1 booking' : `${total} bookings`)}
       </p>
       <BookingList result={result} pageNumber={pageNumber} onCancel={setCancelling} />
-      {cancelling && <CancelDialog booking={cancelling} onClose={() => setCancelling(null)} />}
+      {cancelling && (
+        <CancelDialog
+          booking={latest(cancelling, result.data)}
+          onClose={() => setCancelling(null)}
+        />
+      )}
     </>
   );
+}
+
+/** The booking as the last refresh found it, or as it was if it's not on this page now. */
+function latest(booking: Booking, page?: BookingPage): Booking {
+  return page?.items.find(({ id }) => id === booking.id) ?? booking;
 }
 
 interface BookingListProps {
