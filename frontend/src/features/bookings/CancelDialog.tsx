@@ -25,14 +25,24 @@ export function CancelDialog({ booking, onClose }: CancelDialogProps) {
   }
 
   return (
-    <Dialog title="Cancel this booking?" onClose={onClose}>
+    <Dialog title="Cancel this booking?" onClose={onClose} isBusy={cancel.isPending}>
       <p className="mt-3 break-words">This gives up your {tickets}. It can’t be undone.</p>
       <div className="mt-6 flex flex-wrap justify-end gap-3">
-        <button type="button" className={buttonStyles.secondary} onClick={onClose}>
+        <button
+          type="button"
+          className={buttonStyles.secondary}
+          disabled={cancel.isPending}
+          onClick={onClose}
+        >
           Keep booking
         </button>
-        <button type="button" className={buttonStyles.primary} onClick={confirm}>
-          Cancel booking
+        <button
+          type="button"
+          className={buttonStyles.primary}
+          disabled={cancel.isPending}
+          onClick={confirm}
+        >
+          {cancel.isPending ? 'Cancelling…' : 'Cancel booking'}
         </button>
       </div>
     </Dialog>
