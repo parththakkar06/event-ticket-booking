@@ -69,8 +69,20 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
           +
         </button>
         {isValid && <p>Total: {formatPrice(tickets * event.price_paise)}</p>}
-        <button type="submit" className={buttonStyles.primary} disabled={!isValid}>
-          Confirm booking
+        <button
+          type="button"
+          className={buttonStyles.secondary}
+          disabled={book.isPending}
+          onClick={onClose}
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className={buttonStyles.primary}
+          disabled={!isValid || book.isPending}
+        >
+          {book.isPending ? 'Booking…' : 'Confirm booking'}
         </button>
       </form>
     </Dialog>
