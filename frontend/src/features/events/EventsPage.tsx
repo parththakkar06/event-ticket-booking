@@ -4,11 +4,11 @@ import { EVENTS_PER_PAGE, useEvents } from '../../api/events';
 import type { Event } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
+import { PageHeading } from '../../components/PageHeading';
 import { PagedList } from '../../components/PagedList';
 import { TICKET_GRID, TicketSkeletons } from '../../components/Ticket';
 import { latest } from '../../lib/latest';
 import { readPage } from '../../lib/paging';
-import { useFocusOnPageChange } from '../../lib/useFocusOnPageChange';
 import { useNow } from '../../lib/useNow';
 import { BookDialog } from './BookDialog';
 import { EventCard } from './EventCard';
@@ -20,13 +20,9 @@ export function EventsPage() {
   const filters = readFilters(searchParams);
   const pageNumber = readPage(searchParams);
 
-  const heading = useFocusOnPageChange(pageNumber);
-
   return (
     <>
-      <h1 ref={heading} tabIndex={-1} className="text-heading font-semibold condensed">
-        Upcoming events
-      </h1>
+      <PageHeading focusKey={pageNumber}>Upcoming events</PageHeading>
       <SearchFilters filters={filters} onSearch={(next) => setSearchParams(toUrlQuery(next))} />
       <EventResults filters={filters} pageNumber={pageNumber} />
     </>

@@ -69,6 +69,16 @@
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
+
+  /* Headings take the focus from scripts only, so a ring would suggest a control. */
+  :is(h1, h2):focus-visible {
+    outline: none;
+  }
+
+  /* Keeps the header in view when focusing a heading scrolls to it. */
+  h1 {
+    scroll-margin-top: 8rem;
+  }
 }
 
 /* The narrow lettering printed tickets use, for titles and dates. */

@@ -4,18 +4,17 @@ import { BOOKINGS_PER_PAGE, useMyBookings } from '../../api/bookings';
 import type { Booking } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
+import { PageHeading } from '../../components/PageHeading';
 import { PagedList } from '../../components/PagedList';
 import { TICKET_GRID, TicketSkeletons } from '../../components/Ticket';
 import { latest } from '../../lib/latest';
 import { readPage } from '../../lib/paging';
-import { useFocusOnPageChange } from '../../lib/useFocusOnPageChange';
 import { BookingCard } from './BookingCard';
 import { CancelDialog } from './CancelDialog';
 
 export function MyBookingsPage() {
   const [searchParams] = useSearchParams();
   const pageNumber = readPage(searchParams);
-  const heading = useFocusOnPageChange(pageNumber);
   const result = useMyBookings(pageNumber);
   const [cancelling, setCancelling] = useState<Booking | null>(null);
   // The booking that lost its Cancel button, and with it the focus.
@@ -29,9 +28,7 @@ export function MyBookingsPage() {
 
   return (
     <>
-      <h1 ref={heading} tabIndex={-1} className="text-heading font-semibold condensed">
-        My bookings
-      </h1>
+      <PageHeading focusKey={pageNumber}>My bookings</PageHeading>
       <PagedList
         result={result}
         noun="booking"

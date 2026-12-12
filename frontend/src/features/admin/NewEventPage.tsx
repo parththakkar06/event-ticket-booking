@@ -1,9 +1,10 @@
+import { PageHeading } from '../../components/PageHeading';
 import { EventForm } from './EventForm';
 
 export function NewEventPage() {
   return (
     <>
-      <h1 className="text-heading font-semibold condensed">Add an event</h1>
+      <PageHeading>Add an event</PageHeading>
       <EventForm />
     </>
   );

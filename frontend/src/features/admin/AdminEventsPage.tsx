@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { EVENTS_PER_PAGE, useEvents } from '../../api/events';
 import type { Event } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
+import { PageHeading } from '../../components/PageHeading';
 import { PagedList } from '../../components/PagedList';
 import { formatStartLine } from '../../lib/dates';
 import { formatPrice } from '../../lib/money';
 import { latest } from '../../lib/latest';
 import { readPage } from '../../lib/paging';
-import { useFocusOnPageChange } from '../../lib/useFocusOnPageChange';
 import { AddSeatsDialog } from './AddSeatsDialog';
 import { DeleteEventDialog } from './DeleteEventDialog';
 
@@ -19,24 +19,17 @@ const NO_FILTERS = new URLSearchParams();
 export function AdminEventsPage() {
   const [searchParams] = useSearchParams();
   const pageNumber = readPage(searchParams);
-  const heading = useFocusOnPageChange(pageNumber);
   const result = useEvents(NO_FILTERS, pageNumber);
 
   const [addingTo, setAddingTo] = useState<Event | null>(null);
   const [deleting, setDeleting] = useState<Event | null>(null);
-  // The button that had the focus goes away with the event, so the heading takes it. An
-  // effect, because the closing dialog first gives the focus back to the button.
-  const [deletedId, setDeletedId] = useState<string | null>(null);
-  useEffect(() => {
-    if (deletedId) heading.current?.focus();
-  }, [deletedId, heading]);
+  // The button that had the focus goes away with the event, so the heading takes it.
+  const [deletedId, setDeletedId] = useState('');
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 ref={heading} tabIndex={-1} className="text-heading font-semibold condensed">
-          Manage events
-        </h1>
+        <PageHeading focusKey={`${pageNumber} ${deletedId}`}>Manage events</PageHeading>
         <Link to="/admin/events/new" className={buttonStyles.primary}>
           Add an event
         </Link>

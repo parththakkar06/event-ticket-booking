@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PageHeading } from './PageHeading';
 
 interface MessagePageProps {
   /** h2 when the message fills part of a page that has its own h1. */
@@ -10,15 +11,14 @@ interface MessagePageProps {
 }
 
 /** Explains why there is nothing to show, such as an error, and offers the next step. */
-export function MessagePage({
-  heading: Heading = 'h1',
-  title,
-  message,
-  children,
-}: MessagePageProps) {
+export function MessagePage({ heading = 'h1', title, message, children }: MessagePageProps) {
   return (
     <section className="mx-auto max-w-lg px-4 py-16">
-      <Heading className="text-heading font-semibold condensed">{title}</Heading>
+      {heading === 'h1' ? (
+        <PageHeading>{title}</PageHeading>
+      ) : (
+        <h2 className="text-heading font-semibold condensed">{title}</h2>
+      )}
       <p className="mt-2 mb-6 text-secondary">{message}</p>
       {children}
     </section>

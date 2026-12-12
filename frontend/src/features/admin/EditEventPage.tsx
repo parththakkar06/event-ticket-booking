@@ -4,6 +4,7 @@ import { ApiError } from '../../api/errors';
 import { useEvent } from '../../api/events';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
+import { PageHeading } from '../../components/PageHeading';
 import { EventForm } from './EventForm';
 
 const BACK = (
@@ -50,7 +51,7 @@ export function EditEventPage() {
   }
   return (
     <>
-      <h1 className="text-heading font-semibold break-words condensed">Edit {event.name}</h1>
+      <PageHeading>{`Edit ${event.name}`}</PageHeading>
       <EventForm event={event} />
     </>
   );

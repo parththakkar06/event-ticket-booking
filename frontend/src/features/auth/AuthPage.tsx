@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
+import { PageHeading } from '../../components/PageHeading';
 import { returnPath } from '../../lib/returnPath';
 
 interface AuthPageProps {
@@ -29,7 +30,7 @@ export function AuthPage({ title, alternative, children }: AuthPageProps) {
           Event Ticket Booking
         </div>
         <div className="min-w-0 grow rounded-ticket bg-card p-5 sm:rounded-l-none sm:p-8 sm:perforated-l">
-          <h1 className="mb-6 text-heading font-semibold condensed">{title}</h1>
+          <PageHeading className="mb-6">{title}</PageHeading>
           {children}
           <p className="mt-4 text-secondary">
             {alternative.question}{' '}
