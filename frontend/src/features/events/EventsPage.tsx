@@ -67,6 +67,19 @@ function EventResults({ filters, pageNumber }: EventResultsProps) {
       </MessagePage>
     );
   }
+  if (page.items.length === 0) {
+    return (
+      <MessagePage
+        heading="h2"
+        title="This page is empty"
+        message="There are fewer events than there used to be."
+      >
+        <Link to={{ search: toUrlQuery(filters).toString() }} className={buttonStyles.secondary}>
+          Go to the first page
+        </Link>
+      </MessagePage>
+    );
+  }
   return (
     <>
       <ul>
