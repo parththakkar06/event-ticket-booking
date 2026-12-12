@@ -19,13 +19,19 @@ const CLOSED: Partial<Record<Availability, { label: string; reason: string }>> =
     label: 'Sold out',
     reason: 'Every seat is booked. Seats reappear here if someone cancels.',
   },
+  started: { label: 'Started', reason: 'Booking closed when the event started.' },
 };
 
+interface EventCardProps {
+  event: Event;
+  now: Date;
+}
+
 /** One event, as a ticket: the date on the stub and the rest on the body. */
-export function EventCard({ event }: { event: Event }) {
+export function EventCard({ event, now }: EventCardProps) {
   const start = formatStart(event.starts_at);
   const seats = event.seats_available;
-  const closed = CLOSED[availabilityOf(event, new Date())];
+  const closed = CLOSED[availabilityOf(event, now)];
   const reasonId = useId();
   return (
     <li className="ticket-edge flex">

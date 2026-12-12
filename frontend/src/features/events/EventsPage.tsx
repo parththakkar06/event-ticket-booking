@@ -6,6 +6,7 @@ import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
 import { Pagination } from '../../components/Pagination';
 import { readPage } from '../../lib/paging';
+import { useNow } from '../../lib/useNow';
 import { EventCard } from './EventCard';
 import { readFilters, toApiQuery, toUrlQuery, type Filters } from './filters';
 import { SearchFilters } from './SearchFilters';
@@ -83,6 +84,7 @@ interface EventListProps extends EventResultsProps {
 /** The events, or why there are none and what to do about it. */
 function EventList({ result, filters, pageNumber }: EventListProps) {
   const { data: page, isPending, error, refetch } = result;
+  const now = useNow();
 
   if (isPending) return <EventSkeletons />;
   if (error) {
@@ -137,7 +139,7 @@ function EventList({ result, filters, pageNumber }: EventListProps) {
     <>
       <ul className={GRID}>
         {page.items.map((event) => (
-          <EventCard key={event.id} event={event} />
+          <EventCard key={event.id} event={event} now={now} />
         ))}
       </ul>
       <Pagination page={pageNumber} pageCount={Math.ceil(page.total / EVENTS_PER_PAGE)} />
