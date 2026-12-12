@@ -9,3 +9,4 @@ export type TokenResponse = Schemas['TokenResponse'];
 export type Event = Schemas['EventResponse'];
 export type EventPage = Schemas['EventPage'];
 export type Category = Schemas['Category'];
+export type Booking = Schemas['BookingResponse'];

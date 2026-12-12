@@ -13,3 +13,14 @@ afterEach(() => {
 });
 
 afterAll(() => server.close());
+
+// jsdom has no modal dialogs. This covers what the app relies on: open and closed, and the
+// `close` event arriving later. Focus trapping is the browser's and is checked there.
+HTMLDialogElement.prototype.showModal = function showModal() {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function close() {
+  if (!this.open) return;
+  this.open = false;
+  setTimeout(() => this.dispatchEvent(new Event('close')));
+};
