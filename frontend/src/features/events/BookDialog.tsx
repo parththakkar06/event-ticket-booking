@@ -3,7 +3,7 @@ import { useBook } from '../../api/bookings';
 import type { Event } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { Dialog } from '../../components/Dialog';
-import { DialogError } from '../../components/DialogError';
+import { SubmitError } from '../../components/SubmitError';
 import { TextField } from '../../components/TextField';
 import { useToast } from '../../components/Toast';
 import { formatStartLine } from '../../lib/dates';
@@ -91,7 +91,7 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
             Total: {formatPrice(tickets * event.price_paise)}
           </p>
         )}
-        {book.error && <DialogError error={book.error} />}
+        {book.error && <SubmitError error={book.error} />}
         <div className="flex flex-wrap justify-end gap-3">
           <button
             type="button"

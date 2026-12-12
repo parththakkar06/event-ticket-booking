@@ -43,7 +43,7 @@ test('lists each booking with its event, tickets, total and status', async () =>
 test('says so while loading, when there are none, and how many there are', async () => {
   serveBookings(bookingPage([]));
   const { queryClient } = renderApp('/bookings');
-  expect(screen.getByText('Loading your bookings…')).toBeInTheDocument();
+  expect(screen.getByText('Loading bookings…')).toBeInTheDocument();
 
   expect(await screen.findByRole('heading', { name: 'No bookings yet' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Browse events' })).toHaveAttribute('href', '/');
@@ -62,7 +62,7 @@ test('explains why the bookings didn’t load and offers another try', async () 
   renderApp('/bookings');
 
   expect(
-    await screen.findByRole('heading', { name: 'We couldn’t load your bookings' }),
+    await screen.findByRole('heading', { name: 'We couldn’t load the bookings' }),
   ).toBeInTheDocument();
   expect(
     screen.getByText('The service is temporarily unavailable. Try again in a moment.'),

@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from './client';
+import { refreshEventsAndBookings } from './refresh';
 import type { Booking, BookingPage } from './types';
 
 /** Twelve, like the events: whole rows of one, two or three. */
@@ -13,17 +14,6 @@ export function useMyBookings(page: number) {
     queryFn: () =>
       apiRequest<BookingPage>(`/api/bookings/me?limit=${BOOKINGS_PER_PAGE}&offset=${offset}`),
   });
-}
-
-/**
- * For after every booking and cancellation, failed ones too: a failure means the screen is
- * out of date, or that it worked and the answer got lost. 'all' also loads the list that
- * isn't on the screen, so the other page never opens on old seats or bookings. Not awaited,
- * so no dialog waits for it.
- */
-function refreshSeatsAndBookings(queryClient: QueryClient) {
-  void queryClient.invalidateQueries({ queryKey: ['events'], refetchType: 'all' });
-  void queryClient.invalidateQueries({ queryKey: ['bookings'], refetchType: 'all' });
 }
 
 interface BookRequest {
@@ -42,7 +32,7 @@ export function useBook() {
         body: { tickets },
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
-    onSettled: () => refreshSeatsAndBookings(queryClient),
+    onSettled: () => refreshEventsAndBookings(queryClient),
   });
 }
 
@@ -62,6 +52,6 @@ export function useCancelBooking() {
           },
       );
     },
-    onSettled: () => refreshSeatsAndBookings(queryClient),
+    onSettled: () => refreshEventsAndBookings(queryClient),
   });
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Category } from '../../api/types';
+import { toPaise } from '../../lib/money';
 
 export const CATEGORIES = [
   'concert',
@@ -60,8 +61,6 @@ export const NO_FILTERS: Filters = {
 /** The filters as `GET /api/events/search` takes them: UTC times and paise. */
 export function toApiQuery(filters: Filters): URLSearchParams {
   const toUtc = (localTime: string) => new Date(localTime).toISOString();
-  // Rounded, because 1136.10 * 100 isn't exactly 113610 in floating point.
-  const toPaise = (rupees: string) => String(Math.round(Number(rupees) * 100));
 
   const query = new URLSearchParams();
   const add = (param: string, value: string, convert = (text: string) => text) => {
@@ -73,8 +72,8 @@ export function toApiQuery(filters: Filters): URLSearchParams {
   // Without an offset, Date reads these as local time.
   add('date_from', filters.from, (day) => toUtc(`${day}T00:00:00`));
   add('date_to', filters.to, (day) => toUtc(`${day}T23:59:59.999`));
-  add('min_price_paise', filters.min, toPaise);
-  add('max_price_paise', filters.max, toPaise);
+  add('min_price_paise', filters.min, (rupees) => String(toPaise(rupees)));
+  add('max_price_paise', filters.max, (rupees) => String(toPaise(rupees)));
   return query;
 }
 

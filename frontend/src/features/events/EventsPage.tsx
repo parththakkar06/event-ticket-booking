@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { errorMessage } from '../../api/errorMessage';
 import { EVENTS_PER_PAGE, useEvents } from '../../api/events';
 import type { Event, EventPage } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
-import { Pagination } from '../../components/Pagination';
+import { PagedList } from '../../components/PagedList';
 import { TICKET_GRID, TicketSkeletons } from '../../components/Ticket';
 import { readPage } from '../../lib/paging';
 import { useFocusOnPageChange } from '../../lib/useFocusOnPageChange';
@@ -44,19 +43,33 @@ interface EventResultsProps {
 }
 
 function EventResults({ filters, pageNumber }: EventResultsProps) {
-  const query = toApiQuery(filters);
-  const result = useEvents(query, pageNumber);
-  const total = result.data?.total;
+  const result = useEvents(toApiQuery(filters), pageNumber);
+  const now = useNow();
   const [booking, setBooking] = useState<Event | null>(null);
 
   return (
     <>
-      {/* Always present, so screen readers announce each change of its text. */}
-      <p role="status" className="mt-6 text-secondary">
-        {result.isPending && 'Loading events…'}
-        {total !== undefined && (total === 1 ? '1 event' : `${total} events`)}
-      </p>
-      <EventList result={result} filters={filters} pageNumber={pageNumber} onBook={setBooking} />
+      <PagedList
+        result={result}
+        noun="event"
+        pageNumber={pageNumber}
+        perPage={EVENTS_PER_PAGE}
+        skeleton={<TicketSkeletons />}
+        empty={
+          <NoEvents
+            isFiltered={toUrlQuery(filters).size > 0}
+            onCheckAgain={() => void result.refetch()}
+          />
+        }
+      >
+        {(events) => (
+          <ul className={TICKET_GRID}>
+            {events.map((event) => (
+              <EventCard key={event.id} event={event} now={now} onBook={setBooking} />
+            ))}
+          </ul>
+        )}
+      </PagedList>
       {booking && (
         <BookDialog event={latest(booking, result.data)} onClose={() => setBooking(null)} />
       )}
@@ -64,28 +77,13 @@ function EventResults({ filters, pageNumber }: EventResultsProps) {
   );
 }
 
-interface EventListProps extends EventResultsProps {
-  result: ReturnType<typeof useEvents>;
-  onBook: (event: Event) => void;
+interface NoEventsProps {
+  isFiltered: boolean;
+  onCheckAgain: () => void;
 }
 
-/** The events, or why there are none and what to do about it. */
-function EventList({ result, filters, pageNumber, onBook }: EventListProps) {
-  const { data: page, isPending, error, refetch } = result;
-  const now = useNow();
-
-  if (isPending) return <TicketSkeletons />;
-  // A failed refresh keeps the events it already has.
-  if (!page) {
-    return (
-      <MessagePage heading="h2" title="We couldn’t load the events" message={errorMessage(error)}>
-        <button type="button" className={buttonStyles.primary} onClick={() => void refetch()}>
-          Try again
-        </button>
-      </MessagePage>
-    );
-  }
-  if (page.total === 0 && toUrlQuery(filters).size > 0) {
+function NoEvents({ isFiltered, onCheckAgain }: NoEventsProps) {
+  if (isFiltered) {
     return (
       <MessagePage
         heading="h2"
@@ -98,40 +96,15 @@ function EventList({ result, filters, pageNumber, onBook }: EventListProps) {
       </MessagePage>
     );
   }
-  if (page.total === 0) {
-    return (
-      <MessagePage
-        heading="h2"
-        title="No upcoming events"
-        message="New events appear here as soon as they’re added."
-      >
-        <button type="button" className={buttonStyles.secondary} onClick={() => void refetch()}>
-          Check again
-        </button>
-      </MessagePage>
-    );
-  }
-  if (page.items.length === 0) {
-    return (
-      <MessagePage
-        heading="h2"
-        title="This page is empty"
-        message="There are fewer events than there used to be."
-      >
-        <Link to={{ search: toUrlQuery(filters).toString() }} className={buttonStyles.secondary}>
-          Go to the first page
-        </Link>
-      </MessagePage>
-    );
-  }
   return (
-    <>
-      <ul className={TICKET_GRID}>
-        {page.items.map((event) => (
-          <EventCard key={event.id} event={event} now={now} onBook={onBook} />
-        ))}
-      </ul>
-      <Pagination page={pageNumber} pageCount={Math.ceil(page.total / EVENTS_PER_PAGE)} />
-    </>
+    <MessagePage
+      heading="h2"
+      title="No upcoming events"
+      message="New events appear here as soon as they’re added."
+    >
+      <button type="button" className={buttonStyles.secondary} onClick={onCheckAgain}>
+        Check again
+      </button>
+    </MessagePage>
   );
 }
