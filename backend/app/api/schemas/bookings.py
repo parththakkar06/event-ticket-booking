@@ -1,8 +1,12 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StringConstraints
 
 from app.domain.models import Booking, BookingStatus, Category
+
+# 1-100 printable ASCII characters (04 §6).
+IdempotencyKey = Annotated[str, StringConstraints(pattern=r"^[ -~]{1,100}$")]
 
 
 class BookRequest(BaseModel):

@@ -90,7 +90,9 @@ async def test_parallel_requests_with_one_key_book_once(client: AsyncClient, app
     assert await seats_left(app, event_id) == 118
 
 
-@pytest.mark.parametrize("key", [b"", b"k" * 101, "ключ".encode()], ids=["empty", "long", "ascii"])
+@pytest.mark.parametrize(
+    "key", [b"", b"k" * 101, "ключ".encode()], ids=["empty", "long", "not-ascii"]
+)
 async def test_an_invalid_key_returns_422(client: AsyncClient, app: FastAPI, key: bytes) -> None:
     event_id = await create_event(client, app)
     token = (await register_user(client))["access_token"]

@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Header, Response, status
 
 from app.api.dependencies import get_booking_service, get_clock, get_current_user
 from app.api.paging import DEFAULT_LIMIT, DEFAULT_OFFSET, Limit, Offset
-from app.api.schemas.bookings import BookingPage, BookingResponse, BookRequest
+from app.api.schemas.bookings import BookingPage, BookingResponse, BookRequest, IdempotencyKey
 from app.domain.models import Booking, User
 from app.domain.ports import Clock
 from app.domain.rules import can_cancel
@@ -31,7 +31,7 @@ async def book(
     user: Annotated[User, Depends(get_current_user)],
     bookings: Annotated[BookingService, Depends(get_booking_service)],
     clock: Annotated[Clock, Depends(get_clock)],
-    idempotency_key: Annotated[str | None, Header()] = None,
+    idempotency_key: Annotated[IdempotencyKey | None, Header()] = None,
 ) -> BookingResponse:
     booking, is_new = await bookings.book(user, event_id, body.tickets, idempotency_key)
     if not is_new:
