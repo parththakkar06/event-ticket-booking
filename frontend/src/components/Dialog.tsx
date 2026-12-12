@@ -23,8 +23,13 @@ export function Dialog({ title, onClose, children }: DialogProps) {
     return () => dialog?.close();
   }, []);
 
+  function handleClose() {
+    // The event arrives late. StrictMode has reopened the dialog by then, so check.
+    if (!ref.current?.open) onClose();
+  }
+
   return (
-    <dialog ref={ref} aria-labelledby={titleId} onClose={onClose}>
+    <dialog ref={ref} aria-labelledby={titleId} onClose={handleClose}>
       <h2 id={titleId}>{title}</h2>
       {children}
     </dialog>
