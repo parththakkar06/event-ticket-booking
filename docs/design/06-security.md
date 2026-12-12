@@ -46,7 +46,7 @@ makes the API same-origin, plus CSRF protection. It's recorded in ADR-0006, not 
 
 | Setting | Value |
 |---|---|
-| `allow_origins` | Exact list from `CORS_ORIGINS` (production Vercel URL, `http://localhost:5173`). No wildcards |
+| `allow_origins` | Exact list from `CORS_ORIGINS`: the Vercel URL in production, `http://localhost:5173` locally. No wildcards |
 | `allow_credentials` | `false` (no cookies) |
 | `allow_methods` | `GET, POST, PUT, DELETE` |
 | `allow_headers` | `Authorization, Content-Type, Idempotency-Key` |
@@ -66,7 +66,8 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 ```
 
 Vite's production build emits only external script and style files, so no
-`'unsafe-inline'` is needed. Fonts are self-hosted. Verified on deploy ([08 §7](08-deployment.md#7-post-deploy-checklist)).
+`'unsafe-inline'` is needed. Zod's `new Function` speed-up is switched off (`jitless`), so
+`'unsafe-eval'` isn't needed either. Fonts are self-hosted. Verified on deploy ([08 §7](08-deployment.md#7-post-deploy-checklist)).
 
 ### API headers
 

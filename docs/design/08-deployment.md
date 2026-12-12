@@ -48,8 +48,10 @@ cd frontend && npm install && npm run dev
 1. Create an M0 cluster on AWS in Singapore (or the nearest free region).
 2. **Database user:** `event_booking_app`, password from a generator (≥ 32 chars),
    role `readWrite` on database `event_booking` only.
-3. **Network access:** `0.0.0.0/0`. Render's free tier has no static outbound IPs
-   (risk recorded in [06 §4](06-security.md#4-secrets-and-configuration)).
+3. **Network access:** `0.0.0.0/0`. Render's free tier has no static outbound IPs.
+   **Known risk:** anyone can reach the database's login, so only TLS and the database
+   user's password protect it. That's why the password is long and random and the user can
+   touch one database only. See also [06 §4](06-security.md#4-secrets-and-configuration).
 4. Copy the `mongodb+srv://` connection string into Render's `MONGODB_URI`.
 5. Indexes and validators are created by the API on startup (`ensure_indexes()`,
    idempotent). There are no migrations.
@@ -57,10 +59,13 @@ cd frontend && npm install && npm run dev
 
    ```bash
    cd backend
-   MONGODB_URI='<atlas uri>' uv run python -m app.scripts.create_admin --email you@example.com
+   printf 'Atlas connection string: '; read -rs MONGODB_URI; export MONGODB_URI
+   uv run python -m app.scripts.create_admin --email you@example.com
+   unset MONGODB_URI
    ```
 
-   It prompts for name and password (hidden input) and creates the user as admin, or
+   `read -s` keeps the connection string off the screen and out of the shell's history.
+   The script prompts for name and password (hidden input) and creates the user as admin, or
    promotes the existing user with that email.
 
 M0 has no automated backups. Before the review, take one manual `mongodump`.
@@ -73,9 +78,9 @@ M0 has no automated backups. Before the review, take one manual `mongodump`.
 |---|---|---|---|
 | `MONGODB_URI` | `mongodb+srv://...` | yes | Secret |
 | `MONGODB_DB` | `event_booking` | no | Default `event_booking` |
-| `JWT_SECRET` | 48+ random URL-safe chars | yes | Secret; ≥ 32 bytes enforced at startup |
+| `JWT_SECRET` | 48+ random URL-safe chars | yes | Secret; ≥ 32 bytes enforced at startup. Render generates it, so nobody sees or copies it |
 | `JWT_EXPIRES_MINUTES` | `60` | no | Default 60 |
-| `CORS_ORIGINS` | `https://event-ticket-booking.vercel.app,http://localhost:5173` | yes | Comma-separated exact origins |
+| `CORS_ORIGINS` | `https://event-ticket-booking.vercel.app` | yes | Comma-separated exact origins. In production only the SPA's; locally `http://localhost:5173` |
 | `TRUST_PROXY_HEADERS` | `true` on Render, `false` locally | no | Rate-limit key from the rightmost `X-Forwarded-For` ([06 §5](06-security.md#5-rate-limiting)) |
 | `LOG_LEVEL` | `INFO` | no | |
 | `PORT` | set by Render | no | Default 8000 |
@@ -102,17 +107,22 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
-    autoDeployTrigger: checksPass   # deploy only after GitHub checks pass; confirm the field name in Render's docs when setting up
+    autoDeployTrigger: checksPass   # deploy only after GitHub checks pass
     envVars:
       - key: MONGODB_URI
         sync: false                 # entered in the dashboard, never in git
       - key: JWT_SECRET
-        sync: false
+        generateValue: true         # Render creates 256 random bits once and keeps them
       - key: CORS_ORIGINS
         sync: false
       - key: TRUST_PROXY_HEADERS
         value: "true"
 ```
+
+**Order of the first deploy.** Each side needs the other's URL, so: Render first, with
+`CORS_ORIGINS` set to `http://localhost:5173` for the moment; then Vercel, with Render's URL
+in `VITE_API_BASE_URL` and in the CSP; then `CORS_ORIGINS` on Render becomes the Vercel URL,
+which redeploys the API.
 
 `backend/Dockerfile` (the same image runs locally):
 
