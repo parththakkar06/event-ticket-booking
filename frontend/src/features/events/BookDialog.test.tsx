@@ -144,3 +144,27 @@ test('says that the event has started, even once it has left the list', async ()
     'This event has already started, so this isn’t possible any more.',
   );
 });
+
+test('a second try uses the same key, and a new dialog a new one', async () => {
+  const { dialog } = await openDialog();
+  const keys: (string | null)[] = [];
+  server.use(
+    http.post(BOOK, ({ request }) => {
+      keys.push(request.headers.get('Idempotency-Key'));
+      return HttpResponse.error();
+    }),
+  );
+
+  await userEvent.click(confirmButton());
+  await dialog.findByRole('alert');
+  await userEvent.click(confirmButton());
+  await waitFor(() => expect(keys).toHaveLength(2));
+  await waitFor(() => expect(confirmButton()).toBeEnabled());
+  await userEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Book tickets' }));
+  await userEvent.click(confirmButton());
+  await waitFor(() => expect(keys).toHaveLength(3));
+
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});
