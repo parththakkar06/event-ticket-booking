@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/errorMessage';
 import { EVENTS_PER_PAGE, useEvents } from '../../api/events';
@@ -12,12 +13,24 @@ import { SearchFilters } from './SearchFilters';
 export function EventsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = readFilters(searchParams);
+  const pageNumber = readPage(searchParams);
+
+  // The page links are at the bottom, so a new page starts again from the top. Focusing
+  // the heading also scrolls to it.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shownPage = useRef(pageNumber);
+  useEffect(() => {
+    if (shownPage.current !== pageNumber) heading.current?.focus();
+    shownPage.current = pageNumber;
+  }, [pageNumber]);
 
   return (
     <>
-      <h1>Upcoming events</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        Upcoming events
+      </h1>
       <SearchFilters filters={filters} onSearch={(next) => setSearchParams(toUrlQuery(next))} />
-      <EventResults filters={filters} pageNumber={readPage(searchParams)} />
+      <EventResults filters={filters} pageNumber={pageNumber} />
     </>
   );
 }
