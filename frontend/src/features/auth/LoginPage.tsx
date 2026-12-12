@@ -1,16 +1,23 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Navigate, useSearchParams } from 'react-router';
 import { useLogin } from '../../api/auth';
 import type { LoginRequest } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
 import { returnPath } from '../../lib/returnPath';
+import { loginSchema } from './schemas';
 import { TextField } from '../../components/TextField';
 
 export function LoginPage() {
   const [searchParams] = useSearchParams();
   const { isLoggedIn, logIn } = useAuth();
   const login = useLogin();
-  const { register, handleSubmit } = useForm<LoginRequest>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginRequest>({
+    resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
 
@@ -25,11 +32,18 @@ export function LoginPage() {
     <main>
       <h1>Log in</h1>
       <form noValidate onSubmit={(event) => void submit(event)}>
-        <TextField label="Email" type="email" autoComplete="email" {...register('email')} />
+        <TextField
+          label="Email"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register('email')}
+        />
         <TextField
           label="Password"
           type="password"
           autoComplete="current-password"
+          error={errors.password?.message}
           {...register('password')}
         />
         <button type="submit">Log in</button>
