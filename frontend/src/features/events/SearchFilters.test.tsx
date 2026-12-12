@@ -39,3 +39,18 @@ test('submitting the form puts the filters in the URL and searches', async () =>
   await waitFor(() => expect(requests).toHaveLength(2));
   expect(requests[1]).toContain(`${SEARCH}?name=raga&venue=Mumbai&category=concert&date_from=`);
 });
+
+test('clearing the filters empties the form and lists every event again', async () => {
+  const requests = serveEvents(eventPage([anEvent()]));
+  const { location } = renderApp('/?name=raga&category=concert');
+  expect(screen.getByLabelText('Event name')).toHaveValue('raga');
+  expect(screen.getByLabelText('Category')).toHaveValue('concert');
+
+  await userEvent.click(screen.getByRole('link', { name: 'Clear filters' }));
+
+  expect(location()).toBe('/');
+  expect(screen.getByLabelText('Event name')).toHaveValue('');
+  expect(screen.getByLabelText('Category')).toHaveValue('');
+  await waitFor(() => expect(requests.at(-1)).toBe('/api/events'));
+  expect(screen.queryByRole('link', { name: 'Clear filters' })).not.toBeInTheDocument();
+});
