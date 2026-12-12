@@ -27,7 +27,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   });
   if (!response.ok) {
     const error = await toApiError(response);
-    if (error.code === 'UNAUTHENTICATED') tokenStorage.clear();
+    // Only the token that was refused: the user may have logged in again meanwhile.
+    const tokenIsCurrent = token === tokenStorage.get();
+    if (error.code === 'UNAUTHENTICATED' && tokenIsCurrent) tokenStorage.clear();
     throw error;
   }
   if (response.status === 204) return undefined as T;
