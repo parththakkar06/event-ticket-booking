@@ -188,3 +188,23 @@ test('a refused search hides the results of the one before until the form is cor
 
   expect(await screen.findByRole('heading', { name: 'Monsoon Raga' })).toBeInTheDocument();
 });
+
+test.each([
+  ['From', 'To', '2026-12-20', '2026-12-19', '2026-12-18'],
+  ['Lowest price (₹)', 'Highest price (₹)', '1000', '500', '100'],
+])(
+  'correcting “%s” clears the error on “%s”, so the results come back',
+  async (lower, upper, start, end, corrected) => {
+    serveEvents(eventPage([anEvent({ name: 'Monsoon Raga' })]));
+    renderApp('/');
+    fireEvent.change(screen.getByLabelText(lower), { target: { value: start } });
+    fireEvent.change(screen.getByLabelText(upper), { target: { value: end } });
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await screen.findByRole('heading', { name: 'Check your filters' });
+
+    fireEvent.change(screen.getByLabelText(lower), { target: { value: corrected } });
+
+    expect(await screen.findByRole('heading', { name: 'Monsoon Raga' })).toBeInTheDocument();
+    expect(screen.getByLabelText(upper)).not.toHaveAccessibleDescription();
+  },
+);
