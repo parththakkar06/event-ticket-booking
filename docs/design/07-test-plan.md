@@ -113,6 +113,7 @@ Tooling commits (`build:`, `chore:`, `ci:`): `uv` project, ruff, mypy, pytest co
 | T002 | I | The test database supports multi-document transactions (fails fast without a replica set) | R2, X4 |
 | T004 | I | Unknown route returns 404 with the error envelope `NOT_FOUND`; a wrong method on a known route returns 405 `METHOD_NOT_ALLOWED` | A17 |
 | T005 | I | CORS: a configured origin gets `Access-Control-Allow-Origin`; any other origin gets none (as [08 §7](08-deployment.md#7-post-deploy-checklist) check 6) | 06 §3 |
+| T007 | I | An unexpected exception returns 500 with exactly the `INTERNAL_ERROR` envelope (no stack trace, no exception text); the exception and its stack trace are logged | A17, 06 §6 |
 
 ### Phase 1: pure rules (unit)
 
