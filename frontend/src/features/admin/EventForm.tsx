@@ -82,7 +82,7 @@ export function EventForm({ event }: EventFormProps) {
         {...register('starts_at')}
       />
       <TextField
-        label="Price in rupees (0 for free)"
+        label="Price (₹, 0 if free)"
         inputMode="decimal"
         error={errors.price_paise?.message}
         {...register('price_paise')}

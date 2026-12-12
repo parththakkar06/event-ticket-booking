@@ -35,8 +35,10 @@ test('without events, offers to add the first', async () => {
   renderApp('/admin/events');
 
   expect(await screen.findByRole('heading', { name: 'No upcoming events' })).toBeInTheDocument();
-  const links = screen.getAllByRole('link', { name: 'Add an event' });
-  expect(links[0]).toHaveAttribute('href', '/admin/events/new');
+  expect(screen.getByRole('link', { name: 'Add an event' })).toHaveAttribute(
+    'href',
+    '/admin/events/new',
+  );
 });
 
 const EVENT = `http://api.test/api/events/${raga.id}`;

@@ -4,6 +4,8 @@ import { useAuth } from '../../auth/AuthProvider';
 import { PageHeading } from '../../components/PageHeading';
 import { returnPath } from '../../lib/returnPath';
 
+const TAGLINE = 'Book seats for concerts, sports, theatre and conferences';
+
 interface AuthPageProps {
   title: string;
   /** The way to the other page, for someone who opened the wrong one. */
@@ -24,10 +26,14 @@ export function AuthPage({ title, alternative, children }: AuthPageProps) {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-8 sm:py-16">
-      <p className="mb-4 text-title font-semibold condensed sm:hidden">Event Ticket Booking</p>
+      <div className="mb-4 sm:hidden">
+        <p className="text-title font-semibold condensed">Event Ticket Booking</p>
+        <p className="mt-1 text-secondary">{TAGLINE}</p>
+      </div>
       <div className="ticket-edge flex w-full">
-        <div className="hidden w-40 shrink-0 items-end rounded-l-ticket bg-ink p-5 text-title font-semibold text-card perforated-r condensed sm:flex">
-          Event Ticket Booking
+        <div className="hidden w-52 shrink-0 flex-col justify-between rounded-l-ticket bg-ink p-6 text-card perforated-r sm:flex">
+          <p className="text-title font-semibold condensed">Event Ticket Booking</p>
+          <p>{TAGLINE}</p>
         </div>
         <div className="min-w-0 grow rounded-ticket bg-card p-5 sm:rounded-l-none sm:p-8 sm:perforated-l">
           <PageHeading className="mb-6">{title}</PageHeading>

@@ -46,11 +46,7 @@ export function AdminEventsPage() {
             heading="h2"
             title="No upcoming events"
             message="Events you add appear here and on the events page."
-          >
-            <Link to="/admin/events/new" className={buttonStyles.secondary}>
-              Add an event
-            </Link>
-          </MessagePage>
+          />
         }
       >
         {(events) => <EventTable events={events} onAddSeats={setAddingTo} onDelete={setDeleting} />}

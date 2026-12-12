@@ -6,8 +6,8 @@ interface MessagePageProps {
   heading?: 'h1' | 'h2';
   title: string;
   message: string;
-  /** What the user can do next: a link or a button. */
-  children: ReactNode;
+  /** What the user can do next, unless the page already offers it: a link or a button. */
+  children?: ReactNode;
 }
 
 /** Explains why there is nothing to show, such as an error, and offers the next step. */
@@ -17,10 +17,10 @@ export function MessagePage({ heading = 'h1', title, message, children }: Messag
       {heading === 'h1' ? (
         <PageHeading>{title}</PageHeading>
       ) : (
-        <h2 className="text-heading font-semibold condensed">{title}</h2>
+        <h2 className="text-title font-semibold condensed">{title}</h2>
       )}
-      <p className="mt-2 mb-6 text-secondary">{message}</p>
-      {children}
+      <p className="mt-2 text-secondary">{message}</p>
+      {children && <div className="mt-6">{children}</div>}
     </section>
   );
 }
