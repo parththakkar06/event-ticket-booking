@@ -76,3 +76,11 @@ describe('a failed request', () => {
     await expect(apiRequest('/api/events')).rejects.toMatchObject({ code: 'UNEXPECTED_RESPONSE' });
   });
 });
+
+test('resolves with nothing for a 204 response', async () => {
+  server.use(
+    http.delete('http://api.test/api/events/e1', () => new HttpResponse(null, { status: 204 })),
+  );
+
+  await expect(apiRequest('/api/events/e1', { method: 'DELETE' })).resolves.toBeUndefined();
+});
