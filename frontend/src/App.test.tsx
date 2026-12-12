@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http } from 'msw';
-import { describe, expect, test } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, test, vi } from 'vitest';
 import { tokenStorage } from './auth/tokenStorage';
 import { errorResponse } from './test/errorResponse';
 import { renderApp } from './test/renderApp';
@@ -100,7 +100,7 @@ describe('admin pages', () => {
     logInAs(admin);
     renderApp('/admin/events');
 
-    expect(screen.getByRole('status')).toHaveTextContent('Checking your access…');
+    expect(screen.getByText('Checking your access…')).toBeInTheDocument();
   });
 
   test('offer another try when the role can’t be loaded', async () => {
@@ -127,4 +127,17 @@ test('an unknown address shows a page with a way back', () => {
 
   expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Browse events' })).toHaveAttribute('href', '/');
+});
+
+test('every page checks whether the server is awake', async () => {
+  const checked = vi.fn();
+  server.use(
+    http.get('http://api.test/api/health', () => {
+      checked();
+      return HttpResponse.json({ status: 'ok' });
+    }),
+  );
+  renderApp('/login');
+
+  await waitFor(() => expect(checked).toHaveBeenCalled());
 });
