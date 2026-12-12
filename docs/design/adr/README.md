@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-One short record per significant decision. Status of all: **Accepted**, 11 Dec 2026.
+One short record per significant decision. Status of all: **Accepted**, 11 Dec 2026 (0025: 12 Dec 2026).
 
 | ADR | Decision | Covers |
 |---|---|---|
@@ -28,3 +28,4 @@ One short record per significant decision. Status of all: **Accepted**, 11 Dec 2
 | [0022](0022-seats-change-only-by-atomic-increments.md) | Seats change only through atomic increments | A8 |
 | [0023](0023-optional-idempotency-key.md) | Optional Idempotency-Key on booking | A19, X5 |
 | [0024](0024-offset-pagination.md) | Offset pagination with a page envelope | A22, X2 |
+| [0025](0025-ticket-stock-visual-direction.md) | Ticket stock visual direction | R30, A25 |
