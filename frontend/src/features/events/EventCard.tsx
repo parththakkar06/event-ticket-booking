@@ -25,10 +25,11 @@ const CLOSED: Partial<Record<Availability, { label: string; reason: string }>> =
 interface EventCardProps {
   event: Event;
   now: Date;
+  onBook: (event: Event) => void;
 }
 
 /** One event, as a ticket: the date on the stub and the rest on the body. */
-export function EventCard({ event, now }: EventCardProps) {
+export function EventCard({ event, now, onBook }: EventCardProps) {
   const start = formatStart(event.starts_at);
   const seats = event.seats_available;
   const closed = CLOSED[availabilityOf(event, now)];
@@ -64,6 +65,7 @@ export function EventCard({ event, now }: EventCardProps) {
             type="button"
             className={buttonStyles.primary}
             disabled={closed !== undefined}
+            onClick={() => onBook(event)}
             aria-describedby={closed && reasonId}
           >
             {closed?.label ?? 'Book tickets'}

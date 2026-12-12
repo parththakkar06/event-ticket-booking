@@ -1,12 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/errorMessage';
 import { EVENTS_PER_PAGE, useEvents } from '../../api/events';
+import type { Event } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
 import { Pagination } from '../../components/Pagination';
 import { readPage } from '../../lib/paging';
 import { useNow } from '../../lib/useNow';
+import { BookDialog } from './BookDialog';
 import { EventCard } from './EventCard';
 import { readFilters, toApiQuery, toUrlQuery, type Filters } from './filters';
 import { SearchFilters } from './SearchFilters';
@@ -45,6 +47,7 @@ function EventResults({ filters, pageNumber }: EventResultsProps) {
   const query = toApiQuery(filters);
   const result = useEvents(query, pageNumber);
   const total = result.data?.total;
+  const [booking, setBooking] = useState<Event | null>(null);
 
   return (
     <>
@@ -53,7 +56,8 @@ function EventResults({ filters, pageNumber }: EventResultsProps) {
         {result.isPending && 'Loading events…'}
         {total !== undefined && (total === 1 ? '1 event' : `${total} events`)}
       </p>
-      <EventList result={result} filters={filters} pageNumber={pageNumber} />
+      <EventList result={result} filters={filters} pageNumber={pageNumber} onBook={setBooking} />
+      {booking && <BookDialog event={booking} onClose={() => setBooking(null)} />}
     </>
   );
 }
@@ -79,10 +83,11 @@ function EventSkeletons() {
 
 interface EventListProps extends EventResultsProps {
   result: ReturnType<typeof useEvents>;
+  onBook: (event: Event) => void;
 }
 
 /** The events, or why there are none and what to do about it. */
-function EventList({ result, filters, pageNumber }: EventListProps) {
+function EventList({ result, filters, pageNumber, onBook }: EventListProps) {
   const { data: page, isPending, error, refetch } = result;
   const now = useNow();
 
@@ -140,7 +145,7 @@ function EventList({ result, filters, pageNumber }: EventListProps) {
     <>
       <ul className={GRID}>
         {page.items.map((event) => (
-          <EventCard key={event.id} event={event} now={now} />
+          <EventCard key={event.id} event={event} now={now} onBook={onBook} />
         ))}
       </ul>
       <Pagination page={pageNumber} pageCount={Math.ceil(page.total / EVENTS_PER_PAGE)} />
