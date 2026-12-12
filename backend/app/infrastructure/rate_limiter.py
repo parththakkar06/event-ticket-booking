@@ -16,6 +16,8 @@ class SlidingWindowRateLimiter:
     def hit(self, key: str, limit: int, now: datetime) -> None:
         """Record one attempt for `key`. Raises RateLimited once `limit` is used up."""
         hits = self._hits[key]
+        while hits and hits[0] + WINDOW <= now:
+            hits.popleft()
         if len(hits) >= limit:
             wait = hits[0] + WINDOW - now
             raise RateLimited(retry_after_seconds=math.ceil(wait.total_seconds()))
