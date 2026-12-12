@@ -48,7 +48,9 @@ export function LoginPage() {
           {...register('password')}
         />
         {login.error && <p role="alert">{errorMessage(login.error)}</p>}
-        <button type="submit">Log in</button>
+        <button type="submit" disabled={login.isPending}>
+          {login.isPending ? 'Logging in…' : 'Log in'}
+        </button>
       </form>
     </main>
   );
