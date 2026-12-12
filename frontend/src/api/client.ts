@@ -18,6 +18,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     method: options.method ?? 'GET',
     headers,
     body: options.body && JSON.stringify(options.body),
+  }).catch((cause: unknown) => {
+    // fetch rejects only when no readable response arrived: offline, server down, or CORS.
+    throw new ApiError('NETWORK_ERROR', String(cause));
   });
   if (!response.ok) {
     const { error } = (await response.json()) as ErrorEnvelope;
