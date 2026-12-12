@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test } from 'vitest';
 import { anEvent, eventPage, serveEvents } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
@@ -15,4 +16,26 @@ test('filters in the URL search the events', async () => {
   await screen.findByRole('heading', { name: 'Monsoon Raga' });
 
   expect(requests).toEqual([`${SEARCH}?name=raga&category=concert&max_price_paise=150000`]);
+});
+
+test('submitting the form puts the filters in the URL and searches', async () => {
+  const requests = serveEvents(eventPage([anEvent()]));
+  const { location } = renderApp('/');
+
+  await userEvent.type(screen.getByLabelText('Event name'), 'raga');
+  await userEvent.type(screen.getByLabelText('Venue'), 'Mumbai');
+  await userEvent.selectOptions(screen.getByLabelText('Category'), 'Concert');
+  fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-12-19' } });
+  fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-12-20' } });
+  await userEvent.type(screen.getByLabelText('Lowest price (₹)'), '100');
+  await userEvent.type(screen.getByLabelText('Highest price (₹)'), '1500');
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+  await waitFor(() =>
+    expect(location()).toBe(
+      '/?name=raga&venue=Mumbai&category=concert&from=2026-12-19&to=2026-12-20&min=100&max=1500',
+    ),
+  );
+  await waitFor(() => expect(requests).toHaveLength(2));
+  expect(requests[1]).toContain(`${SEARCH}?name=raga&venue=Mumbai&category=concert&date_from=`);
 });
