@@ -132,3 +132,16 @@ test('the other filters start open when one of them is in use', () => {
     'true',
   );
 });
+
+test('an invalid filter unfolds the others, so its error can’t stay hidden', async () => {
+  serveEvents(eventPage([anEvent()]));
+  renderApp('/');
+  await userEvent.type(screen.getByLabelText('Lowest price (₹)'), 'cheap');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+  expect(await screen.findByRole('button', { name: 'Fewer filters' })).toBeInTheDocument();
+  expect(screen.getByLabelText('Lowest price (₹)')).toHaveAccessibleDescription(
+    'Enter an amount in rupees, like 499.',
+  );
+});
