@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
 import type { Event } from '../../api/types';
 import { aBooking, anEvent, eventPage, serveEvents } from '../../test/events';
@@ -86,4 +86,18 @@ test('booking sends the tickets, closes the dialog, says so and refreshes the se
   expect(await screen.findByText('1 seat left')).toBeInTheDocument();
   expect(received.map(({ body }) => body)).toEqual([{ tickets: 2 }]);
   expect(received[0]?.key).toMatch(/^[\w-]{36}$/);
+});
+
+function confirmButton() {
+  return screen.getByRole('button', { name: 'Confirm booking' });
+}
+
+test('can’t be sent twice or closed while the booking is being sent', async () => {
+  const { dialog } = await openDialog();
+  server.use(http.post(BOOK, () => delay('infinite')));
+
+  await userEvent.click(confirmButton());
+
+  expect(await dialog.findByRole('button', { name: 'Booking…' })).toBeDisabled();
+  expect(dialog.getByRole('button', { name: 'Cancel' })).toBeDisabled();
 });
