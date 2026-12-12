@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import { AuthProvider } from './auth/AuthProvider';
 import { AppLayout } from './components/AppLayout';
+import { RequireAdmin } from './auth/RequireAdmin';
 import { RequireAuth } from './auth/RequireAuth';
 
 export function App() {
@@ -12,7 +13,9 @@ export function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<h1>Upcoming events</h1>} />
             <Route path="/bookings" element={<h1>My bookings</h1>} />
-            <Route path="/admin/events" element={<h1>Manage events</h1>} />
+            <Route element={<RequireAdmin />}>
+              <Route path="/admin/events" element={<h1>Manage events</h1>} />
+            </Route>
           </Route>
         </Route>
       </Routes>
