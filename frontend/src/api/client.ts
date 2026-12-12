@@ -2,6 +2,8 @@ import { tokenStorage } from '../auth/tokenStorage';
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  body?: object;
+  headers?: Record<string, string>;
 }
 
 /** Calls the API and returns the JSON body of a successful response. */

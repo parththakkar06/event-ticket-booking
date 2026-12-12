@@ -19,3 +19,25 @@ describe('a successful request', () => {
     expect(authorization).toBe('Bearer a-token');
   });
 });
+
+test('sends a JSON body and extra headers', async () => {
+  let received: unknown;
+  server.use(
+    http.post('http://api.test/api/events/e1/book', async ({ request }) => {
+      received = {
+        type: request.headers.get('Content-Type'),
+        key: request.headers.get('Idempotency-Key'),
+        body: await request.text(),
+      };
+      return HttpResponse.json({ id: 'b1' }, { status: 201 });
+    }),
+  );
+
+  await apiRequest('/api/events/e1/book', {
+    method: 'POST',
+    body: { tickets: 2 },
+    headers: { 'Idempotency-Key': 'key-1' },
+  });
+
+  expect(received).toEqual({ type: 'application/json', key: 'key-1', body: '{"tickets":2}' });
+});
