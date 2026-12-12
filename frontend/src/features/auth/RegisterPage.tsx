@@ -30,7 +30,11 @@ export function RegisterPage() {
   const submit = handleSubmit((values) =>
     registration.mutate(values, {
       onSuccess: (response) => logIn(response.access_token),
-      onError: (error) => showServerErrors(error, setError, ['name', 'email', 'password']),
+      onError: (error) =>
+        showServerErrors(error, setError, {
+          fields: ['name', 'email', 'password'],
+          codes: { EMAIL_ALREADY_REGISTERED: 'email' },
+        }),
     }),
   );
 

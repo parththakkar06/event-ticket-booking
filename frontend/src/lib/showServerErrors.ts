@@ -1,15 +1,26 @@
 import type { FieldPath, FieldValues, UseFormSetError } from 'react-hook-form';
-import { ApiError } from '../api/errors';
+import { errorMessage } from '../api/errorMessage';
+import { ApiError, type ErrorCode } from '../api/errors';
 
-/** Puts each field error from a VALIDATION_ERROR under the form field it is about. */
+interface FieldsOf<T extends FieldValues> {
+  /** The form's fields, which may be named in a VALIDATION_ERROR's details. */
+  fields: FieldPath<T>[];
+  /** Codes that are always about one field, such as a taken email. */
+  codes?: Partial<Record<ErrorCode, FieldPath<T>>>;
+}
+
+/** Puts an API error under the form field it is about. */
 export function showServerErrors<T extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<T>,
-  fields: FieldPath<T>[],
+  { fields, codes = {} }: FieldsOf<T>,
 ) {
-  const details = error instanceof ApiError ? error.details : [];
+  if (!(error instanceof ApiError)) return;
+  const fieldForCode = codes[error.code];
+  if (fieldForCode) setError(fieldForCode, { message: errorMessage(error) });
+
   for (const field of fields) {
-    const detail = details.find((candidate) => candidate.field === field);
+    const detail = error.details.find((candidate) => candidate.field === field);
     if (detail) setError(field, { message: detail.message });
   }
 }
