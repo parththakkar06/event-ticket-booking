@@ -189,4 +189,43 @@ describe('editing', () => {
       price_paise: 49950,
     });
   });
+
+  test('an event that no longer exists leads back to the list', async () => {
+    server.use(
+      http.get(EVENT, () => errorResponse(404, { code: 'EVENT_NOT_FOUND', message: 'raw' })),
+    );
+    renderApp(EDIT);
+    expect(await screen.findByText('Loading the event…')).toBeInTheDocument();
+
+    expect(await screen.findByText('This event no longer exists.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to all events' })).toHaveAttribute(
+      'href',
+      '/admin/events',
+    );
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+
+  test('an event that failed to load can be tried again', async () => {
+    server.use(
+      http.get(EVENT, () => errorResponse(503, { code: 'SERVICE_UNAVAILABLE', message: 'raw' })),
+    );
+    renderApp(EDIT);
+    const again = await screen.findByRole('button', { name: 'Try again' });
+
+    server.use(http.get(EVENT, () => HttpResponse.json(raga)));
+    await userEvent.click(again);
+
+    expect(await screen.findByLabelText('Event code')).toHaveValue('RAGA-26');
+  });
+
+  test('an event that has started can’t be edited', async () => {
+    const started = { ...raga, starts_at: '2020-01-01T10:00:00Z' };
+    server.use(http.get(EVENT, () => HttpResponse.json(started)));
+    renderApp(EDIT);
+
+    expect(
+      await screen.findByRole('heading', { name: 'This event has started' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText('Event code')).not.toBeInTheDocument();
+  });
 });
