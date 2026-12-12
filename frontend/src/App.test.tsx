@@ -121,3 +121,10 @@ describe('admin pages', () => {
     expect(await screen.findByRole('heading', { name: 'Manage events' })).toBeInTheDocument();
   });
 });
+
+test('an unknown address shows a page with a way back', () => {
+  renderApp('/no-such-page');
+
+  expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Browse events' })).toHaveAttribute('href', '/');
+});
