@@ -4,6 +4,7 @@ from app.domain.errors import (
     BookingAlreadyCancelled,
     BookingNotFound,
     DomainError,
+    DuplicateIdempotencyKey,
     EventAlreadyStarted,
     EventNotFound,
     IdempotencyKeyReused,
@@ -73,6 +74,13 @@ class BookingService:
             return await self._uow.run(work), True
         except _ReservationRejected:
             raise await self._rejection(event_id, now) from None
+        except DuplicateIdempotencyKey:
+            # The same request, sent twice at once, was stored first. This one's seats
+            # went back when its transaction aborted.
+            assert idempotency_key is not None
+            original = await self._bookings.find_by_key(user.id, idempotency_key)
+            assert original is not None  # bookings are never deleted
+            return _replay(original, event_id, tickets), False
 
     async def cancel(self, user: User, booking_id: str) -> Booking:
         # Captured once, so a retried transaction applies the same rules (05 §2).

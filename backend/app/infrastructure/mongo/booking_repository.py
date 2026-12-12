@@ -5,7 +5,9 @@ from bson import ObjectId
 from pymongo import ReturnDocument
 from pymongo.asynchronous.client_session import AsyncClientSession
 from pymongo.asynchronous.database import AsyncDatabase
+from pymongo.errors import DuplicateKeyError
 
+from app.domain.errors import DuplicateIdempotencyKey
 from app.domain.models import Booking, BookingStatus, Category, Event, EventSnapshot, NewBooking
 from app.domain.ports import Transaction
 
@@ -29,7 +31,10 @@ class MongoBookingRepository:
         }
         if new_booking.idempotency_key is not None:
             document["idempotency_key"] = new_booking.idempotency_key
-        result = await self._bookings.insert_one(document, session=cast(AsyncClientSession, tx))
+        try:
+            result = await self._bookings.insert_one(document, session=cast(AsyncClientSession, tx))
+        except DuplicateKeyError as error:
+            raise DuplicateIdempotencyKey from error
         return _to_booking({**document, "_id": result.inserted_id})
 
     async def find_by_id(self, booking_id: str) -> Booking | None:

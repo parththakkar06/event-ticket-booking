@@ -143,7 +143,10 @@ class EventRepository(Protocol):
 
 class BookingRepository(Protocol):
     async def add(self, new_booking: NewBooking, tx: Transaction) -> Booking:
-        """Store a confirmed booking and return it with its id."""
+        """Store a confirmed booking and return it with its id.
+
+        Raises DuplicateIdempotencyKey if the user already has a booking with its key.
+        """
         ...
 
     async def find_by_id(self, booking_id: str) -> Booking | None: ...

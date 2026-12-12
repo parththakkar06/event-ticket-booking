@@ -86,3 +86,8 @@ class RateLimited(DomainError):
     def __init__(self, retry_after_seconds: int) -> None:
         super().__init__("Too many attempts. Try again later.")
         self.retry_after_seconds = retry_after_seconds
+
+
+class DuplicateIdempotencyKey(Exception):
+    """A concurrent request stored this key first. The service replays that booking, so
+    clients never see this (05 §5)."""

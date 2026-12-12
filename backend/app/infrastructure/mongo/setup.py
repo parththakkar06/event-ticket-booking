@@ -23,3 +23,12 @@ async def ensure_indexes(database: AsyncDatabase[dict[str, Any]]) -> None:
     await database["events"].create_index(
         [("category", 1), ("starts_at", 1)], name="category_starts_at"
     )
+
+    # A key stands for one booking per user, also when requests race (05 §5). Bookings
+    # without a key are left out of the index.
+    await database["bookings"].create_index(
+        [("user_id", 1), ("idempotency_key", 1)],
+        name="uniq_user_idempotency_key",
+        unique=True,
+        partialFilterExpression={"idempotency_key": {"$type": "string"}},
+    )
