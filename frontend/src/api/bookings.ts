@@ -17,13 +17,12 @@ export function useMyBookings(page: number) {
 
 /**
  * For after every booking and cancellation, failed ones too: a failure means the screen is
- * out of date, or that it worked and the answer got lost. Not awaited, so no dialog waits
- * for the refresh.
+ * out of date, or that it worked and the answer got lost. 'all' also loads the list that
+ * isn't on the screen, so the other page never opens on old seats or bookings. Not awaited,
+ * so no dialog waits for it.
  */
 function refreshSeatsAndBookings(queryClient: QueryClient) {
-  void queryClient.invalidateQueries({ queryKey: ['events'] });
-  // 'all' also loads them when My Bookings isn't on the screen, so opening it doesn't show
-  // the old list first.
+  void queryClient.invalidateQueries({ queryKey: ['events'], refetchType: 'all' });
   void queryClient.invalidateQueries({ queryKey: ['bookings'], refetchType: 'all' });
 }
 
