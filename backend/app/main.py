@@ -10,6 +10,7 @@ from app.api.routers import auth, bookings, events, health
 from app.config import Settings
 from app.infrastructure.mongo.client import create_client
 from app.infrastructure.mongo.setup import ensure_indexes
+from app.infrastructure.rate_limiter import SlidingWindowRateLimiter
 from app.infrastructure.security.password_hasher import Argon2PasswordHasher
 
 
@@ -31,6 +32,7 @@ def create_app(settings: Settings) -> FastAPI:
 
     application = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
     application.state.settings = settings
+    application.state.rate_limiter = SlidingWindowRateLimiter()
     hasher = Argon2PasswordHasher()
     application.state.password_hasher = hasher
     # Hashed once at startup: login verifies against it when an email is unknown.

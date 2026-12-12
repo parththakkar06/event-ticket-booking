@@ -17,6 +17,11 @@ async def empty_collections(app: FastAPI) -> AsyncIterator[None]:
 
 
 @pytest.fixture(autouse=True)
+def fresh_rate_limits(app: FastAPI) -> None:
+    app.state.rate_limiter.reset()
+
+
+@pytest.fixture(autouse=True)
 def clock(app: FastAPI) -> Iterator[FrozenClock]:
     # Every integration test runs on a frozen clock it can move (07 §3).
     frozen = FrozenClock()

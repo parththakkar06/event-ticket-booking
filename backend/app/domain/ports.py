@@ -169,3 +169,17 @@ class BookingRepository(Protocol):
         """Copy the event's display fields onto all of its bookings (D5). Prices are
         never touched (R16)."""
         ...
+
+
+class RateLimiter(Protocol):
+    def hit(self, key: str, limit: int, now: datetime) -> None:
+        """Record one attempt for `key`.
+
+        Raises RateLimited, without recording it, if `limit` attempts were already made
+        within the last minute.
+        """
+        ...
+
+    def reset(self) -> None:
+        """Forget every attempt."""
+        ...

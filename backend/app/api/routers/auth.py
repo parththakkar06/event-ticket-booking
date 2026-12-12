@@ -2,7 +2,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
 
-from app.api.dependencies import get_auth_service, get_current_user, get_settings
+from app.api.dependencies import (
+    get_auth_service,
+    get_current_user,
+    get_settings,
+    limit_attempts,
+)
 from app.api.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserResponse
 from app.config import Settings
 from app.domain.models import User
@@ -29,7 +34,7 @@ async def register(
     return _token_response(authenticated, settings)
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[Depends(limit_attempts("login", per_minute=5))])
 async def login(
     body: LoginRequest,
     auth: Annotated[AuthService, Depends(get_auth_service)],

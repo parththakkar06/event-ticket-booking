@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.domain.errors import DomainError, InvalidField
+from app.domain.errors import DomainError, InvalidField, RateLimited
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +35,7 @@ _DOMAIN_ERROR_STATUS: dict[str, int] = {
     "INSUFFICIENT_SEATS": 409,
     "EVENT_HAS_BOOKINGS": 409,
     "BOOKING_ALREADY_CANCELLED": 409,
+    "RATE_LIMITED": 429,
 }
 
 
@@ -117,6 +118,8 @@ def register_exception_handlers(app: FastAPI) -> None:
         status_code = _DOMAIN_ERROR_STATUS[exc.code]
         # RFC 9110: every 401 must name the authentication scheme to use.
         headers = {"WWW-Authenticate": "Bearer"} if status_code == 401 else None
+        if isinstance(exc, RateLimited):
+            headers = {"Retry-After": str(exc.retry_after_seconds)}
         details = None
         if isinstance(exc, InvalidField):
             details = [{"field": exc.field, "message": exc.field_message}]

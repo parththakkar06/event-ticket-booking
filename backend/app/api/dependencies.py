@@ -4,6 +4,7 @@ Tests replace providers here through app.dependency_overrides (for example
 get_clock with a FrozenClock).
 """
 
+from collections.abc import Awaitable, Callable
 from typing import Annotated, Any, cast
 
 from fastapi import Depends, Request
@@ -18,6 +19,7 @@ from app.domain.ports import (
     Clock,
     EventRepository,
     PasswordHasher,
+    RateLimiter,
     TokenService,
     UnitOfWork,
 )
@@ -52,6 +54,30 @@ def get_dummy_password_hash(request: Request) -> str:
 
 def get_clock() -> Clock:
     return SystemClock()
+
+
+def get_rate_limiter(request: Request) -> RateLimiter:
+    return cast(RateLimiter, request.app.state.rate_limiter)
+
+
+def client_address(request: Request) -> str:
+    # None only when the server isn't listening on TCP.
+    return request.client.host if request.client else "unknown"
+
+
+def limit_attempts(action: str, per_minute: int) -> Callable[..., Awaitable[None]]:
+    """A dependency allowing `per_minute` requests for `action` from one address (R46)."""
+
+    # async, so it runs on the event loop and not in a thread pool: with no await inside,
+    # two requests can't both take the last free attempt.
+    async def check(
+        limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
+        clock: Annotated[Clock, Depends(get_clock)],
+        address: Annotated[str, Depends(client_address)],
+    ) -> None:
+        limiter.hit(f"{action}:{address}", per_minute, clock.now())
+
+    return check
 
 
 def get_token_service(
