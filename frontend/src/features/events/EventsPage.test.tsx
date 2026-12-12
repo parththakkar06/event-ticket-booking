@@ -63,3 +63,11 @@ test('explains a failure and loads the events on a second try', async () => {
 
   expect(await card('Monsoon Raga')).toBeInTheDocument();
 });
+
+test('explains an empty list', async () => {
+  serveEvents(eventPage([]));
+  renderApp('/');
+
+  expect(await screen.findByRole('heading', { name: 'No upcoming events' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument();
+});
