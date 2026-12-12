@@ -127,3 +127,20 @@ test('says when someone else took the seats, and shows how many are left', async
   expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
   expect(confirmButton()).toBeEnabled();
 });
+
+test('says that the event has started, even once it has left the list', async () => {
+  const { dialog } = await openDialog();
+  server.use(
+    http.post(BOOK, () =>
+      errorResponse(409, { code: 'EVENT_ALREADY_STARTED', message: 'raw server text' }),
+    ),
+  );
+  serveEvents(eventPage([]));
+
+  await userEvent.click(confirmButton());
+
+  expect(await screen.findByText('No upcoming events')).toBeInTheDocument();
+  expect(dialog.getByRole('alert')).toHaveTextContent(
+    'This event has already started, so this isn’t possible any more.',
+  );
+});
