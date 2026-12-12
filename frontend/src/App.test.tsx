@@ -1,7 +1,11 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import { http } from 'msw';
 import { describe, expect, test } from 'vitest';
 import { tokenStorage } from './auth/tokenStorage';
+import { errorResponse } from './test/errorResponse';
 import { renderApp } from './test/renderApp';
+import { server } from './test/server';
+import { asha, logInAs } from './test/users';
 
 describe('without a token', () => {
   test('a protected page redirects to login and remembers where the user was going', () => {
@@ -20,9 +24,21 @@ describe('without a token', () => {
 
 describe('with a token', () => {
   test('a protected page is shown', () => {
-    tokenStorage.set('a-token');
+    logInAs(asha);
     renderApp('/bookings');
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('My bookings');
+  });
+
+  test('a token the API rejects leads back to login with the return path', async () => {
+    tokenStorage.set('expired');
+    server.use(
+      http.get('http://api.test/api/auth/me', () =>
+        errorResponse(401, { code: 'UNAUTHENTICATED', message: 'Token expired.' }),
+      ),
+    );
+    const { location } = renderApp('/bookings');
+
+    await waitFor(() => expect(location()).toBe('/login?next=%2Fbookings'));
   });
 });

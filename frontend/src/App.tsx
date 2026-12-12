@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router';
+import { AppLayout } from './components/AppLayout';
 import { RequireAuth } from './auth/RequireAuth';
 
 export function App() {
@@ -6,8 +7,10 @@ export function App() {
     <Routes>
       <Route path="/login" element={<h1>Log in</h1>} />
       <Route element={<RequireAuth />}>
-        <Route path="/" element={<h1>Upcoming events</h1>} />
-        <Route path="/bookings" element={<h1>My bookings</h1>} />
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<h1>Upcoming events</h1>} />
+          <Route path="/bookings" element={<h1>My bookings</h1>} />
+        </Route>
       </Route>
     </Routes>
   );
