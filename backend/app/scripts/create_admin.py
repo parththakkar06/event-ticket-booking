@@ -6,7 +6,7 @@ from typing import Any
 from pydantic import TypeAdapter
 from pymongo.asynchronous.database import AsyncDatabase
 
-from app.api.schemas.auth import Email
+from app.api.schemas.auth import Email, RegisterRequest
 from app.domain.models import Role
 from app.infrastructure.clock import SystemClock
 from app.infrastructure.mongo.user_repository import MongoUserRepository
@@ -30,10 +30,12 @@ async def create_admin(
     if await users.set_role(email, Role.ADMIN):
         return
     name, password = ask_name_and_password()
+    # Admins follow the same rules as everyone who registers.
+    details = RegisterRequest(name=name, email=email, password=password)
     await users.add(
-        name=name,
-        email=email,
-        password_hash=Argon2PasswordHasher().hash(password),
+        name=details.name,
+        email=details.email,
+        password_hash=Argon2PasswordHasher().hash(details.password),
         role=Role.ADMIN,
         now=SystemClock().now(),
     )
