@@ -3,6 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createQueryClient } from '../api/queryClient';
+import { errorResponse } from '../test/errorResponse';
 import { server } from '../test/server';
 import { ServerWakingBanner } from './ServerWakingBanner';
 
@@ -41,5 +42,24 @@ test('appears once the server has been silent for two seconds, and goes when it 
 
   answer();
   await wait(100);
+  expect(banner()).not.toBeInTheDocument();
+});
+
+test('keeps asking while the server refuses, until it answers', async () => {
+  let isAwake = false;
+  server.use(
+    http.get(HEALTH, () =>
+      isAwake
+        ? HttpResponse.json({ status: 'ok' })
+        : errorResponse(503, { code: 'SERVICE_UNAVAILABLE', message: 'Database unreachable.' }),
+    ),
+  );
+  renderBanner();
+
+  await wait(50_000); // a typical cold start
+  expect(banner()).toBeInTheDocument();
+
+  isAwake = true;
+  await wait(10_000); // the longest gap between two attempts
   expect(banner()).not.toBeInTheDocument();
 });
