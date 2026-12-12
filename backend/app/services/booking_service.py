@@ -35,9 +35,19 @@ class BookingService:
         self._uow = uow
         self._clock = clock
 
-    async def book(self, user: User, event_id: str, tickets: int) -> Booking:
+    async def book(
+        self, user: User, event_id: str, tickets: int, idempotency_key: str | None = None
+    ) -> tuple[Booking, bool]:
+        """Book tickets. Returns the booking and whether it is new: a request repeated
+        with its Idempotency-Key gets the original booking back (05 §5).
+        """
         # Captured once, so a retried transaction applies the same rules (05 §2).
         now = self._clock.now()
+
+        if idempotency_key is not None:
+            original = await self._bookings.find_by_key(user.id, idempotency_key)
+            if original is not None:
+                return original, False
 
         async def work(tx: Transaction) -> Booking:
             # Seats and booking commit together, or neither does (R42).
@@ -53,12 +63,13 @@ class BookingService:
                     unit_price_paise=event.price_paise,
                     total_price_paise=total_price(event.price_paise, tickets),
                     booked_at=now,
+                    idempotency_key=idempotency_key,
                 ),
                 tx,
             )
 
         try:
-            return await self._uow.run(work)
+            return await self._uow.run(work), True
         except _ReservationRejected:
             raise await self._rejection(event_id, now) from None
 

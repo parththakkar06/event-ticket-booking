@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Header, Response, status
 
 from app.api.dependencies import get_booking_service, get_clock, get_current_user
 from app.api.paging import DEFAULT_LIMIT, DEFAULT_OFFSET, Limit, Offset
@@ -14,15 +14,28 @@ from app.services.booking_service import BookingService
 router = APIRouter(prefix="/api")
 
 
-@router.post("/events/{event_id}/book", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/events/{event_id}/book",
+    status_code=status.HTTP_201_CREATED,
+    responses={
+        200: {
+            "model": BookingResponse,
+            "description": "The original booking, for a repeated Idempotency-Key",
+        }
+    },
+)
 async def book(
     event_id: str,
     body: BookRequest,
+    response: Response,
     user: Annotated[User, Depends(get_current_user)],
     bookings: Annotated[BookingService, Depends(get_booking_service)],
     clock: Annotated[Clock, Depends(get_clock)],
+    idempotency_key: Annotated[str | None, Header()] = None,
 ) -> BookingResponse:
-    booking = await bookings.book(user, event_id, body.tickets)
+    booking, is_new = await bookings.book(user, event_id, body.tickets, idempotency_key)
+    if not is_new:
+        response.status_code = status.HTTP_200_OK
     return _response(booking, clock.now())
 
 

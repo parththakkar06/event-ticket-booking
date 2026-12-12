@@ -115,6 +115,7 @@ class NewBooking:
     unit_price_paise: int
     total_price_paise: int
     booked_at: datetime
+    idempotency_key: str | None = None
 
 
 @dataclass(frozen=True)

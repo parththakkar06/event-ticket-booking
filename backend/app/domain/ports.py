@@ -148,6 +148,10 @@ class BookingRepository(Protocol):
 
     async def find_by_id(self, booking_id: str) -> Booking | None: ...
 
+    async def find_by_key(self, user_id: str, idempotency_key: str) -> Booking | None:
+        """The booking this user made with this Idempotency-Key, if any."""
+        ...
+
     async def mark_cancelled(
         self, booking_id: str, user_id: str, now: datetime, tx: Transaction
     ) -> Booking | None:
