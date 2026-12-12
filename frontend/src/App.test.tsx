@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
+import { tokenStorage } from './auth/tokenStorage';
 import { renderApp } from './test/renderApp';
 
 describe('without a token', () => {
@@ -14,5 +15,14 @@ describe('without a token', () => {
     const { location } = renderApp('/');
 
     expect(location()).toBe('/login?next=%2F');
+  });
+});
+
+describe('with a token', () => {
+  test('a protected page is shown', () => {
+    tokenStorage.set('a-token');
+    renderApp('/bookings');
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('My bookings');
   });
 });
