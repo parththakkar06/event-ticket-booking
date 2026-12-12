@@ -1,29 +1,42 @@
-import { Link } from 'react-router';
-import { useMyBookings } from '../../api/bookings';
+import { Link, useSearchParams } from 'react-router';
+import { BOOKINGS_PER_PAGE, useMyBookings } from '../../api/bookings';
 import { errorMessage } from '../../api/errorMessage';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
+import { Pagination } from '../../components/Pagination';
 import { TICKET_GRID, TicketSkeletons } from '../../components/Ticket';
+import { readPage } from '../../lib/paging';
+import { useFocusOnPageChange } from '../../lib/useFocusOnPageChange';
 import { BookingCard } from './BookingCard';
 
 export function MyBookingsPage() {
-  const result = useMyBookings(1);
+  const [searchParams] = useSearchParams();
+  const pageNumber = readPage(searchParams);
+  const heading = useFocusOnPageChange(pageNumber);
+  const result = useMyBookings(pageNumber);
   const total = result.data?.total;
   return (
     <>
-      <h1 className="text-heading font-semibold condensed">My bookings</h1>
+      <h1 ref={heading} tabIndex={-1} className="text-heading font-semibold condensed">
+        My bookings
+      </h1>
       {/* Always present, so screen readers announce each change of its text. */}
       <p role="status" className="mt-6 text-secondary">
         {result.isPending && 'Loading your bookings…'}
         {total !== undefined && (total === 1 ? '1 booking' : `${total} bookings`)}
       </p>
-      <BookingList result={result} />
+      <BookingList result={result} pageNumber={pageNumber} />
     </>
   );
 }
 
+interface BookingListProps {
+  result: ReturnType<typeof useMyBookings>;
+  pageNumber: number;
+}
+
 /** The bookings, or why there are none and what to do about it. */
-function BookingList({ result }: { result: ReturnType<typeof useMyBookings> }) {
+function BookingList({ result, pageNumber }: BookingListProps) {
   const { data: page, isPending, error, refetch } = result;
 
   if (isPending) return <TicketSkeletons />;
@@ -54,11 +67,27 @@ function BookingList({ result }: { result: ReturnType<typeof useMyBookings> }) {
       </MessagePage>
     );
   }
+  if (page.items.length === 0) {
+    return (
+      <MessagePage
+        heading="h2"
+        title="This page is empty"
+        message="You have fewer bookings than this."
+      >
+        <Link to="/bookings" className={buttonStyles.secondary}>
+          Go to the first page
+        </Link>
+      </MessagePage>
+    );
+  }
   return (
-    <ul className={TICKET_GRID}>
-      {page.items.map((booking) => (
-        <BookingCard key={booking.id} booking={booking} />
-      ))}
-    </ul>
+    <>
+      <ul className={TICKET_GRID}>
+        {page.items.map((booking) => (
+          <BookingCard key={booking.id} booking={booking} />
+        ))}
+      </ul>
+      <Pagination page={pageNumber} pageCount={Math.ceil(page.total / BOOKINGS_PER_PAGE)} />
+    </>
   );
 }
