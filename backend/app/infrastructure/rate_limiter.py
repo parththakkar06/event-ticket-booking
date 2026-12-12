@@ -13,6 +13,11 @@ class SlidingWindowRateLimiter:
     def __init__(self) -> None:
         self._hits: defaultdict[str, deque[datetime]] = defaultdict(deque)
 
+    @property
+    def tracked_keys(self) -> int:
+        """How many keys are held in memory."""
+        return len(self._hits)
+
     def hit(self, key: str, limit: int, now: datetime) -> None:
         """Record one attempt for `key`. Raises RateLimited once `limit` is used up."""
         hits = self._hits[key]
