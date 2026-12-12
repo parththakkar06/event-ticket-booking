@@ -255,10 +255,10 @@ shows a "Not allowed" page for non-admins. The server enforces roles regardless.
 | Component | Behaviour | Requirements |
 |---|---|---|
 | `SearchFilters` | Name, venue, category select, date from/to, min/max price (₹). Values live in the URL query string so results can be shared and survive refresh. Calls `/search` when any filter is set, else `/events`. | R26, A21 |
-| `EventCard` | Name, code, category (text and stub colour), venue, local date and time with zone, price (₹ or "Free"), seats left. The stub turns grey when sold out or started. | R25, A16 |
-| Book button | Disabled when `seats_available === 0` or `now >= starts_at` (re-evaluated every 30 s); its label becomes "Sold out" or "Started" and the reason is shown below it. Opens `BookDialog`. | R27, A14 |
+| `EventCard` | Name, category (text and stub colour), venue, local date and time with zone, price (₹ or "Free"), seats left. The stub turns grey when sold out or started. The event code is an admin detail: it shows in the admin screens, not here or in My Bookings. Cards in a row line up, with price and action pinned to the bottom. | R25, A16 |
+| Book button | Disabled when `seats_available === 0` or `now >= starts_at` (re-evaluated every 30 s); its label becomes "Sold out" or "Started" and the reason is shown above the price. Opens `BookDialog`. | R27, A14 |
 | `BookDialog` | Quantity stepper 1..seats left, live total. Sends a new `Idempotency-Key` per dialog. Submit disabled while pending. Maps `INSUFFICIENT_SEATS` / `EVENT_ALREADY_STARTED` to inline messages and refreshes the event. | R13, R14, R27, X5 |
-| `MyBookingsPage` | Cards with snapshot details, tickets, total, status badge, booked-at. Cancel shown only when `can_cancel` is true; confirm dialog. | R18, R28 |
+| `MyBookingsPage` | Cards with snapshot details, tickets, total, status badge, booked-at. Cancel shown only when `can_cancel` is true. It can't be undone, so a dialog naming the event and the ticket count asks first. | R18, R28 |
 | `EventForm` | react-hook-form + zod mirroring server rules. Server `details` mapped to fields; `EVENT_CODE_TAKEN` shown on the code field. Seats field only on create. | R6, R9, R12, R29 |
 | `DeleteEventDialog` | Custom modal (no `window.confirm`). `EVENT_HAS_BOOKINGS` explained in place. | R10 |
 | `AddSeatsDialog` | Integer 1–100 000. | R17 |
@@ -270,6 +270,7 @@ shows a "Not allowed" page for non-admins. The server enforces roles regardless.
 - Events and bookings look like printed tickets, with one stub colour per category
   ([ADR-0025](adr/0025-ticket-stock-visual-direction.md)).
 - Loading skeletons for lists, empty states with a next action, toasts for success.
+- On phones, text is at least 14 px and tap targets at least 44 px tall.
 - Accessible: labelled inputs, focus-trapped dialogs, visible focus rings, colour
   contrast AA, buttons keep text labels (not icon-only).
 

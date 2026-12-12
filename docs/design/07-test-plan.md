@@ -269,7 +269,7 @@ real envelope shapes from [04](04-api-contract.md).
 | F07 | Book is disabled and "Started" shown when `starts_at` has passed (fake timers) | R27, A14 |
 | F08 | Book dialog: quantity limited to seats left; live total; submit disabled while pending; sends `Idempotency-Key`; `INSUFFICIENT_SEATS` shown inline; success refreshes the list | R13, R14, R27, X5 |
 | F09 | My Bookings lists bookings with status badges and totals | R18, R28 |
-| F10 | Cancel shows only when `can_cancel`; confirming cancels and updates the row | R28 |
+| F10 | Cancel shows only when `can_cancel`; it opens a dialog naming the event and the ticket count; keeping the booking sends nothing; confirming cancels and updates the row | R28 |
 | F11 | Admin event form: validation mirrors the server; `EVENT_CODE_TAKEN` lands on the code field; edit loads from `GET /api/events/:id` | R6, R9, R29 |
 | F12 | Delete dialog: confirm deletes; `EVENT_HAS_BOOKINGS` is explained | R10, R29 |
 | F13 | Add seats dialog works; admin navigation and routes are hidden from non-admins | R17, R29 |
