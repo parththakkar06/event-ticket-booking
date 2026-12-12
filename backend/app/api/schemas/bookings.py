@@ -9,7 +9,8 @@ class BookRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     # StrictInt: JSON integers only, so "2" and true are rejected (04 §1).
-    tickets: StrictInt = Field(ge=1)
+    # The upper limit is the cap on an event's seats (04 §5).
+    tickets: StrictInt = Field(ge=1, le=100_000)
 
 
 class EventSnapshotResponse(BaseModel):
