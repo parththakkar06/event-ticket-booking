@@ -19,6 +19,9 @@ function rangeMessage(seats: number) {
   return seats === 1 ? 'Only 1 seat is left.' : `Enter a number from 1 to ${seats}.`;
 }
 
+/** Sending disables the focused button, which drops the focus. The message picks it up. */
+const focusOnArrival = (message: HTMLElement | null) => message?.focus();
+
 export function BookDialog({ event, onClose }: BookDialogProps) {
   const [quantity, setQuantity] = useState('1');
   const [idempotencyKey] = useState(() => crypto.randomUUID());
@@ -94,7 +97,7 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
           </p>
         )}
         {book.error && (
-          <p role="alert" className="text-error">
+          <p ref={focusOnArrival} tabIndex={-1} role="alert" className="text-error">
             {errorMessage(book.error)}
           </p>
         )}
