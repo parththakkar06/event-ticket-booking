@@ -1,10 +1,13 @@
 import asyncio
 from collections import Counter
+from typing import Any
 
 from bson import ObjectId
 from fastapi import FastAPI
 from httpx import AsyncClient
 
+from app.api.dependencies import get_booking_repository
+from app.infrastructure.mongo.booking_repository import MongoBookingRepository
 from tests.integration.factories import auth_headers, event_payload, register_admin, register_user
 
 
@@ -88,3 +91,63 @@ async def test_parallel_bookings_and_add_seats_sum_correctly(
     assert event is not None
     assert event["seats_available"] == 15 + 5 * 2 - booked
     assert await app.state.database["bookings"].count_documents({}) == booked
+
+
+class PausingBookingRepository:
+    """The real booking repository, paused once inside the delete's bookings check.
+
+    The first has_confirmed_for_event call signals `reached` and waits for `release`
+    (5 s at most, so a bug fails instead of hanging); later calls go straight
+    through (07 §3).
+    """
+
+    def __init__(self, real: MongoBookingRepository) -> None:
+        self._real = real
+        self.reached = asyncio.Event()
+        self.release = asyncio.Event()
+        self._paused = False
+
+    def __getattr__(self, name: str) -> Any:
+        # Every other method is the real one.
+        return getattr(self._real, name)
+
+    async def has_confirmed_for_event(self, *args: Any, **kwargs: Any) -> bool:
+        found: bool = await self._real.has_confirmed_for_event(*args, **kwargs)
+        if not self._paused:
+            self._paused = True
+            self.reached.set()
+            await asyncio.wait_for(self.release.wait(), timeout=5)
+        return found
+
+
+async def test_delete_paused_after_its_check_loses_to_a_booking(
+    client: AsyncClient, app: FastAPI
+) -> None:
+    admin_headers = auth_headers((await register_admin(client, app))["access_token"])
+    created = await client.post("/api/events", json=event_payload(), headers=admin_headers)
+    event_id = created.json()["id"]
+    user_headers = auth_headers((await register_user(client))["access_token"])
+    # One barrier for every request in the test, so only the delete's first check
+    # pauses.
+    barrier = PausingBookingRepository(MongoBookingRepository(app.state.database))
+    app.dependency_overrides[get_booking_repository] = lambda: barrier
+    try:
+        # 1. The delete finds no confirmed bookings, then waits at the barrier.
+        delete = asyncio.create_task(
+            client.delete(f"/api/events/{event_id}", headers=admin_headers)
+        )
+        await asyncio.wait_for(barrier.reached.wait(), timeout=5)
+        # 2. A booking commits while the delete is paused.
+        booked = await client.post(
+            f"/api/events/{event_id}/book", json={"tickets": 1}, headers=user_headers
+        )
+        # 3. The delete goes on.
+        barrier.release.set()
+        deleted = await delete
+    finally:
+        del app.dependency_overrides[get_booking_repository]
+
+    assert booked.status_code == 201
+    assert deleted.status_code == 409
+    assert deleted.json()["error"]["code"] == "EVENT_HAS_BOOKINGS"
+    assert await app.state.database["events"].find_one({"_id": ObjectId(event_id)}) is not None
