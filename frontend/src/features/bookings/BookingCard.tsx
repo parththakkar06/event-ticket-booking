@@ -3,8 +3,7 @@ import type { Booking } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { Ticket } from '../../components/Ticket';
 import { formatStartLine } from '../../lib/dates';
-import { formatPrice } from '../../lib/money';
-import { countTickets } from '../../lib/tickets';
+import { describeTickets } from '../../lib/tickets';
 
 const STATUS = { confirmed: 'Confirmed', cancelled: 'Cancelled' };
 
@@ -33,7 +32,7 @@ export function BookingCard({ booking, onCancel, lostItsButton }: BookingCardPro
         <div>
           <p className="font-semibold">{STATUS[booking.status]}</p>
           <p className="text-meta text-muted">
-            {countTickets(booking.tickets)}, {formatPrice(booking.total_price_paise)}
+            {describeTickets(booking.tickets, booking.total_price_paise)}
           </p>
         </div>
         {booking.can_cancel && (

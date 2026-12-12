@@ -8,7 +8,7 @@ import { TextField } from '../../components/TextField';
 import { useToast } from '../../components/Toast';
 import { formatStartLine } from '../../lib/dates';
 import { formatPrice } from '../../lib/money';
-import { countTickets } from '../../lib/tickets';
+import { countTickets, describeTickets } from '../../lib/tickets';
 
 interface BookDialogProps {
   event: Event;
@@ -41,9 +41,11 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
       { eventId: event.id, tickets, idempotencyKey },
       {
         onSuccess: (booking) => {
-          const count = countTickets(booking.tickets);
-          const total = formatPrice(booking.total_price_paise);
-          showToast(`Booked ${count} for ${booking.event.name}: ${total}.`);
+          const { tickets, total_price_paise, event } = booking;
+          const price = total_price_paise === 0 ? '' : `: ${formatPrice(total_price_paise)}`;
+          const count =
+            total_price_paise === 0 ? describeTickets(tickets, 0) : countTickets(tickets);
+          showToast(`Booked ${count} for ${event.name}${price}.`);
           onClose();
         },
       },
