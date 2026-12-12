@@ -1,18 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { useRegister } from '../../api/auth';
 import type { RegisterRequest } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
 import { TextField } from '../../components/TextField';
-import { returnPath } from '../../lib/returnPath';
 import { showServerErrors } from '../../lib/showServerErrors';
 import { registerSchema } from './schemas';
+import { AuthPage } from './AuthPage';
 
 export function RegisterPage() {
-  const [searchParams] = useSearchParams();
-  const { search } = useLocation();
-  const { isLoggedIn, logIn } = useAuth();
+  const { logIn } = useAuth();
   const registration = useRegister();
   const {
     register,
@@ -23,9 +20,6 @@ export function RegisterPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: { name: '', email: '', password: '' },
   });
-
-  // Also what takes the user onwards after registering, which logs them in.
-  if (isLoggedIn) return <Navigate to={returnPath(searchParams.get('next'))} replace />;
 
   const submit = handleSubmit((values) =>
     registration.mutate(values, {
@@ -39,8 +33,10 @@ export function RegisterPage() {
   );
 
   return (
-    <main>
-      <h1>Create an account</h1>
+    <AuthPage
+      title="Create an account"
+      alternative={{ question: 'Already have an account?', to: '/login', label: 'Log in' }}
+    >
       <form noValidate onSubmit={(event) => void submit(event)}>
         <TextField
           label="Name"
@@ -67,9 +63,6 @@ export function RegisterPage() {
           {registration.isPending ? 'Creating account…' : 'Create account'}
         </button>
       </form>
-      <p>
-        Already have an account? <Link to={{ pathname: '/login', search }}>Log in</Link>
-      </p>
-    </main>
+    </AuthPage>
   );
 }
