@@ -4,6 +4,7 @@ Tests replace providers here through app.dependency_overrides (for example
 get_clock with a FrozenClock).
 """
 
+import logging
 from collections.abc import Awaitable, Callable
 from typing import Annotated, Any, cast
 
@@ -12,7 +13,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.config import Settings
-from app.domain.errors import AdminOnly, Unauthenticated
+from app.domain.errors import AdminOnly, RateLimited, Unauthenticated
 from app.domain.models import Role, User
 from app.domain.ports import (
     BookingRepository,
@@ -32,6 +33,8 @@ from app.infrastructure.security.jwt_tokens import JwtTokenService
 from app.services.auth_service import AuthService
 from app.services.booking_service import BookingService
 from app.services.event_service import EventService
+
+logger = logging.getLogger(__name__)
 
 # app.state is untyped, hence the casts below.
 
@@ -83,7 +86,12 @@ def limit_attempts(action: str, per_minute: int) -> Callable[..., Awaitable[None
         clock: Annotated[Clock, Depends(get_clock)],
         address: Annotated[str, Depends(client_address)],
     ) -> None:
-        limiter.hit(f"{action}:{address}", per_minute, clock.now())
+        key = f"{action}:{address}"
+        try:
+            limiter.hit(key, per_minute, clock.now())
+        except RateLimited:
+            logger.warning("Rate limit reached for %s", key)
+            raise
 
     return check
 
