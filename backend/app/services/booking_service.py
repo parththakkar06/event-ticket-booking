@@ -73,6 +73,11 @@ class BookingService:
         try:
             return await self._uow.run(work), True
         except _ReservationRejected:
+            # Perhaps a twin of this request took the last seats in the meantime.
+            if idempotency_key is not None:
+                original = await self._bookings.find_by_key(user.id, idempotency_key)
+                if original is not None:
+                    return _replay(original, event_id, tickets), False
             raise await self._rejection(event_id, now) from None
         except DuplicateIdempotencyKey:
             # The same request, sent twice at once, was stored first. This one's seats
