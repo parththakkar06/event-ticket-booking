@@ -42,3 +42,16 @@ test('the total follows the number of tickets, up to the seats left', async () =
   await userEvent.click(fewer);
   expect(dialog.getByText('Total: ₹2,400')).toBeInTheDocument();
 });
+
+test.each(['0', '4', '2.5', 'two', ''])('%j tickets can’t be booked', async (typed) => {
+  const { dialog } = await openDialog();
+
+  await userEvent.clear(dialog.getByLabelText('Tickets'));
+  if (typed) await userEvent.type(dialog.getByLabelText('Tickets'), typed);
+
+  expect(dialog.getByLabelText('Tickets')).toHaveAccessibleDescription(
+    'Enter a number from 1 to 3.',
+  );
+  expect(dialog.getByRole('button', { name: 'Confirm booking' })).toBeDisabled();
+  expect(dialog.queryByText(/Total/)).not.toBeInTheDocument();
+});
