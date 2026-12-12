@@ -145,3 +145,17 @@ test('an invalid filter unfolds the others, so its error can’t stay hidden', a
     'Enter an amount in rupees, like 499.',
   );
 });
+
+test.each(['beside the form', 'in the empty list'])(
+  'clearing the filters %s moves the focus to the heading, as the link is gone',
+  async (place) => {
+    serveEvents(eventPage([]));
+    renderApp('/?name=raga');
+    await screen.findByRole('heading', { name: 'No events match these filters' });
+    const links = screen.getAllByRole('link', { name: 'Clear filters' });
+
+    await userEvent.click(links[place === 'beside the form' ? 0 : 1]!);
+
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+  },
+);
