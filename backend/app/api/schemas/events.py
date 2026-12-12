@@ -27,7 +27,10 @@ EventCode = Annotated[str, AfterValidator(normalise_event_code)]
 StartsAt = Annotated[AwareDatetime, AfterValidator(_to_utc)]
 EventText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 # StrictInt: JSON integers only, so 2.5, "2" and true are rejected (04 §1).
-PricePaise = Annotated[StrictInt, Field(ge=0, le=10_000_000)]
+MAX_PRICE_PAISE = 10_000_000
+PricePaise = Annotated[StrictInt, Field(ge=0, le=MAX_PRICE_PAISE)]
+# Not strict: a query parameter always arrives as text.
+PriceFilter = Annotated[int, Field(ge=0, le=MAX_PRICE_PAISE)]
 Seats = Annotated[StrictInt, Field(ge=1, le=100_000)]
 # Bounded so a search can't send an arbitrarily long pattern to the database (A21).
 SearchText = Annotated[str, StringConstraints(min_length=1, max_length=100)]
@@ -111,8 +114,8 @@ class EventSearchQuery(BaseModel):
     category: Category | None = None
     date_from: StartsAt | None = None
     date_to: StartsAt | None = None
-    min_price_paise: Annotated[int, Field(ge=0)] | None = None
-    max_price_paise: Annotated[int, Field(ge=0)] | None = None
+    min_price_paise: PriceFilter | None = None
+    max_price_paise: PriceFilter | None = None
 
     # Each range is checked on its upper end, which is validated after the lower one
     # (fields validate in declaration order), so the error names the field to fix.
