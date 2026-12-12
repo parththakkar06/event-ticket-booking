@@ -24,6 +24,8 @@ class Settings(DatabaseSettings):
     cors_origins: Annotated[list[str], NoDecode]
     jwt_secret: str
     jwt_expires_minutes: int = 60
+    # True only behind a proxy that appends to X-Forwarded-For, such as Render's.
+    trust_proxy_headers: bool = False
 
     @field_validator("jwt_secret")
     @classmethod

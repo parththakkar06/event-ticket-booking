@@ -60,7 +60,15 @@ def get_rate_limiter(request: Request) -> RateLimiter:
     return cast(RateLimiter, request.app.state.rate_limiter)
 
 
-def client_address(request: Request) -> str:
+def client_address(request: Request, settings: Annotated[Settings, Depends(get_settings)]) -> str:
+    """The address an attempt is counted against.
+
+    A client can send its own X-Forwarded-For; the proxy appends the address it saw.
+    So only the last entry is trustworthy (06 §5).
+    """
+    forwarded = ",".join(request.headers.getlist("X-Forwarded-For"))
+    if settings.trust_proxy_headers and forwarded:
+        return forwarded.rsplit(",", maxsplit=1)[-1].strip()
     # None only when the server isn't listening on TCP.
     return request.client.host if request.client else "unknown"
 
