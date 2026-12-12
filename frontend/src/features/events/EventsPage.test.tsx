@@ -1,7 +1,7 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http } from 'msw';
-import { beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { errorResponse } from '../../test/errorResponse';
 import { anEvent, eventPage, serveEvents } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
@@ -11,6 +11,8 @@ import { asha, logInAs } from '../../test/users';
 const EVENTS = 'http://api.test/api/events';
 
 beforeEach(() => logInAs(asha));
+
+afterEach(() => vi.useRealTimers());
 
 async function card(name: string) {
   const title = await screen.findByRole('heading', { name });
@@ -92,4 +94,20 @@ test('a sold-out event can’t be booked, and says why', async () => {
   expect(button).toHaveAccessibleDescription(
     'Every seat is booked. Seats reappear here if someone cancels.',
   );
+});
+
+test('booking closes by itself when the event starts', async () => {
+  vi.useFakeTimers({ now: new Date('2026-12-20T13:29:50Z'), toFake: ['Date', 'setInterval'] });
+  serveEvents(eventPage([anEvent({ name: 'Monsoon Raga', starts_at: '2026-12-20T13:30:00Z' })]));
+  renderApp('/');
+  const raga = within(await card('Monsoon Raga'));
+  expect(raga.getByRole('button', { name: 'Book tickets' })).toBeEnabled();
+
+  act(() => {
+    vi.advanceTimersByTime(30_000);
+  });
+
+  const button = raga.getByRole('button', { name: 'Started' });
+  expect(button).toBeDisabled();
+  expect(button).toHaveAccessibleDescription('Booking closed when the event started.');
 });

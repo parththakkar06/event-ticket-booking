@@ -25,7 +25,7 @@ const CLOSED: Partial<Record<Availability, { label: string; reason: string }>> =
 export function EventCard({ event }: { event: Event }) {
   const start = formatStart(event.starts_at);
   const seats = event.seats_available;
-  const closed = CLOSED[availabilityOf(event)];
+  const closed = CLOSED[availabilityOf(event, new Date())];
   const reasonId = useId();
   return (
     <li className="ticket-edge flex">
