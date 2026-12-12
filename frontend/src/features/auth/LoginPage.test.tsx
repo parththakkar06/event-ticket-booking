@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { expect, test } from 'vitest';
 import { tokenStorage } from '../../auth/tokenStorage';
+import { errorResponse } from '../../test/errorResponse';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
 import { asha, tokenResponse } from '../../test/users';
@@ -51,4 +52,21 @@ test('an empty or malformed form explains each field and sends nothing', async (
   expect(screen.getByLabelText('Email')).toBeInvalid();
   expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Enter your password.');
   expect(received).toEqual([]);
+});
+
+test('wrong credentials are explained and the form can be tried again', async () => {
+  server.use(
+    http.post(LOGIN, () =>
+      errorResponse(401, { code: 'INVALID_CREDENTIALS', message: 'raw server text' }),
+    ),
+  );
+  renderApp('/login');
+
+  await submit('asha@example.com', 'wrong password');
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'That email and password don’t match. Check both and try again.',
+  );
+  expect(screen.getByLabelText('Email')).toHaveValue('asha@example.com');
+  expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled();
 });
