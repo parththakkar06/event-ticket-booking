@@ -19,7 +19,7 @@ export function MessagePage({ heading = 'h1', title, message, children }: Messag
       ) : (
         <h2 className="text-title font-semibold condensed">{title}</h2>
       )}
-      <p className="mt-2 text-secondary">{message}</p>
+      <p className="mt-2 wrap-anywhere text-secondary">{message}</p>
       {children && <div className="mt-6">{children}</div>}
     </section>
   );

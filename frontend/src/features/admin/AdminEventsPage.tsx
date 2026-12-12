@@ -106,9 +106,9 @@ function EventTable({ events, onAddSeats, onDelete }: EventTableProps) {
               className="block rounded-ticket border border-hairline bg-card p-4 lg:table-row lg:border-0 lg:p-0"
             >
               <td className={CELL}>
-                <p className="text-title font-semibold break-words condensed">{event.name}</p>
-                <p className="text-secondary">{event.venue}</p>
-                <p className="text-meta text-muted">{event.code}</p>
+                <p className="text-title font-semibold wrap-anywhere condensed">{event.name}</p>
+                <p className="wrap-anywhere text-secondary">{event.venue}</p>
+                <p className="text-meta wrap-anywhere text-muted">{event.code}</p>
               </td>
               <td className={`${CELL} mt-2`}>{formatStartLine(event.starts_at)}</td>
               <td className={`${CELL} mt-2 font-medium lg:text-right`}>

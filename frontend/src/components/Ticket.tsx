@@ -47,11 +47,11 @@ export function Ticket({
         <h2
           ref={headingRef}
           tabIndex={-1}
-          className="text-title font-semibold break-words condensed"
+          className="text-title font-semibold wrap-anywhere condensed"
         >
           {event.name}
         </h2>
-        <p className="mt-1 text-secondary">{event.venue}</p>
+        <p className="mt-1 wrap-anywhere text-secondary">{event.venue}</p>
         <p className="mt-1 text-meta font-medium">{start.time}</p>
         {children}
       </div>

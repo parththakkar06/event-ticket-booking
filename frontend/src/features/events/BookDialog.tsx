@@ -55,7 +55,7 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
 
   return (
     <Dialog title={`Book ${event.name}`} onClose={onClose} isBusy={book.isPending}>
-      <p className="mt-1 text-secondary">{event.venue}</p>
+      <p className="mt-1 wrap-anywhere text-secondary">{event.venue}</p>
       <p className="mt-1 font-medium">{formatStartLine(event.starts_at)}</p>
       <form className="mt-5 flex flex-col gap-5" onSubmit={submit}>
         {/* The buttons start below the label, level with the input. */}

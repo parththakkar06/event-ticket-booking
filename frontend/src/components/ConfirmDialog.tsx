@@ -27,7 +27,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Dialog title={title} onClose={onClose} isBusy={isPending}>
-      <p className="mt-3 break-words">{children}</p>
+      <p className="mt-3 wrap-anywhere">{children}</p>
       {error && (
         <div className="mt-4">
           <SubmitError error={error} />

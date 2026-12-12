@@ -31,7 +31,7 @@ export function PageHeading({ children: title, className = '', focusKey = '' }: 
     <h1
       ref={heading}
       tabIndex={-1}
-      className={`text-heading font-semibold break-words condensed ${className}`}
+      className={`text-heading font-semibold wrap-anywhere condensed ${className}`}
     >
       {title}
     </h1>

@@ -40,7 +40,7 @@ export function Dialog({ title, onClose, isBusy = false, children }: DialogProps
         if (isBusy) cancel.preventDefault();
       }}
     >
-      <h2 id={titleId} className="text-title font-semibold break-words condensed">
+      <h2 id={titleId} className="text-title font-semibold wrap-anywhere condensed">
         {title}
       </h2>
       {children}
