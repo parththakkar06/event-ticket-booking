@@ -81,3 +81,16 @@ test('field errors from the server appear under the right inputs', async () => {
   );
   expect(screen.getByLabelText('Password')).toBeValid();
 });
+
+test('a taken email is explained under the email field', async () => {
+  rejectRegistration(409, { code: 'EMAIL_ALREADY_REGISTERED', message: 'raw server text' });
+  renderApp('/register');
+
+  await submit('Asha Rao', 'asha@example.com', 'correct horse 42');
+
+  await waitFor(() =>
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(
+      'An account with this email already exists. Log in instead.',
+    ),
+  );
+});
