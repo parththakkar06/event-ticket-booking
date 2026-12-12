@@ -15,7 +15,7 @@ const MESSAGES: Record<ErrorCode, string> = {
   METHOD_NOT_ALLOWED: GENERAL_MESSAGE,
   EMAIL_ALREADY_REGISTERED: 'An account with this email already exists. Log in instead.',
   EVENT_CODE_TAKEN: 'Another event already uses this code. Choose a different one.',
-  EVENT_ALREADY_STARTED: 'This event has already started, so it can’t be changed any more.',
+  EVENT_ALREADY_STARTED: 'This event has already started, so this isn’t possible any more.',
   INSUFFICIENT_SEATS: 'There aren’t that many seats left. Choose fewer tickets and try again.',
   EVENT_HAS_BOOKINGS: 'This event has confirmed bookings, so it can’t be deleted.',
   BOOKING_ALREADY_CANCELLED: 'This booking is already cancelled.',
