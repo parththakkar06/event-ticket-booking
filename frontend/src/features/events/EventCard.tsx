@@ -42,7 +42,7 @@ export function EventCard({ event, now, onBook }: EventCardProps) {
         </div>
         <button
           type="button"
-          className={buttonStyles.primary}
+          className={`${buttonStyles.primary} w-full @ticket:w-auto`}
           disabled={closed !== undefined}
           onClick={() => onBook(event)}
           aria-describedby={closed && reasonId}

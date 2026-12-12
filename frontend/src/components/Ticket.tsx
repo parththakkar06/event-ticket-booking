@@ -43,7 +43,7 @@ export function Ticket({
         <span className="font-medium whitespace-nowrap">{start.monthAndYear}</span>
         <span className="mt-auto pt-3 text-meta font-semibold uppercase">{event.category}</span>
       </div>
-      <div className="flex min-w-0 grow flex-col rounded-r-ticket bg-card py-4 pr-4 pl-5 perforated-l">
+      <div className="@container flex min-w-0 grow flex-col rounded-r-ticket bg-card py-4 pr-4 pl-5 perforated-l">
         <h2
           ref={headingRef}
           tabIndex={-1}

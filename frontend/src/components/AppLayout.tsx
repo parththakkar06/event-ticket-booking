@@ -45,7 +45,8 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
+      {/* The extra room below lets everything scroll clear of a toast. */}
+      <main className="mx-auto max-w-7xl px-4 pt-8 pb-28 sm:px-8">
         <Outlet />
       </main>
     </ToastProvider>

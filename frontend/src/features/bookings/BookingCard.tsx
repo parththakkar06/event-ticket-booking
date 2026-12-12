@@ -38,7 +38,7 @@ export function BookingCard({ booking, onCancel, lostItsButton }: BookingCardPro
         {booking.can_cancel && (
           <button
             type="button"
-            className={buttonStyles.secondary}
+            className={`${buttonStyles.secondary} w-full @ticket:w-auto`}
             onClick={() => onCancel(booking)}
           >
             Cancel booking

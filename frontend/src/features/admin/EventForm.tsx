@@ -54,35 +54,47 @@ export function EventForm({ event }: EventFormProps) {
 
   return (
     <form
-      className="mt-6 grid max-w-3xl gap-5 rounded-ticket border border-hairline bg-card p-4 sm:grid-cols-2 sm:p-6"
+      className="mt-6 grid max-w-3xl gap-5 rounded-ticket border border-hairline bg-card p-4 sm:grid-cols-4 sm:p-6"
       noValidate
       onSubmit={(submitted) => void submit(submitted)}
     >
-      <TextField label="Event code" error={errors.code?.message} {...register('code')} />
-      <SelectField label="Category" error={errors.category?.message} {...register('category')}>
+      <TextField
+        label="Event code"
+        className="sm:col-span-2"
+        error={errors.code?.message}
+        {...register('code')}
+      />
+      <SelectField
+        label="Category"
+        className="sm:col-span-2"
+        error={errors.category?.message}
+        {...register('category')}
+      >
         <option value="">Choose a category</option>
         <CategoryOptions />
       </SelectField>
       <TextField
         label="Name"
-        className="sm:col-span-2"
+        className="sm:col-span-4"
         error={errors.name?.message}
         {...register('name')}
       />
       <TextField
         label="Venue"
-        className="sm:col-span-2"
+        className="sm:col-span-4"
         error={errors.venue?.message}
         {...register('venue')}
       />
       <TextField
         label="Starts (your local time)"
+        className="sm:col-span-2"
         type="datetime-local"
         error={errors.starts_at?.message}
         {...register('starts_at')}
       />
       <TextField
         label="Price (₹, 0 if free)"
+        className={event && 'sm:col-span-2'}
         inputMode="decimal"
         error={errors.price_paise?.message}
         {...register('price_paise')}
@@ -96,11 +108,11 @@ export function EventForm({ event }: EventFormProps) {
         />
       )}
       {errors.root && save.error && (
-        <div className="sm:col-span-2">
+        <div className="sm:col-span-4">
           <SubmitError error={save.error} />
         </div>
       )}
-      <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">
+      <div className="flex flex-wrap justify-end gap-3 sm:col-span-4">
         <Link to="/admin/events" className={buttonStyles.secondary}>
           Cancel
         </Link>

@@ -25,7 +25,7 @@ export function AuthPage({ title, alternative, children }: AuthPageProps) {
   if (isLoggedIn) return <Navigate to={returnPath(searchParams.get('next'))} replace />;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-16">
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:flex sm:min-h-dvh sm:flex-col sm:justify-center">
       <div className="mb-4 sm:hidden">
         <p className="text-title font-semibold condensed">Event Ticket Booking</p>
         <p className="mt-1 text-secondary">{TAGLINE}</p>
