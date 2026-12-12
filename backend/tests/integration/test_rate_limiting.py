@@ -1,9 +1,14 @@
 """T033: too many login or register attempts from one address (R46)."""
 
+from collections.abc import Iterator
 from datetime import timedelta
 
+import pytest
+from fastapi import FastAPI
 from httpx import AsyncClient, Response
 
+from app.api.dependencies import get_settings
+from app.config import Settings
 from tests.clock import FrozenClock
 from tests.integration.factories import DEFAULT_PASSWORD, register_user
 
@@ -43,3 +48,45 @@ async def test_the_fourth_registration_within_a_minute_is_rejected(client: Async
     assert response.json()["error"]["code"] == "RATE_LIMITED"
     # Each action has its own limit, so the new users can still log in.
     assert (await attempt_login(client)).status_code == 401
+
+
+@pytest.fixture
+def behind_proxy(app: FastAPI, settings: Settings) -> Iterator[None]:
+    trusting = settings.model_copy(update={"trust_proxy_headers": True})
+    app.dependency_overrides[get_settings] = lambda: trusting
+    yield
+    del app.dependency_overrides[get_settings]
+
+
+@pytest.mark.usefixtures("behind_proxy")
+async def test_behind_the_proxy_each_client_has_its_own_limit(client: AsyncClient) -> None:
+    for _ in range(5):
+        await attempt_login(client, **{"X-Forwarded-For": "203.0.113.7"})
+
+    same_client = await attempt_login(client, **{"X-Forwarded-For": "203.0.113.7"})
+    other_client = await attempt_login(client, **{"X-Forwarded-For": "203.0.113.8"})
+
+    assert same_client.status_code == 429
+    assert other_client.status_code == 401
+
+
+@pytest.mark.usefixtures("behind_proxy")
+async def test_addresses_forged_by_the_client_do_not_give_it_a_new_limit(
+    client: AsyncClient,
+) -> None:
+    # The proxy appends the address it saw, so only the last entry can be trusted.
+    for n in range(5):
+        await attempt_login(client, **{"X-Forwarded-For": f"1.2.3.{n}, 203.0.113.7"})
+
+    response = await attempt_login(client, **{"X-Forwarded-For": "1.2.3.99, 203.0.113.7"})
+
+    assert response.status_code == 429
+
+
+async def test_without_a_proxy_the_forwarded_header_is_ignored(client: AsyncClient) -> None:
+    for n in range(5):
+        await attempt_login(client, **{"X-Forwarded-For": f"203.0.113.{n}"})
+
+    response = await attempt_login(client, **{"X-Forwarded-For": "203.0.113.99"})
+
+    assert response.status_code == 429
