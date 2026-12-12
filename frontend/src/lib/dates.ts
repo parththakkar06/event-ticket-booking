@@ -25,7 +25,9 @@ export function formatStart(iso: string) {
 /** An event's start in one line, such as "Sun, 20 Dec 2026, 7:00 pm IST". */
 export function formatStartLine(iso: string): string {
   const { weekday, day, monthAndYear, time } = formatStart(iso);
-  return `${weekday}, ${day} ${monthAndYear}, ${time}`;
+  // Lines may break between the date and the time, but not inside either.
+  const unbroken = (text: string) => text.replaceAll(/\s/g, '\u00a0');
+  return `${weekday}, ${unbroken(`${day} ${monthAndYear}`)}, ${unbroken(time)}`;
 }
 
 /** A time as a datetime-local input holds it: local, to the minute, like 2026-12-20T19:00. */

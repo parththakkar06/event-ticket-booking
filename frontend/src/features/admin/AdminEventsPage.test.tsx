@@ -20,7 +20,7 @@ test('lists the upcoming events in a table, with their codes', async () => {
 
   expect(row.getByText('RAGA-26')).toBeInTheDocument();
   expect(row.getByText('Shanmukhananda Hall, Mumbai')).toBeInTheDocument();
-  expect(row.getByRole('cell', { name: 'Sun, 20 Dec 2099, 7:00 pm IST' })).toBeInTheDocument();
+  expect(row.getByText('Sun, 20 Dec 2099, 7:00 pm IST')).toBeInTheDocument();
   expect(row.getByRole('cell', { name: '₹499.50' })).toBeInTheDocument();
   expect(row.getByRole('cell', { name: /34/ })).toBeInTheDocument();
   expect(row.getByRole('link', { name: 'Edit Monsoon Raga' })).toHaveAttribute(
