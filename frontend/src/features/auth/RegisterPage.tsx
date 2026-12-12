@@ -6,6 +6,7 @@ import type { RegisterRequest } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
 import { TextField } from '../../components/TextField';
 import { returnPath } from '../../lib/returnPath';
+import { showServerErrors } from '../../lib/showServerErrors';
 import { registerSchema } from './schemas';
 
 export function RegisterPage() {
@@ -16,6 +17,7 @@ export function RegisterPage() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<RegisterRequest>({
     resolver: zodResolver(registerSchema),
@@ -26,7 +28,10 @@ export function RegisterPage() {
   if (isLoggedIn) return <Navigate to={returnPath(searchParams.get('next'))} replace />;
 
   const submit = handleSubmit((values) =>
-    registration.mutate(values, { onSuccess: (response) => logIn(response.access_token) }),
+    registration.mutate(values, {
+      onSuccess: (response) => logIn(response.access_token),
+      onError: (error) => showServerErrors(error, setError, ['name', 'email', 'password']),
+    }),
   );
 
   return (
