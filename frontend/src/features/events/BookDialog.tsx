@@ -12,6 +12,7 @@ interface BookDialogProps {
 
 export function BookDialog({ event, onClose }: BookDialogProps) {
   const [quantity, setQuantity] = useState('1');
+  const tickets = Number(quantity);
   const start = formatStart(event.starts_at);
   return (
     <Dialog title={`Book ${event.name}`} onClose={onClose}>
@@ -19,13 +20,29 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
       <p>
         {start.weekday}, {start.day} {start.monthAndYear}, {start.time}
       </p>
+      <button
+        type="button"
+        aria-label="One ticket fewer"
+        disabled={tickets <= 1}
+        onClick={() => setQuantity(String(tickets - 1))}
+      >
+        −
+      </button>
       <TextField
         label="Tickets"
         inputMode="numeric"
         value={quantity}
         onChange={(change) => setQuantity(change.target.value)}
       />
-      <p>Total: {formatPrice(event.price_paise)}</p>
+      <button
+        type="button"
+        aria-label="One ticket more"
+        disabled={tickets >= event.seats_available}
+        onClick={() => setQuantity(String(tickets + 1))}
+      >
+        +
+      </button>
+      <p>Total: {formatPrice(tickets * event.price_paise)}</p>
     </Dialog>
   );
 }
