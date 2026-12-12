@@ -143,6 +143,9 @@ Tooling commits (`build:`, `chore:`, `ci:`): `uv` project, ruff, mypy, pytest co
 | T029 | I | Expired token (clock advanced 61 min) and tampered token return 401 | R5, R45 |
 | T031 | I | Token of a deleted user returns 401 | R45 |
 | T032 | I | `GET /api/auth/me` returns id, name, email, role | X10 |
+| T034 | I | `create_admin` with a new email creates an admin who can log in and use an admin endpoint | A1 |
+| T035 | I | `create_admin` with an existing email (any case) promotes that user, never asks for a name or password, and keeps the old ones | A1 |
+| T036 | I | `create_admin` rejects an invalid email or a 7-character password and creates no user | A1, A5 |
 
 ### Phase 3: event administration
 

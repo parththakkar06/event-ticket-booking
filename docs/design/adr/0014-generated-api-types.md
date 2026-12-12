@@ -16,6 +16,8 @@ Hand-written frontend types drift from the backend silently.
 
 A script regenerates types from the API's `/openapi.json`. CI regenerates from the backend job's artifact and runs `git diff --exit-code`.
 
+The error envelope is the exception: `ApiError` and its codes are written by hand from [04 §2](../04-api-contract.md#2-error-codes). FastAPI's schema describes 422 in its own default shape, not our envelope, and lists no other error responses.
+
 ## Consequences
 
 - Contract changes surface as type errors in the frontend.

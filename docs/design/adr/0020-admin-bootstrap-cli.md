@@ -16,6 +16,10 @@ The spec has admin-only endpoints but no way to become an admin.
 
 `python -m app.scripts.create_admin --email ...` prompts for name and password and writes `role: admin`. Register never accepts a role.
 
+- A new email: prompts for name and password (hidden input), checked by the same rules as register.
+- An existing email: only the role changes. The script doesn't prompt, and the name and password stay as they are.
+- It needs `MONGODB_URI` (and optionally `MONGODB_DB`) and no other setting, and creates the indexes first, so it also works before the API's first start.
+
 ## Consequences
 
 - No admin password lives in deployment config; no startup side effects.

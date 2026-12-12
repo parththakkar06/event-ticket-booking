@@ -17,6 +17,8 @@ The SPA has server state (lists, bookings), mutations that invalidate lists, and
 
 TanStack Query owns server state and mutation status (which also disables buttons while pending); react-hook-form + zod handle forms; one `apiClient` turns the error envelope into `ApiError`. Tests use Vitest, React Testing Library and MSW.
 
+`@hookform/resolvers` connects zod schemas to react-hook-form. Styling is Tailwind 4, whose design tokens live in CSS (`@theme`), not in a JavaScript config file. Dialogs use the browser's `<dialog>` element, so there is no component library.
+
 ## Consequences
 
 - Less hand-written loading, error and race handling.

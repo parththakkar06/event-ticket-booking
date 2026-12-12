@@ -243,7 +243,7 @@ redirects to `/login?next=<path>`.
 | `/register` | public | Registration form | R3, R24 |
 | `/` | user | Events dashboard: search panel, event grid, pagination | R7, R8, R25, R26, X2 |
 | `/bookings` | user | My Bookings | R18, R28 |
-| `/admin/events` | admin | Events table with Edit, Delete, Add seats | R10, R17, R29 |
+| `/admin/events` | admin | Table of upcoming events with Edit, Delete, Add seats. Started events aren't listed: they are read-only (A7) | R10, R17, R29 |
 | `/admin/events/new` | admin | Event form | R6, R29 |
 | `/admin/events/:id/edit` | admin | Event form, loaded via `GET /api/events/:id` | R9, R29, X10 |
 
