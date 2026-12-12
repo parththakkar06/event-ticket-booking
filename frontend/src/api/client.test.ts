@@ -64,4 +64,15 @@ describe('a failed request', () => {
 
     await expect(apiRequest('/api/events')).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
   });
+
+  test('rejects with UNEXPECTED_RESPONSE when the body is not our envelope', async () => {
+    // What a hosting proxy sends when the API behind it is down.
+    server.use(
+      http.get('http://api.test/api/events', () =>
+        HttpResponse.html('<h1>Bad gateway</h1>', { status: 502 }),
+      ),
+    );
+
+    await expect(apiRequest('/api/events')).rejects.toMatchObject({ code: 'UNEXPECTED_RESPONSE' });
+  });
 });
