@@ -3,6 +3,7 @@ import { errorMessage } from '../../api/errorMessage';
 import { useEvents } from '../../api/events';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
+import { readPage } from '../../lib/paging';
 import { EventCard } from './EventCard';
 import { readFilters, toApiQuery, toUrlQuery, type Filters } from './filters';
 import { SearchFilters } from './SearchFilters';
@@ -15,14 +16,19 @@ export function EventsPage() {
     <>
       <h1>Upcoming events</h1>
       <SearchFilters filters={filters} onSearch={(next) => setSearchParams(toUrlQuery(next))} />
-      <EventResults filters={filters} />
+      <EventResults filters={filters} pageNumber={readPage(searchParams)} />
     </>
   );
 }
 
-function EventResults({ filters }: { filters: Filters }) {
+interface EventResultsProps {
+  filters: Filters;
+  pageNumber: number;
+}
+
+function EventResults({ filters, pageNumber }: EventResultsProps) {
   const query = toApiQuery(filters);
-  const { data: page, isPending, error, refetch } = useEvents(query);
+  const { data: page, isPending, error, refetch } = useEvents(query, pageNumber);
 
   if (isPending) return <p role="status">Loading events…</p>;
   if (error) {
