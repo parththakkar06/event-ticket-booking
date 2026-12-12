@@ -118,8 +118,8 @@ services:
 
 - `python:3.12-slim`; install `uv`; `uv sync --frozen --no-dev`.
 - Copy `app/`; run as a non-root user.
-- `CMD uvicorn --factory app.main:create_app_from_environment --host 0.0.0.0 --port ${PORT:-8000}`.
-  No `--proxy-headers` (see [06 §5](06-security.md#5-rate-limiting)).
+- `CMD uvicorn --factory app.main:create_app_from_environment --host 0.0.0.0 --port ${PORT:-8000} --no-proxy-headers`.
+  The flag is explicit because uvicorn's default is on for loopback peers (see [06 §5](06-security.md#5-rate-limiting)).
 - `create_app(settings)` takes its `Settings` as a required argument and nothing reads the
   environment at import time, so tests pass their own settings and `CORSMiddleware` gets
   `settings.cors_origins` when the app is built. `--factory` calls the factory with no
@@ -169,7 +169,7 @@ Run after the first deploy and before submitting.
 | 5 | Book, then cancel; check seats | Seats go down then back up |
 | 6 | Request from another origin (`curl -H 'Origin: https://evil.example' -I`) | No `Access-Control-Allow-Origin` header |
 | 7 | `curl -sI https://<spa>` | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` present |
-| 8 | **Proxy header check:** 6 logins in a minute, each with a different forged `X-Forwarded-For: 1.2.3.N` | 6th returns 429. If not, Render isn't appending as expected; fix the key source before submitting |
+| 8 | **Proxy header check:** 6 logins in a minute, each with a different forged `X-Forwarded-For: 1.2.3.N` | 6th returns 429, **and** the address in Render's log line `Rate limit reached for login:<address>` is your own public IP. No 429: the forged entries are being used. Another address: every visitor shares one limit, so five logins a minute would lock everyone out. Either way, fix the key source before submitting |
 | 9 | Leave idle 20 min, reload SPA | Waking banner, then the app |
 | 10 | Browser console on every page | No CSP violations, no errors |
 
