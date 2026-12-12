@@ -95,4 +95,29 @@ describe('admin pages', () => {
     expect(screen.queryByRole('heading', { name: 'Manage events' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Browse events' })).toHaveAttribute('href', '/');
   });
+
+  test('say so while the role is loading', () => {
+    logInAs(admin);
+    renderApp('/admin/events');
+
+    expect(screen.getByRole('status')).toHaveTextContent('Checking your access…');
+  });
+
+  test('offer another try when the role can’t be loaded', async () => {
+    logInAs(admin);
+    server.use(
+      http.get('http://api.test/api/auth/me', () =>
+        errorResponse(500, { code: 'INTERNAL_ERROR', message: 'raw' }),
+      ),
+    );
+    renderApp('/admin/events');
+    expect(
+      await screen.findByText('Something went wrong on our side. Try again in a moment.'),
+    ).toBeInTheDocument();
+
+    logInAs(admin);
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('heading', { name: 'Manage events' })).toBeInTheDocument();
+  });
 });
