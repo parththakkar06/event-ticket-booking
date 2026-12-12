@@ -13,7 +13,11 @@ export function EventForm() {
   const create = useCreateEvent();
   const navigate = useNavigate();
   const showToast = useToast();
-  const { register, handleSubmit } = useForm<EventFormValues>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
   });
 
@@ -28,24 +32,31 @@ export function EventForm() {
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)}>
-      <TextField label="Event code" {...register('code')} />
-      <TextField label="Name" {...register('name')} />
-      <TextField label="Venue" {...register('venue')} />
-      <SelectField label="Category" {...register('category')}>
+      <TextField label="Event code" error={errors.code?.message} {...register('code')} />
+      <TextField label="Name" error={errors.name?.message} {...register('name')} />
+      <TextField label="Venue" error={errors.venue?.message} {...register('venue')} />
+      <SelectField label="Category" error={errors.category?.message} {...register('category')}>
         <option value="">Choose a category</option>
         <CategoryOptions />
       </SelectField>
       <TextField
         label="Starts (your local time)"
         type="datetime-local"
+        error={errors.starts_at?.message}
         {...register('starts_at')}
       />
       <TextField
         label="Price in rupees (0 for free)"
         inputMode="decimal"
+        error={errors.price_paise?.message}
         {...register('price_paise')}
       />
-      <TextField label="Seats" inputMode="numeric" {...register('seats_available')} />
+      <TextField
+        label="Seats"
+        inputMode="numeric"
+        error={errors.seats_available?.message}
+        {...register('seats_available')}
+      />
       <Link to="/admin/events" className={buttonStyles.secondary}>
         Cancel
       </Link>
