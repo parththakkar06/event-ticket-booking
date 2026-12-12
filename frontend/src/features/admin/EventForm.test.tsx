@@ -1,7 +1,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { errorResponse } from '../../test/errorResponse';
 import { anEvent, eventPage, serveEvents } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
@@ -90,5 +91,50 @@ describe('refuses what the API would refuse', () => {
     await waitFor(() =>
       expect(screen.getByLabelText('Category')).toHaveAccessibleDescription('Choose a category.'),
     );
+  });
+});
+
+describe('when the API refuses', () => {
+  const taken = { code: 'EVENT_CODE_TAKEN', message: 'raw server text' } as const;
+
+  test('a code in use is explained on the code field, which gets the focus', async () => {
+    server.use(http.post(EVENTS, () => errorResponse(409, taken)));
+    renderApp('/admin/events/new');
+    await fillEverything();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add event' }));
+
+    const code = screen.getByLabelText('Event code');
+    await waitFor(() =>
+      expect(code).toHaveAccessibleDescription(
+        'Another event already uses this code. Choose a different one.',
+      ),
+    );
+    expect(code).toHaveFocus();
+  });
+
+  test('any other error is explained above the buttons, and nothing typed is lost', async () => {
+    server.use(http.post(EVENTS, () => HttpResponse.error()));
+    renderApp('/admin/events/new');
+    await fillEverything();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add event' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(
+      'We couldn’t reach the server. Check your connection and try again.',
+    );
+    expect(alert).toHaveFocus();
+    expect(screen.getByLabelText('Name')).toHaveValue('Monsoon Raga');
+  });
+
+  test('it can’t be sent twice', async () => {
+    server.use(http.post(EVENTS, () => delay('infinite')));
+    renderApp('/admin/events/new');
+    await fillEverything();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add event' }));
+
+    expect(await screen.findByRole('button', { name: 'Saving…' })).toBeDisabled();
   });
 });
