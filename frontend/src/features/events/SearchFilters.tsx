@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router';
 import { buttonStyles } from '../../components/buttonStyles';
 import { SelectField } from '../../components/SelectField';
 import { TextField } from '../../components/TextField';
-import { CATEGORIES, filterSchema, type Filters } from './filters';
+import { CATEGORIES, filterSchema, toUrlQuery, type Filters } from './filters';
 
 interface SearchFiltersProps {
   filters: Filters;
@@ -16,7 +17,11 @@ export function SearchFilters({ filters, onSearch }: SearchFiltersProps) {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Filters>({ resolver: zodResolver(filterSchema), defaultValues: filters });
+  } = useForm<Filters>({
+    resolver: zodResolver(filterSchema),
+    // `values`, not `defaultValues`: the form follows the URL, also on Back and Clear.
+    values: filters,
+  });
 
   return (
     <form role="search" noValidate onSubmit={(event) => void handleSubmit(onSearch)(event)}>
@@ -47,6 +52,7 @@ export function SearchFilters({ filters, onSearch }: SearchFiltersProps) {
       <button type="submit" className={buttonStyles.primary}>
         Search
       </button>
+      {toUrlQuery(filters).size > 0 && <Link to="/">Clear filters</Link>}
     </form>
   );
 }
