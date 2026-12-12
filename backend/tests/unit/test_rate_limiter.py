@@ -50,3 +50,13 @@ def test_keys_that_never_come_back_are_forgotten() -> None:
     limiter.hit("login:1.1.1.1", limit=5, now=clock.now())
 
     assert limiter.tracked_keys == 1
+
+
+def test_reset_forgets_everything() -> None:
+    clock = FrozenClock()
+    limiter = SlidingWindowRateLimiter()
+    limiter.hit("login:1.1.1.1", limit=1, now=clock.now())
+
+    limiter.reset()
+
+    limiter.hit("login:1.1.1.1", limit=1, now=clock.now())

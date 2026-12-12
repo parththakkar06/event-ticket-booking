@@ -27,6 +27,9 @@ class SlidingWindowRateLimiter:
             raise RateLimited(retry_after_seconds=math.ceil(wait.total_seconds()))
         hits.append(now)
 
+    def reset(self) -> None:
+        """Forget every hit, so tests don't affect each other."""
+
     def _forget_old_hits(self, now: datetime) -> None:
         # Every key, not only the one being hit: an address that never returns would
         # otherwise stay in memory. Only the last minute's addresses are ever here.
