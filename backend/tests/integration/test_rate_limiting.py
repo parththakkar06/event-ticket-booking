@@ -90,3 +90,15 @@ async def test_without_a_proxy_the_forwarded_header_is_ignored(client: AsyncClie
     response = await attempt_login(client, **{"X-Forwarded-For": "203.0.113.99"})
 
     assert response.status_code == 429
+
+
+@pytest.mark.usefixtures("behind_proxy")
+async def test_a_rejection_logs_the_address_it_was_counted_against(
+    client: AsyncClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    for _ in range(6):
+        await attempt_login(client, **{"X-Forwarded-For": "1.2.3.4, 203.0.113.7"})
+
+    assert [record.getMessage() for record in caplog.records if record.name.startswith("app")] == [
+        "Rate limit reached for login:203.0.113.7"
+    ]
