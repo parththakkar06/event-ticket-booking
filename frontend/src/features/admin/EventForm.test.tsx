@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { anEvent, eventPage, serveEvents } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
@@ -53,5 +53,42 @@ test('adds an event, with the time in UTC and the price in paise', async () => {
     starts_at: '2099-12-20T13:30:00.000Z',
     price_paise: 49950,
     seats_available: 120,
+  });
+});
+
+describe('refuses what the API would refuse', () => {
+  test.each([
+    ['code', /^Event code/, 'A!', 'Use 3 to 20 letters, digits or hyphens.'],
+    ['name', /^Name/, '', 'Enter 1 to 120 characters.'],
+    ['venue', /^Venue/, 'v'.repeat(121), 'Enter 1 to 120 characters.'],
+    ['missing start', /^Starts/, '', 'Enter a date and time.'],
+    ['past start', /^Starts/, '2020-01-01T10:00', 'Choose a time in the future, before 2100.'],
+    ['negative price', /^Price/, '-1', 'Enter an amount in rupees, like 499, or 0 for free.'],
+    ['missing price', /^Price/, '', 'Enter an amount in rupees, like 499, or 0 for free.'],
+    ['high price', /^Price/, '100000.01', 'Enter at most 1,00,000.'],
+    ['no seats', /^Seats/, '0', 'Enter a whole number from 1 to 1,00,000.'],
+    ['many seats', /^Seats/, '100001', 'Enter a whole number from 1 to 1,00,000.'],
+    ['part of a seat', /^Seats/, '2.5', 'Enter a whole number from 1 to 1,00,000.'],
+  ])('%s', async (_, label, value, message) => {
+    const sent = vi.fn();
+    server.use(http.post(EVENTS, sent));
+    renderApp('/admin/events/new');
+    await fillEverything();
+
+    await fill(label, value);
+    await userEvent.click(screen.getByRole('button', { name: 'Add event' }));
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.getByLabelText(label)).toHaveAccessibleDescription(message);
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  test('no category', async () => {
+    renderApp('/admin/events/new');
+    await userEvent.click(await screen.findByRole('button', { name: 'Add event' }));
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Category')).toHaveAccessibleDescription('Choose a category.'),
+    );
   });
 });
