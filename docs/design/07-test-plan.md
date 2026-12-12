@@ -255,6 +255,7 @@ transaction**. T143 (Phase 7) forces the race that breaks it.
 | T003 | I | A direct insert with `seats_available: -1` is rejected by the collection validator | X8 |
 | T099 | I | Same `Idempotency-Key` twice → 201 then 200 with the same booking; seats decremented once | X5 |
 | T100 | I | Same key with different tickets → 409 `IDEMPOTENCY_KEY_REUSED` | X5 |
+| T147 | I | Two requests with one key race for the last seats (barrier after the first one's key lookup) → 201 and 200 with the same booking | X5 |
 | T101 | I | Without a key, two identical requests create two bookings | A19 |
 | T102 | I | 10 parallel requests with one key → one booking, seats decremented once | X5 |
 | T006 | I | Every response, errors included, carries `X-Request-ID`; a valid incoming one is reused | X11 |

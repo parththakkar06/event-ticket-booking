@@ -82,6 +82,10 @@ async def book(user, event_id, tickets, idempotency_key=None):
     try:
         booking = await uow.run(work)
     except ReservationRejected:
+        if idempotency_key:                                    # did this same request win?
+            existing = await bookings.find_by_key(user.id, idempotency_key)
+            if existing:
+                return replay(existing, event_id, tickets)
         raise await explain_rejection(event_id, tickets, now)  # see below
     except DuplicateIdempotencyKey:
         existing = await bookings.find_by_key(user.id, idempotency_key)
@@ -176,6 +180,11 @@ that's a broken invariant: we raise, the transaction aborts, and the client gets
   unique index lets only one commit. The other gets a write conflict (retried) or a
   `DuplicateKeyError` (not transient), aborts, so **its seat decrement is rolled back**,
   then replays the winner's booking.
+- **Race for the last seats:** if the winner took the last seats, the other request never
+  reaches its insert: `reserve_seats` matches nothing. So before any rejection is
+  explained, the key is looked up once more, outside the aborted transaction, and a
+  booking found there is replayed. Without this, the client would be told there are no
+  seats for a booking it already has (T147).
 - **Replay:** same `event_id` and `tickets` → 200 with the original booking. Different →
   409 `IDEMPOTENCY_KEY_REUSED`.
 - Keys are scoped per user, so one user can't collide with another's keys.
@@ -235,6 +244,7 @@ read: 404 or 409.
 | Seat return fails after marking cancelled | Transaction aborts; booking stays confirmed | 409 or 500; data unchanged (T125) |
 | API process crashes mid-transaction | Never committed; server aborts it after `transactionLifetimeLimitSeconds` (60 s) | Connection error; data unchanged |
 | Network drops during commit | `UnknownTransactionCommitResult`; commit retried (commit is idempotent) | Normal result |
+| Two requests with one key race for the last seats | The second reserves nothing, looks the key up again and replays | 201 and 200 with the same booking (T147) |
 | Server committed, response lost, client retries **without** a key | A second booking is created | Two bookings (documented; the UI always sends a key) |
 | Same, **with** a key | Replay | 200 with the original booking |
 | Atlas primary failover | Transient errors retried; retryable writes on | Normal result or 500 after 120 s |
@@ -250,6 +260,7 @@ All against a real single-node replica set (no fakes; [ADR-0003](adr/0003-test-a
 | T141 | 10 parallel cancels of one booking | Exactly 1 × 200; seats returned once |
 | T142 | 20 bookings and 5 add-seats in parallel | Final seats = initial + added − booked |
 | T143 | Delete paused by a barrier after its bookings check; a booking commits; delete released | Delete 409 `EVENT_HAS_BOOKINGS`; booking 201; event still present. Same result every run |
+| T147 | A booking paused by a barrier after its key lookup; the same request commits and takes the last seats; the first released | 201 and 200 with the same booking; seats 0; one booking. Same result every run |
 | T098 | Booking repository wrapper raises after `reserve_seats` | Seats unchanged, no booking |
 | T125 | Event repository wrapper raises in `return_seats` | Booking still confirmed, seats unchanged |
 
