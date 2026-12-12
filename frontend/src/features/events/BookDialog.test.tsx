@@ -4,7 +4,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
 import type { Event } from '../../api/types';
 import { errorResponse } from '../../test/errorResponse';
-import { aBooking } from '../../test/bookings';
+import { aBooking, bookingPage, serveBookings } from '../../test/bookings';
 import { anEvent, eventPage, serveEvents } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
@@ -205,4 +205,23 @@ test('a refused booking moves the focus to the message', async () => {
   await userEvent.click(confirmButton());
 
   expect(await dialog.findByRole('alert')).toHaveFocus();
+});
+
+test('a new booking is already in My Bookings, even if that page was open before', async () => {
+  serveBookings(bookingPage([]));
+  serveEvents(eventPage([raga]));
+  renderApp('/bookings');
+  await screen.findByRole('heading', { name: 'No bookings yet' });
+  await userEvent.click(screen.getByRole('link', { name: 'Events' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Book tickets' }));
+
+  acceptBookings();
+  const refreshes = serveBookings(bookingPage([aBooking(raga, 1)]));
+  await userEvent.click(confirmButton());
+  await screen.findByText('Booked 1 ticket for Monsoon Raga: ₹1,200.');
+  await waitFor(() => expect(refreshes).toHaveLength(1));
+
+  await userEvent.click(screen.getByRole('link', { name: 'My bookings' }));
+  expect(screen.queryByText('No bookings yet')).not.toBeInTheDocument();
+  expect(await screen.findByText('1 ticket, ₹1,200')).toBeInTheDocument();
 });
