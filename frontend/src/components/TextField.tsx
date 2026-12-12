@@ -1,22 +1,25 @@
 import { useId, type ComponentProps } from 'react';
+import { fieldStyle } from './fieldStyle';
 
 interface TextFieldProps extends ComponentProps<'input'> {
   label: string;
+  /** For the field's place in its form's layout. */
+  className?: string;
   /** What is wrong with the value. Read out together with the input. */
   error?: string;
 }
 
 /** A labelled input. Accepts everything react-hook-form's `register` returns. */
-export function TextField({ label, error, ...input }: TextFieldProps) {
+export function TextField({ label, className, error, ...input }: TextFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
   return (
-    <div className="mb-5">
+    <div className={className}>
       <label htmlFor={id} className="mb-1 block font-medium">
         {label}
       </label>
       <input
-        className="block min-h-11 w-full rounded-control border border-field bg-card px-3 text-input aria-invalid:border-error"
+        className={fieldStyle}
         id={id}
         aria-invalid={error !== undefined}
         aria-describedby={error && errorId}

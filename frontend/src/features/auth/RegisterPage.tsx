@@ -38,7 +38,7 @@ export function RegisterPage() {
       title="Create an account"
       alternative={{ question: 'Already have an account?', to: '/login', label: 'Log in' }}
     >
-      <form noValidate onSubmit={(event) => void submit(event)}>
+      <form className="flex flex-col gap-5" noValidate onSubmit={(event) => void submit(event)}>
         <TextField
           label="Name"
           autoComplete="name"
@@ -60,7 +60,7 @@ export function RegisterPage() {
           {...register('password')}
         />
         {errors.root && (
-          <p role="alert" className="mb-5 text-error">
+          <p role="alert" className="text-error">
             {errors.root.message}
           </p>
         )}

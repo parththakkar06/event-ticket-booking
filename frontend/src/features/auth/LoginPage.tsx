@@ -30,7 +30,7 @@ export function LoginPage() {
       title="Log in"
       alternative={{ question: 'New here?', to: '/register', label: 'Create an account' }}
     >
-      <form noValidate onSubmit={(event) => void submit(event)}>
+      <form className="flex flex-col gap-5" noValidate onSubmit={(event) => void submit(event)}>
         <TextField
           label="Email"
           type="email"
@@ -46,7 +46,7 @@ export function LoginPage() {
           {...register('password')}
         />
         {login.error && (
-          <p role="alert" className="mb-5 text-error">
+          <p role="alert" className="text-error">
             {errorMessage(login.error)}
           </p>
         )}

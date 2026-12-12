@@ -26,7 +26,7 @@ export function EventsPage() {
 
   return (
     <>
-      <h1 ref={heading} tabIndex={-1}>
+      <h1 ref={heading} tabIndex={-1} className="text-heading font-semibold condensed">
         Upcoming events
       </h1>
       <SearchFilters filters={filters} onSearch={(next) => setSearchParams(toUrlQuery(next))} />
@@ -48,12 +48,31 @@ function EventResults({ filters, pageNumber }: EventResultsProps) {
   return (
     <>
       {/* Always present, so screen readers announce each change of its text. */}
-      <p role="status">
+      <p role="status" className="mt-6 text-secondary">
         {result.isPending && 'Loading events…'}
         {total !== undefined && (total === 1 ? '1 event' : `${total} events`)}
       </p>
       <EventList result={result} filters={filters} pageNumber={pageNumber} />
     </>
+  );
+}
+
+const GRID = 'mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3';
+
+/** Blank tickets that hold the space while the events load. */
+function EventSkeletons() {
+  return (
+    <div aria-hidden="true" className={GRID}>
+      {Array.from({ length: 6 }, (_, index) => (
+        <div key={index} className="ticket-edge flex h-44">
+          <div className="w-28 shrink-0 rounded-l-ticket bg-raised perforated-r" />
+          <div className="grow rounded-r-ticket bg-card p-5 perforated-l">
+            <div className="h-5 w-3/4 rounded-control bg-raised" />
+            <div className="mt-3 h-4 w-1/2 rounded-control bg-raised" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -65,7 +84,7 @@ interface EventListProps extends EventResultsProps {
 function EventList({ result, filters, pageNumber }: EventListProps) {
   const { data: page, isPending, error, refetch } = result;
 
-  if (isPending) return null;
+  if (isPending) return <EventSkeletons />;
   if (error) {
     return (
       <MessagePage heading="h2" title="We couldn’t load the events" message={errorMessage(error)}>
@@ -116,7 +135,7 @@ function EventList({ result, filters, pageNumber }: EventListProps) {
   }
   return (
     <>
-      <ul>
+      <ul className={GRID}>
         {page.items.map((event) => (
           <EventCard key={event.id} event={event} />
         ))}

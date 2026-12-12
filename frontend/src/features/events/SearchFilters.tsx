@@ -30,11 +30,26 @@ export function SearchFilters({ filters, onSearch }: SearchFiltersProps) {
   const moreId = useId();
 
   return (
-    <form role="search" noValidate onSubmit={(event) => void submit(event)}>
-      <TextField label="Event name" error={errors.name?.message} {...register('name')} />
+    <form
+      role="search"
+      className="mt-5 grid items-start gap-4 rounded-ticket border border-hairline bg-card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-6"
+      noValidate
+      onSubmit={(event) => void submit(event)}
+    >
+      <TextField
+        label="Event name"
+        className="lg:col-span-2"
+        error={errors.name?.message}
+        {...register('name')}
+      />
       <div id={moreId} className={`${isOpen ? 'contents' : 'hidden'} sm:contents`}>
-        <TextField label="Venue" error={errors.venue?.message} {...register('venue')} />
-        <SelectField label="Category" {...register('category')}>
+        <TextField
+          label="Venue"
+          className="lg:col-span-2"
+          error={errors.venue?.message}
+          {...register('venue')}
+        />
+        <SelectField label="Category" className="lg:col-span-2" {...register('category')}>
           <option value="">Any category</option>
           {CATEGORIES.map((category) => (
             <option key={category} value={category}>
@@ -57,19 +72,29 @@ export function SearchFilters({ filters, onSearch }: SearchFiltersProps) {
           {...register('max')}
         />
       </div>
-      <button
-        type="button"
-        className={`${buttonStyles.secondary} sm:hidden`}
-        aria-expanded={isOpen}
-        aria-controls={moreId}
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        {isOpen ? 'Fewer filters' : 'More filters'}
-      </button>
-      <button type="submit" className={buttonStyles.primary}>
-        Search
-      </button>
-      {toUrlQuery(filters).size > 0 && <Link to="/">Clear filters</Link>}
+      {/* Lines up with the inputs, below the height of a label. */}
+      <div className="flex flex-wrap gap-x-4 gap-y-2 sm:pt-6 lg:col-span-2">
+        <button
+          type="button"
+          className={`${buttonStyles.secondary} grow whitespace-nowrap sm:hidden`}
+          aria-expanded={isOpen}
+          aria-controls={moreId}
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          {isOpen ? 'Fewer filters' : 'More filters'}
+        </button>
+        <button type="submit" className={`${buttonStyles.primary} grow`}>
+          Search
+        </button>
+        {toUrlQuery(filters).size > 0 && (
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center font-medium whitespace-nowrap underline underline-offset-4"
+          >
+            Clear filters
+          </Link>
+        )}
+      </div>
     </form>
   );
 }
