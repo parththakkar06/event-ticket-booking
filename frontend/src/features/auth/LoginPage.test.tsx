@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { expect, test } from 'vitest';
@@ -78,4 +78,17 @@ test('the button is disabled while the login is being sent', async () => {
   await submit('asha@example.com', 'correct horse 42');
 
   expect(await screen.findByRole('button', { name: 'Logging in…' })).toBeDisabled();
+});
+
+test('a session that ends after logging out and in again keeps its return path', async () => {
+  acceptLogin();
+  const { location } = renderApp('/login');
+  await submit('asha@example.com', 'correct horse 42');
+  await userEvent.click(await screen.findByRole('button', { name: 'Log out' }));
+  await submit('asha@example.com', 'correct horse 42');
+  await userEvent.click(await screen.findByRole('link', { name: 'My bookings' }));
+
+  act(() => tokenStorage.clear()); // what the API client does on a 401
+
+  expect(location()).toBe('/login?next=%2Fbookings');
 });
