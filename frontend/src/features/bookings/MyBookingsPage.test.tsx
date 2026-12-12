@@ -72,3 +72,25 @@ test('explains why the bookings didn’t load and offers another try', async () 
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(await ticket('Monsoon Raga')).toBeTruthy();
 });
+
+test('shows twelve at a time, with links between the pages', async () => {
+  const queries = serveBookings(bookingPage([aBooking(raga, 2)], { total: 13 }));
+  renderApp('/bookings');
+
+  await userEvent.click(await screen.findByRole('link', { name: 'Next' }));
+
+  expect(await screen.findByText('Page 2 of 2')).toBeInTheDocument();
+  expect(queries).toEqual(['?limit=12&offset=0', '?limit=12&offset=12']);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+});
+
+test('a page past the end links back to the first', async () => {
+  serveBookings(bookingPage([], { total: 13 }));
+  renderApp('/bookings?page=9');
+
+  expect(await screen.findByRole('heading', { name: 'This page is empty' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Go to the first page' })).toHaveAttribute(
+    'href',
+    '/bookings',
+  );
+});
