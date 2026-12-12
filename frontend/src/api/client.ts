@@ -1,4 +1,5 @@
 import { tokenStorage } from '../auth/tokenStorage';
+import { ApiError, type ErrorEnvelope } from './errors';
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -18,5 +19,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     headers,
     body: options.body && JSON.stringify(options.body),
   });
+  if (!response.ok) {
+    const { error } = (await response.json()) as ErrorEnvelope;
+    throw new ApiError(error.code, error.message, error.details);
+  }
   return (await response.json()) as T;
 }
