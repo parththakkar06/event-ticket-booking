@@ -1,8 +1,9 @@
 import { Link, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/errorMessage';
-import { useEvents } from '../../api/events';
+import { EVENTS_PER_PAGE, useEvents } from '../../api/events';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
+import { Pagination } from '../../components/Pagination';
 import { readPage } from '../../lib/paging';
 import { EventCard } from './EventCard';
 import { readFilters, toApiQuery, toUrlQuery, type Filters } from './filters';
@@ -67,10 +68,13 @@ function EventResults({ filters, pageNumber }: EventResultsProps) {
     );
   }
   return (
-    <ul>
-      {page.items.map((event) => (
-        <EventCard key={event.id} event={event} />
-      ))}
-    </ul>
+    <>
+      <ul>
+        {page.items.map((event) => (
+          <EventCard key={event.id} event={event} />
+        ))}
+      </ul>
+      <Pagination page={pageNumber} pageCount={Math.ceil(page.total / EVENTS_PER_PAGE)} />
+    </>
   );
 }
