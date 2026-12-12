@@ -73,7 +73,7 @@ test('field errors from the server appear under the right inputs', async () => {
   });
   renderApp('/register');
 
-  await submit('Asha Rao', 'asha@nowhere', 'correct horse 42');
+  await submit('Asha Rao', 'asha@example..com', 'correct horse 42');
 
   expect(await screen.findByText('The domain name is not valid.')).toBeInTheDocument();
   expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(

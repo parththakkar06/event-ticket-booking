@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-// The HTML5 rule, which is looser than the server's: the form catches typing mistakes and
-// the server decides, so the form never refuses an address the server would take.
+// Catches typing mistakes only: something, an @, and a domain with a dot. The server has
+// the full rules, so this must never refuse an address the server would take.
 const email = z
   .string()
   .trim()
-  .regex(z.regexes.html5Email, 'Enter an email address, like name@example.com.');
+  .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Enter an email address, like name@example.com.');
 
 export const loginSchema = z.object({
   email,
