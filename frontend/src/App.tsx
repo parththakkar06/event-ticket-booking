@@ -1,6 +1,7 @@
-import { Route, Routes } from 'react-router';
+import { Link, Route, Routes } from 'react-router';
 import { AuthProvider } from './auth/AuthProvider';
 import { AppLayout } from './components/AppLayout';
+import { MessagePage } from './components/MessagePage';
 import { RequireAdmin } from './auth/RequireAdmin';
 import { RequireAuth } from './auth/RequireAuth';
 
@@ -18,6 +19,14 @@ export function App() {
             </Route>
           </Route>
         </Route>
+        <Route
+          path="*"
+          element={
+            <MessagePage title="Page not found" message="There’s nothing at this address.">
+              <Link to="/">Browse events</Link>
+            </MessagePage>
+          }
+        />
       </Routes>
     </AuthProvider>
   );
