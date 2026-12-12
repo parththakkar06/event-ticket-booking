@@ -18,6 +18,9 @@ from app.domain.rules import normalise_event_code
 
 
 def _to_utc(value: datetime) -> datetime:
+    # Checked before converting, which fails for the first and last years Python knows.
+    if not 2000 <= value.year <= 2100:
+        raise ValueError("The year must be from 2000 to 2100.")
     # Stored and returned in UTC whatever offset the client sent (ADR-0019).
     return value.astimezone(UTC)
 
