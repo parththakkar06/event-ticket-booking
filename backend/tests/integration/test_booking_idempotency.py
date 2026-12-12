@@ -2,6 +2,7 @@ import asyncio
 from collections import Counter
 from typing import Any
 
+import pytest
 from bson import ObjectId
 from fastapi import FastAPI
 from httpx import AsyncClient
@@ -87,3 +88,20 @@ async def test_parallel_requests_with_one_key_book_once(client: AsyncClient, app
     assert Counter(response.status_code for response in responses) == {201: 1, 200: 9}
     assert len({response.json()["id"] for response in responses}) == 1
     assert await seats_left(app, event_id) == 118
+
+
+@pytest.mark.parametrize("key", [b"", b"k" * 101, "ключ".encode()], ids=["empty", "long", "ascii"])
+async def test_an_invalid_key_returns_422(client: AsyncClient, app: FastAPI, key: bytes) -> None:
+    event_id = await create_event(client, app)
+    token = (await register_user(client))["access_token"]
+
+    response = await client.post(
+        f"/api/events/{event_id}/book",
+        json={"tickets": 1},
+        headers={b"Authorization": f"Bearer {token}".encode(), b"Idempotency-Key": key},
+    )
+
+    assert response.status_code == 422
+    fields = [detail["field"].lower() for detail in response.json()["error"]["details"]]
+    assert fields == ["idempotency-key"]
+    assert await seats_left(app, event_id) == 120
