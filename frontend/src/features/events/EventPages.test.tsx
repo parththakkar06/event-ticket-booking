@@ -42,3 +42,13 @@ test('a single page needs no page links', async () => {
 
   expect(screen.queryByRole('navigation', { name: 'Pages' })).not.toBeInTheDocument();
 });
+
+test('a page past the end leads back to the first one', async () => {
+  serveEvents(eventPage([], { total: 30 }));
+  const { location } = renderApp('/?category=concert&page=9');
+
+  expect(await screen.findByRole('heading', { name: 'This page is empty' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('link', { name: 'Go to the first page' }));
+
+  expect(location()).toBe('/?category=concert');
+});
