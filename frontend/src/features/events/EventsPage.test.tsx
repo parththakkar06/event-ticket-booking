@@ -1,6 +1,8 @@
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { delay, http } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
+import { errorResponse } from '../../test/errorResponse';
 import { anEvent, eventPage, serveEvents } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
@@ -43,4 +45,21 @@ test('says that events are loading', async () => {
   renderApp('/');
 
   expect(await screen.findByText('Loading events…')).toBeInTheDocument();
+});
+
+test('explains a failure and loads the events on a second try', async () => {
+  server.use(
+    http.get(EVENTS, () => errorResponse(500, { code: 'INTERNAL_ERROR', message: 'raw text' })),
+  );
+  renderApp('/');
+
+  expect(
+    await screen.findByRole('heading', { name: 'We couldn’t load the events' }),
+  ).toBeInTheDocument();
+  expect(screen.queryByText('raw text')).not.toBeInTheDocument();
+
+  serveEvents(eventPage([anEvent({ name: 'Monsoon Raga' })]));
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+  expect(await card('Monsoon Raga')).toBeInTheDocument();
 });
