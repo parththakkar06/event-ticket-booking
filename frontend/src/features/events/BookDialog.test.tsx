@@ -168,3 +168,14 @@ test('a second try uses the same key, and a new dialog a new one', async () => {
   expect(keys[1]).toBe(keys[0]);
   expect(keys[2]).not.toBe(keys[0]);
 });
+
+test('the number of tickets can’t change while the booking is being sent', async () => {
+  const { dialog } = await openDialog();
+  server.use(http.post(BOOK, () => delay('infinite')));
+
+  await userEvent.click(confirmButton());
+  await dialog.findByRole('button', { name: 'Booking…' });
+
+  expect(dialog.getByLabelText('Tickets')).toBeDisabled();
+  expect(dialog.getByRole('button', { name: 'One ticket more' })).toBeDisabled();
+});
