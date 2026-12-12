@@ -107,3 +107,28 @@ test('a new search starts at its first page', async () => {
 
   await waitFor(() => expect(location()).toBe('/?name=raga'));
 });
+
+test('on phones the other filters fold away behind a button', async () => {
+  serveEvents(eventPage([anEvent()]));
+  renderApp('/');
+
+  const toggle = screen.getByRole('button', { name: 'More filters' });
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  await userEvent.click(toggle);
+
+  expect(screen.getByRole('button', { name: 'Fewer filters' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+});
+
+test('the other filters start open when one of them is in use', () => {
+  serveEvents(eventPage([anEvent()]));
+  renderApp('/?venue=Mumbai');
+
+  expect(screen.getByRole('button', { name: 'Fewer filters' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+});
