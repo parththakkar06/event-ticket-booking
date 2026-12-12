@@ -7,7 +7,7 @@ import { tokenStorage } from '../../auth/tokenStorage';
 import { errorResponse } from '../../test/errorResponse';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
-import { asha, tokenResponse } from '../../test/users';
+import { asha, logInAs, tokenResponse } from '../../test/users';
 
 const REGISTER = 'http://api.test/api/auth/register';
 
@@ -119,4 +119,11 @@ test.each<[string, number, ErrorEnvelope['error'], string]>([
   await submit('Asha Rao', 'asha@example.com', 'correct horse 42');
 
   expect(await screen.findByRole('alert')).toHaveTextContent(message);
+});
+
+test('someone already logged in goes straight to the app', async () => {
+  logInAs(asha);
+  const { location } = renderApp('/register');
+
+  await waitFor(() => expect(location()).toBe('/'));
 });
