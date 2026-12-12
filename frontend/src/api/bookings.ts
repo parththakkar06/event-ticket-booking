@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { apiRequest } from './client';
 import type { Booking, BookingPage } from './types';
 
@@ -13,6 +13,16 @@ export function useMyBookings(page: number) {
     queryFn: () =>
       apiRequest<BookingPage>(`/api/bookings/me?limit=${BOOKINGS_PER_PAGE}&offset=${offset}`),
   });
+}
+
+/**
+ * For after every booking and cancellation, failed ones too: a failure means the screen is
+ * out of date, or that it worked and the answer got lost. Not awaited, so no dialog waits
+ * for the refresh.
+ */
+function refreshSeatsAndBookings(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: ['events'] });
+  void queryClient.invalidateQueries({ queryKey: ['bookings'] });
 }
 
 interface BookRequest {
@@ -31,12 +41,26 @@ export function useBook() {
         body: { tickets },
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
-    // After a failure too: it means the seats on the screen are out of date, or that a
-    // booking may have been made whose answer got lost. Not awaited, so the dialog doesn't
-    // wait for the refresh.
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: ['events'] });
-      void queryClient.invalidateQueries({ queryKey: ['bookings'] });
+    onSettled: () => refreshSeatsAndBookings(queryClient),
+  });
+}
+
+export function useCancelBooking() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (bookingId: string) =>
+      apiRequest<Booking>(`/api/bookings/${bookingId}/cancel`, { method: 'POST' }),
+    // Show the answer right away, rather than the old status until the refresh arrives.
+    onSuccess: (cancelled) => {
+      queryClient.setQueriesData<BookingPage>(
+        { queryKey: ['bookings'] },
+        (page) =>
+          page && {
+            ...page,
+            items: page.items.map((item) => (item.id === cancelled.id ? cancelled : item)),
+          },
+      );
     },
+    onSettled: () => refreshSeatsAndBookings(queryClient),
   });
 }

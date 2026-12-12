@@ -1,6 +1,8 @@
+import { useCancelBooking } from '../../api/bookings';
 import type { Booking } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { Dialog } from '../../components/Dialog';
+import { useToast } from '../../components/Toast';
 import { countTickets } from '../../lib/tickets';
 
 interface CancelDialogProps {
@@ -9,7 +11,19 @@ interface CancelDialogProps {
 }
 
 export function CancelDialog({ booking, onClose }: CancelDialogProps) {
+  const cancel = useCancelBooking();
+  const showToast = useToast();
   const tickets = `${countTickets(booking.tickets)} for ${booking.event.name}`;
+
+  function confirm() {
+    cancel.mutate(booking.id, {
+      onSuccess: () => {
+        showToast(`Cancelled your ${tickets}.`);
+        onClose();
+      },
+    });
+  }
+
   return (
     <Dialog title="Cancel this booking?" onClose={onClose}>
       <p className="mt-3 break-words">This gives up your {tickets}. It can’t be undone.</p>
@@ -17,7 +31,7 @@ export function CancelDialog({ booking, onClose }: CancelDialogProps) {
         <button type="button" className={buttonStyles.secondary} onClick={onClose}>
           Keep booking
         </button>
-        <button type="button" className={buttonStyles.primary}>
+        <button type="button" className={buttonStyles.primary} onClick={confirm}>
           Cancel booking
         </button>
       </div>
