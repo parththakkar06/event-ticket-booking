@@ -3,6 +3,7 @@ import { Navigate, useSearchParams } from 'react-router';
 import { useLogin } from '../../api/auth';
 import type { LoginRequest } from '../../api/types';
 import { useAuth } from '../../auth/AuthProvider';
+import { returnPath } from '../../lib/returnPath';
 import { TextField } from '../../components/TextField';
 
 export function LoginPage() {
@@ -14,7 +15,7 @@ export function LoginPage() {
   });
 
   // Also what takes the user onwards after a successful login.
-  if (isLoggedIn) return <Navigate to={searchParams.get('next') ?? '/'} replace />;
+  if (isLoggedIn) return <Navigate to={returnPath(searchParams.get('next'))} replace />;
 
   const submit = handleSubmit((values) =>
     login.mutate(values, { onSuccess: (response) => logIn(response.access_token) }),
