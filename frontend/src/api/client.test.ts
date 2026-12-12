@@ -1,8 +1,10 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
 import { tokenStorage } from '../auth/tokenStorage';
+import { errorResponse } from '../test/errorResponse';
 import { server } from '../test/server';
 import { apiRequest } from './client';
+import { ApiError } from './errors';
 
 describe('a successful request', () => {
   test('returns the JSON body and sends the stored token', async () => {
@@ -40,4 +42,20 @@ test('sends a JSON body and extra headers', async () => {
   });
 
   expect(received).toEqual({ type: 'application/json', key: 'key-1', body: '{"tickets":2}' });
+});
+
+describe('a failed request', () => {
+  test('rejects with the code, message and details from the error envelope', async () => {
+    const details = [{ field: 'tickets', message: 'Must be at least 1.' }];
+    server.use(
+      http.get('http://api.test/api/events', () =>
+        errorResponse(422, { code: 'VALIDATION_ERROR', message: 'Invalid fields.', details }),
+      ),
+    );
+
+    const error: unknown = await apiRequest('/api/events').catch((reason: unknown) => reason);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ code: 'VALIDATION_ERROR', message: 'Invalid fields.', details });
+  });
 });
