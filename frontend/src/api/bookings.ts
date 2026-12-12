@@ -22,7 +22,9 @@ export function useMyBookings(page: number) {
  */
 function refreshSeatsAndBookings(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: ['events'] });
-  void queryClient.invalidateQueries({ queryKey: ['bookings'] });
+  // 'all' also loads them when My Bookings isn't on the screen, so opening it doesn't show
+  // the old list first.
+  void queryClient.invalidateQueries({ queryKey: ['bookings'], refetchType: 'all' });
 }
 
 interface BookRequest {
