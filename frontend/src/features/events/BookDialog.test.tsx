@@ -196,3 +196,12 @@ test('Escape doesn’t close the dialog while the booking is being sent', async 
 
   expect(pressEscape().defaultPrevented).toBe(true);
 });
+
+test('a refused booking moves the focus to the message', async () => {
+  const { dialog } = await openDialog();
+  server.use(http.post(BOOK, () => HttpResponse.error()));
+
+  await userEvent.click(confirmButton());
+
+  expect(await dialog.findByRole('alert')).toHaveFocus();
+});
