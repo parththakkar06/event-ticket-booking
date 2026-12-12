@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { aBooking, bookingPage, serveBookings } from '../../test/bookings';
 import { anEvent } from '../../test/events';
@@ -63,4 +63,27 @@ test('asks first, naming the event and the tickets; keeping the booking sends no
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect((await ticket('Monsoon Raga')).getByText('Confirmed')).toBeInTheDocument();
   expect(sent).not.toHaveBeenCalled();
+});
+
+const cancelledBooking = { ...ragaBooking, status: 'cancelled', can_cancel: false } as const;
+
+function confirm(dialog: Awaited<ReturnType<typeof openDialog>>) {
+  return userEvent.click(dialog.getByRole('button', { name: 'Cancel booking' }));
+}
+
+test('confirming cancels the booking and updates it at once', async () => {
+  const dialog = await openDialog();
+  server.use(
+    http.post(CANCEL, () => HttpResponse.json(cancelledBooking)),
+    // The refresh takes its time, and meanwhile the old status would be wrong.
+    http.get('http://api.test/api/bookings/me', () => delay('infinite')),
+  );
+
+  await confirm(dialog);
+
+  expect(await screen.findByText('Cancelled your 2 tickets for Monsoon Raga.')).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  const raga = await ticket('Monsoon Raga');
+  expect(raga.getByText('Cancelled')).toBeInTheDocument();
+  expect(raga.queryByRole('button')).not.toBeInTheDocument();
 });
