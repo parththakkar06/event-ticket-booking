@@ -74,3 +74,11 @@ class EventCodeTaken(DomainError):
 
 class EmailAlreadyRegistered(DomainError):
     code = "EMAIL_ALREADY_REGISTERED"
+
+
+class RateLimited(DomainError):
+    code = "RATE_LIMITED"
+
+    def __init__(self, retry_after_seconds: int) -> None:
+        super().__init__("Too many attempts. Try again later.")
+        self.retry_after_seconds = retry_after_seconds
