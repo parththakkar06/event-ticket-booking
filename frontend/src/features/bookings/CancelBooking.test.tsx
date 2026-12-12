@@ -4,7 +4,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { aBooking, bookingPage, serveBookings } from '../../test/bookings';
 import { errorResponse } from '../../test/errorResponse';
-import { anEvent } from '../../test/events';
+import { anEvent, eventPage, serveEvents } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
 import { asha, logInAs } from '../../test/users';
@@ -158,4 +158,24 @@ test('closing after a refusal moves the focus to the booking too', async () => {
   await userEvent.click(await dialog.findByRole('button', { name: 'Close' }));
 
   expect(screen.getByRole('heading', { name: 'Monsoon Raga' })).toHaveFocus();
+});
+
+test('the returned seats are already on the events page when it opens', async () => {
+  const raga = anEvent({ name: 'Monsoon Raga', seats_available: 0 });
+  serveEvents(eventPage([raga]));
+  serveBookings(bookingPage([ragaBooking]));
+  renderApp('/');
+  await screen.findByText('0 seats left');
+  await userEvent.click(screen.getByRole('link', { name: 'My bookings' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Cancel booking' }));
+
+  server.use(http.post(CANCEL, () => HttpResponse.json(cancelledBooking)));
+  const refreshes = serveEvents(eventPage([{ ...raga, seats_available: 2 }]));
+  await confirm(within(screen.getByRole('dialog')));
+  await waitFor(() => expect(refreshes).toHaveLength(1));
+  await screen.findByText('Cancelled your 2 tickets for Monsoon Raga.');
+
+  await userEvent.click(screen.getByRole('link', { name: 'Events' }));
+  expect(screen.queryByText('0 seats left')).not.toBeInTheDocument();
+  expect(await screen.findByText('2 seats left')).toBeInTheDocument();
 });
