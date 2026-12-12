@@ -94,3 +94,29 @@ test('a taken email is explained under the email field', async () => {
     ),
   );
 });
+
+test.each<[string, number, ErrorEnvelope['error'], string]>([
+  [
+    'too many attempts',
+    429,
+    { code: 'RATE_LIMITED', message: 'raw server text' },
+    'Too many attempts. Wait a minute, then try again.',
+  ],
+  [
+    'a field error for a field the form doesn’t have',
+    422,
+    {
+      code: 'VALIDATION_ERROR',
+      message: 'raw server text',
+      details: [{ field: 'surprise', message: 'raw' }],
+    },
+    'Some of the details aren’t valid. Check them and try again.',
+  ],
+])('%s is explained above the button', async (_, status, error, message) => {
+  rejectRegistration(status, error);
+  renderApp('/register');
+
+  await submit('Asha Rao', 'asha@example.com', 'correct horse 42');
+
+  expect(await screen.findByRole('alert')).toHaveTextContent(message);
+});
