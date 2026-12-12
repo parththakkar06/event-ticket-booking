@@ -1,8 +1,9 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, expect, test } from 'vitest';
 import type { Event } from '../../api/types';
+import { errorResponse } from '../../test/errorResponse';
 import { aBooking, anEvent, eventPage, serveEvents } from '../../test/events';
 import { renderApp } from '../../test/renderApp';
 import { server } from '../../test/server';
@@ -100,4 +101,29 @@ test('can’t be sent twice or closed while the booking is being sent', async ()
 
   expect(await dialog.findByRole('button', { name: 'Booking…' })).toBeDisabled();
   expect(dialog.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+});
+
+test('says when someone else took the seats, and shows how many are left', async () => {
+  const { dialog } = await openDialog();
+  server.use(
+    http.post(BOOK, () =>
+      errorResponse(409, { code: 'INSUFFICIENT_SEATS', message: 'raw server text' }),
+    ),
+  );
+  serveEvents(eventPage([{ ...raga, seats_available: 1 }]));
+  await userEvent.click(dialog.getByRole('button', { name: 'One ticket more' }));
+
+  await userEvent.click(confirmButton());
+
+  expect(await dialog.findByRole('alert')).toHaveTextContent(
+    'There aren’t that many seats left. Choose fewer tickets and try again.',
+  );
+  await waitFor(() =>
+    expect(dialog.getByLabelText('Tickets')).toHaveAccessibleDescription('Only 1 seat is left.'),
+  );
+
+  // Choosing again takes the old message away.
+  await userEvent.click(dialog.getByRole('button', { name: 'One ticket fewer' }));
+  expect(dialog.queryByRole('alert')).not.toBeInTheDocument();
+  expect(confirmButton()).toBeEnabled();
 });
