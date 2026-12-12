@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { tokenStorage } from './auth/tokenStorage';
 import { bookingPage, serveBookings } from './test/bookings';
+import { anEvent, eventPage, serveEvents } from './test/events';
 import { errorResponse } from './test/errorResponse';
 import { renderApp } from './test/renderApp';
 import { server } from './test/server';
@@ -143,4 +144,32 @@ test('every page checks whether the server is awake', async () => {
   renderApp('/login');
 
   await waitFor(() => expect(checked).toHaveBeenCalled());
+});
+
+describe('moving between pages', () => {
+  test('the new page’s heading takes the focus and names the tab', async () => {
+    logInAs(asha);
+    serveEvents(eventPage([]));
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'No upcoming events' });
+    expect(document.body).toHaveFocus(); // nothing has moved yet
+    expect(document.title).toBe('Upcoming events | Event Ticket Booking');
+
+    await userEvent.click(screen.getByRole('link', { name: 'My bookings' }));
+
+    expect(screen.getByRole('heading', { level: 1, name: 'My bookings' })).toHaveFocus();
+    expect(document.title).toBe('My bookings | Event Ticket Booking');
+  });
+
+  test('so does a heading that has to wait for its data', async () => {
+    const raga = anEvent({ name: 'Monsoon Raga' });
+    logInAs(admin);
+    serveEvents(eventPage([raga]));
+    server.use(http.get(`http://api.test/api/events/${raga.id}`, () => HttpResponse.json(raga)));
+    renderApp('/admin/events');
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Edit Monsoon Raga' }));
+
+    expect(await screen.findByRole('heading', { name: 'Edit Monsoon Raga' })).toHaveFocus();
+  });
 });
