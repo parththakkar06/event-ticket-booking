@@ -1,17 +1,20 @@
 import { Route, Routes } from 'react-router';
+import { AuthProvider } from './auth/AuthProvider';
 import { AppLayout } from './components/AppLayout';
 import { RequireAuth } from './auth/RequireAuth';
 
 export function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<h1>Log in</h1>} />
-      <Route element={<RequireAuth />}>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<h1>Upcoming events</h1>} />
-          <Route path="/bookings" element={<h1>My bookings</h1>} />
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<h1>Log in</h1>} />
+        <Route element={<RequireAuth />}>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<h1>Upcoming events</h1>} />
+            <Route path="/bookings" element={<h1>My bookings</h1>} />
+          </Route>
         </Route>
-      </Route>
-    </Routes>
+      </Routes>
+    </AuthProvider>
   );
 }
