@@ -6,6 +6,7 @@ from app.domain.errors import (
     DomainError,
     EventAlreadyStarted,
     EventNotFound,
+    IdempotencyKeyReused,
     InsufficientSeats,
     NotBookingOwner,
 )
@@ -47,7 +48,7 @@ class BookingService:
         if idempotency_key is not None:
             original = await self._bookings.find_by_key(user.id, idempotency_key)
             if original is not None:
-                return original, False
+                return _replay(original, event_id, tickets), False
 
         async def work(tx: Transaction) -> Booking:
             # Seats and booking commit together, or neither does (R42).
@@ -121,3 +122,9 @@ class BookingService:
         if event.starts_at <= now:
             return EventAlreadyStarted("This event has already started.")
         return InsufficientSeats(f"Only {event.seats_available} seats are left.")
+
+
+def _replay(original: Booking, event_id: str, tickets: int) -> Booking:
+    if (original.event_id, original.tickets) != (event_id, tickets):
+        raise IdempotencyKeyReused("This Idempotency-Key was used for a different booking.")
+    return original

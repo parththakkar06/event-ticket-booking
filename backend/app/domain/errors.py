@@ -68,6 +68,10 @@ class InsufficientSeats(DomainError):
     code = "INSUFFICIENT_SEATS"
 
 
+class IdempotencyKeyReused(DomainError):
+    code = "IDEMPOTENCY_KEY_REUSED"
+
+
 class EventCodeTaken(DomainError):
     code = "EVENT_CODE_TAKEN"
 
