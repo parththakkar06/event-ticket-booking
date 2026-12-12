@@ -1,3 +1,5 @@
+import asyncio
+from collections import Counter
 from typing import Any
 
 from bson import ObjectId
@@ -71,3 +73,17 @@ async def test_a_key_reused_for_other_tickets_or_another_event_returns_409(
         assert response.json()["error"]["code"] == "IDEMPOTENCY_KEY_REUSED"
     assert await seats_left(app, event_id) == 118
     assert await seats_left(app, other.json()["id"]) == 120
+
+
+async def test_parallel_requests_with_one_key_book_once(client: AsyncClient, app: FastAPI) -> None:
+    event_id = await create_event(client, app)
+    token = (await register_user(client))["access_token"]
+
+    # All in flight at once, so most of them look the key up before it is stored.
+    responses = await asyncio.gather(
+        *(book(client, event_id, 2, token, "key-1") for _ in range(10))
+    )
+
+    assert Counter(response.status_code for response in responses) == {201: 1, 200: 9}
+    assert len({response.json()["id"] for response in responses}) == 1
+    assert await seats_left(app, event_id) == 118
