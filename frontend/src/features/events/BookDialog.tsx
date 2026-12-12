@@ -6,8 +6,9 @@ import { buttonStyles } from '../../components/buttonStyles';
 import { Dialog } from '../../components/Dialog';
 import { TextField } from '../../components/TextField';
 import { useToast } from '../../components/Toast';
-import { formatStart } from '../../lib/dates';
+import { formatStartLine } from '../../lib/dates';
 import { formatPrice } from '../../lib/money';
+import { countTickets } from '../../lib/tickets';
 
 interface BookDialogProps {
   event: Event;
@@ -43,7 +44,7 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
       { eventId: event.id, tickets, idempotencyKey },
       {
         onSuccess: (booking) => {
-          const count = booking.tickets === 1 ? '1 ticket' : `${booking.tickets} tickets`;
+          const count = countTickets(booking.tickets);
           const total = formatPrice(booking.total_price_paise);
           showToast(`Booked ${count} for ${booking.event.name}: ${total}.`);
           onClose();
@@ -52,13 +53,10 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
     );
   }
 
-  const start = formatStart(event.starts_at);
   return (
     <Dialog title={`Book ${event.name}`} onClose={onClose} isBusy={book.isPending}>
       <p className="mt-1 text-secondary">{event.venue}</p>
-      <p className="mt-1 font-medium">
-        {start.weekday}, {start.day} {start.monthAndYear}, {start.time}
-      </p>
+      <p className="mt-1 font-medium">{formatStartLine(event.starts_at)}</p>
       <form className="mt-5 flex flex-col gap-5" onSubmit={submit}>
         {/* The buttons start below the label, level with the input. */}
         <fieldset

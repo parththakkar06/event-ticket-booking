@@ -21,3 +21,9 @@ export function formatStart(iso: string) {
     time: time.format(start),
   };
 }
+
+/** An event's start in one line, such as "Sun, 20 Dec 2026, 7:00 pm IST". */
+export function formatStartLine(iso: string): string {
+  const { weekday, day, monthAndYear, time } = formatStart(iso);
+  return `${weekday}, ${day} ${monthAndYear}, ${time}`;
+}

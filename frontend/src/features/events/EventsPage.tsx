@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/errorMessage';
 import { EVENTS_PER_PAGE, useEvents } from '../../api/events';
@@ -6,7 +6,9 @@ import type { Event, EventPage } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
 import { Pagination } from '../../components/Pagination';
+import { TICKET_GRID, TicketSkeletons } from '../../components/Ticket';
 import { readPage } from '../../lib/paging';
+import { useFocusOnPageChange } from '../../lib/useFocusOnPageChange';
 import { useNow } from '../../lib/useNow';
 import { BookDialog } from './BookDialog';
 import { EventCard } from './EventCard';
@@ -18,14 +20,7 @@ export function EventsPage() {
   const filters = readFilters(searchParams);
   const pageNumber = readPage(searchParams);
 
-  // The page links are at the bottom, so a new page starts again from the top. Focusing
-  // the heading also scrolls to it.
-  const heading = useRef<HTMLHeadingElement>(null);
-  const shownPage = useRef(pageNumber);
-  useEffect(() => {
-    if (shownPage.current !== pageNumber) heading.current?.focus();
-    shownPage.current = pageNumber;
-  }, [pageNumber]);
+  const heading = useFocusOnPageChange(pageNumber);
 
   return (
     <>
@@ -69,25 +64,6 @@ function EventResults({ filters, pageNumber }: EventResultsProps) {
   );
 }
 
-const GRID = 'mt-3 grid gap-5 sm:grid-cols-2 lg:grid-cols-3';
-
-/** Blank tickets that hold the space while the events load. */
-function EventSkeletons() {
-  return (
-    <div aria-hidden="true" className={GRID}>
-      {Array.from({ length: 6 }, (_, index) => (
-        <div key={index} className="ticket-edge flex h-44">
-          <div className="w-28 shrink-0 rounded-l-ticket bg-raised perforated-r" />
-          <div className="grow rounded-r-ticket bg-card p-5 perforated-l">
-            <div className="h-5 w-3/4 rounded-control bg-raised" />
-            <div className="mt-3 h-4 w-1/2 rounded-control bg-raised" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 interface EventListProps extends EventResultsProps {
   result: ReturnType<typeof useEvents>;
   onBook: (event: Event) => void;
@@ -98,7 +74,7 @@ function EventList({ result, filters, pageNumber, onBook }: EventListProps) {
   const { data: page, isPending, error, refetch } = result;
   const now = useNow();
 
-  if (isPending) return <EventSkeletons />;
+  if (isPending) return <TicketSkeletons />;
   // A failed refresh keeps the events it already has.
   if (!page) {
     return (
@@ -150,7 +126,7 @@ function EventList({ result, filters, pageNumber, onBook }: EventListProps) {
   }
   return (
     <>
-      <ul className={GRID}>
+      <ul className={TICKET_GRID}>
         {page.items.map((event) => (
           <EventCard key={event.id} event={event} now={now} onBook={onBook} />
         ))}
