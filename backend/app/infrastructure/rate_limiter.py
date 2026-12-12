@@ -29,6 +29,7 @@ class SlidingWindowRateLimiter:
 
     def reset(self) -> None:
         """Forget every hit, so tests don't affect each other."""
+        self._hits.clear()
 
     def _forget_old_hits(self, now: datetime) -> None:
         # Every key, not only the one being hit: an address that never returns would
