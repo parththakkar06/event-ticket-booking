@@ -1,5 +1,7 @@
+import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
+from pydantic import ValidationError
 
 from app.scripts.create_admin import create_admin
 from tests.integration.factories import (
@@ -35,3 +37,16 @@ async def test_an_existing_email_is_promoted_and_keeps_its_name_and_password(
     token = await login(client, "asha@example.com")
     me = await client.get("/api/auth/me", headers=auth_headers(token))
     assert me.json() == {**registered["user"], "role": "admin"}
+
+
+@pytest.mark.parametrize(
+    ("email", "password"),
+    [("not-an-email", DEFAULT_PASSWORD), ("admin@example.com", "7-chars")],
+)
+async def test_invalid_details_are_rejected_and_create_no_user(
+    app: FastAPI, email: str, password: str
+) -> None:
+    with pytest.raises(ValidationError):
+        await create_admin(app.state.database, email, lambda: ("Admin", password))
+
+    assert await app.state.database["users"].count_documents({}) == 0
