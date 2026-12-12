@@ -15,7 +15,7 @@ Clients and tests need machine-readable errors; the domain shouldn't know HTTP.
 
 ## Decision
 
-Every error response is `{ "error": { "code", "message", "details"? } }`. `details` (field, message) appears only on `VALIDATION_ERROR`. Global handlers cover domain errors, validation errors, unknown routes and unexpected exceptions (500 without internals).
+Every error response is `{ "error": { "code", "message", "details"? } }`. `details` (field, message) appears only on `VALIDATION_ERROR`. Global handlers cover domain errors, validation errors and unknown routes. Unexpected exceptions (500 without internals) are caught by one middleware inside the CORS middleware, so the browser lets the SPA read the response.
 
 ## Consequences
 

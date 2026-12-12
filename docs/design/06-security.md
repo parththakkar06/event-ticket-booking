@@ -140,7 +140,7 @@ Decision:
 | Mass assignment (`role`, `seats_available` on PUT, `status`) | `extra="forbid"` on every request model; separate create and update models |
 | Malformed ObjectIds | Parsed in the router; invalid → the resource's 404 |
 | Huge payloads | String length caps; integer bounds; Render's proxy caps body size |
-| Error leakage | Global handler returns `INTERNAL_ERROR` with no stack trace; details logged (with the request id once X11 is built) |
+| Error leakage | `UnexpectedErrorMiddleware` returns `INTERNAL_ERROR` with no stack trace; details logged (with the request id once X11 is built) |
 | Log leakage | Never log passwords, tokens or `Authorization` headers; log user ids, not emails |
 
 ## 7. Authorisation matrix
