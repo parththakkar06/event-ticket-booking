@@ -27,7 +27,8 @@ export function PagedList<Item>({ result, noun, ...props }: PagedListProps<Item>
       {/* Always present, so screen readers announce each change of its text. */}
       <p role="status" className="mt-6 text-secondary">
         {result.isPending && `Loading ${noun}s…`}
-        {/* Zero is explained below, so it isn't said here too. */}
+        {/* Zero is explained below, so here it's only for screen readers. */}
+        {total === 0 && <span className="sr-only">No {noun}s found</span>}
         {!!total && (total === 1 ? `1 ${noun}` : `${total} ${noun}s`)}
       </p>
       <ListBody result={result} noun={noun} {...props} />
