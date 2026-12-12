@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/errorMessage';
 import { EVENTS_PER_PAGE, useEvents } from '../../api/events';
-import type { Event } from '../../api/types';
+import type { Event, EventPage } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
 import { Pagination } from '../../components/Pagination';
@@ -38,6 +38,11 @@ export function EventsPage() {
   );
 }
 
+/** The event as the last refresh found it, or as it was if it's no longer listed. */
+function latest(event: Event, page?: EventPage): Event {
+  return page?.items.find(({ id }) => id === event.id) ?? event;
+}
+
 interface EventResultsProps {
   filters: Filters;
   pageNumber: number;
@@ -57,7 +62,9 @@ function EventResults({ filters, pageNumber }: EventResultsProps) {
         {total !== undefined && (total === 1 ? '1 event' : `${total} events`)}
       </p>
       <EventList result={result} filters={filters} pageNumber={pageNumber} onBook={setBooking} />
-      {booking && <BookDialog event={booking} onClose={() => setBooking(null)} />}
+      {booking && (
+        <BookDialog event={latest(booking, result.data)} onClose={() => setBooking(null)} />
+      )}
     </>
   );
 }

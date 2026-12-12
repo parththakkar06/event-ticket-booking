@@ -18,8 +18,10 @@ export function useBook() {
         body: { tickets },
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
-    onSuccess: () => {
-      // Not awaited: the booking is done, whatever happens to the refresh.
+    // After a failure too: it means the seats on the screen are out of date, or that a
+    // booking may have been made whose answer got lost. Not awaited, so the dialog doesn't
+    // wait for the refresh.
+    onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ['events'] });
       void queryClient.invalidateQueries({ queryKey: ['bookings'] });
     },
