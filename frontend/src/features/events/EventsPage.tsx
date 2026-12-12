@@ -4,15 +4,17 @@ import { useEvents } from '../../api/events';
 import { buttonStyles } from '../../components/buttonStyles';
 import { MessagePage } from '../../components/MessagePage';
 import { EventCard } from './EventCard';
-import { readFilters, toApiQuery, type Filters } from './filters';
+import { readFilters, toApiQuery, toUrlQuery, type Filters } from './filters';
+import { SearchFilters } from './SearchFilters';
 
 export function EventsPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const filters = readFilters(searchParams);
 
   return (
     <>
       <h1>Upcoming events</h1>
+      <SearchFilters filters={filters} onSearch={(next) => setSearchParams(toUrlQuery(next))} />
       <EventResults filters={filters} />
     </>
   );

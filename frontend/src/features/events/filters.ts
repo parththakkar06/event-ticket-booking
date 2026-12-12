@@ -77,3 +77,9 @@ export function readFilters(params: URLSearchParams): Filters {
     max: read('max', rupees),
   };
 }
+
+/** The page's URL query for these filters, the reverse of `readFilters`. */
+export function toUrlQuery(filters: Filters): URLSearchParams {
+  const used = Object.entries(filters).map(([param, value]) => [param, value.trim()]);
+  return new URLSearchParams(used.filter(([, value]) => value));
+}
