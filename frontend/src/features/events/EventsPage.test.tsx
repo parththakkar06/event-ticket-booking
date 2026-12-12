@@ -71,3 +71,25 @@ test('explains an empty list', async () => {
   expect(await screen.findByRole('heading', { name: 'No upcoming events' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument();
 });
+
+test('an open event can be booked', async () => {
+  serveEvents(eventPage([anEvent({ name: 'Monsoon Raga' })]));
+  renderApp('/');
+
+  const raga = within(await card('Monsoon Raga'));
+
+  expect(raga.getByRole('button', { name: 'Book tickets' })).toBeEnabled();
+});
+
+test('a sold-out event can’t be booked, and says why', async () => {
+  serveEvents(eventPage([anEvent({ name: 'Tughlaq', seats_available: 0 })]));
+  renderApp('/');
+
+  const tughlaq = within(await card('Tughlaq'));
+
+  const button = tughlaq.getByRole('button', { name: 'Sold out' });
+  expect(button).toBeDisabled();
+  expect(button).toHaveAccessibleDescription(
+    'Every seat is booked. Seats reappear here if someone cancels.',
+  );
+});
