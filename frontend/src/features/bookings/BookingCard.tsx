@@ -28,7 +28,7 @@ export function BookingCard({ booking, onCancel, lostItsButton }: BookingCardPro
       {booking.status === 'confirmed' && !booking.can_cancel && (
         <p className="mt-3 text-meta text-secondary">Cancelling closed when the event started.</p>
       )}
-      <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-4">
+      <div className="mt-auto pt-4">
         <div>
           <p className="font-semibold">{STATUS[booking.status]}</p>
           <p className="text-meta text-muted">
@@ -38,7 +38,7 @@ export function BookingCard({ booking, onCancel, lostItsButton }: BookingCardPro
         {booking.can_cancel && (
           <button
             type="button"
-            className={`${buttonStyles.secondary} w-full @ticket:w-auto`}
+            className={`${buttonStyles.secondary} mt-3 w-full`}
             onClick={() => onCancel(booking)}
           >
             Cancel booking
