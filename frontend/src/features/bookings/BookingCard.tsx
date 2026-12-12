@@ -11,16 +11,16 @@ const STATUS = { confirmed: 'Confirmed', cancelled: 'Cancelled' };
 interface BookingCardProps {
   booking: Booking;
   onCancel: (booking: Booking) => void;
-  /** Its Cancel button, which had the focus, is gone. */
-  wasJustCancelled: boolean;
+  /** Its Cancel button, which had the focus, is gone, so the heading takes the focus. */
+  lostItsButton: boolean;
 }
 
 /** One booking, with the event as it was when it was booked. */
-export function BookingCard({ booking, onCancel, wasJustCancelled }: BookingCardProps) {
+export function BookingCard({ booking, onCancel, lostItsButton }: BookingCardProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (wasJustCancelled) heading.current?.focus();
-  }, [wasJustCancelled]);
+    if (lostItsButton) heading.current?.focus();
+  }, [lostItsButton]);
 
   const isCancelled = booking.status === 'cancelled';
   return (

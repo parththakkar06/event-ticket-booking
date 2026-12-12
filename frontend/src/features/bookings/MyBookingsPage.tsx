@@ -18,7 +18,15 @@ export function MyBookingsPage() {
   const heading = useFocusOnPageChange(pageNumber);
   const result = useMyBookings(pageNumber);
   const [cancelling, setCancelling] = useState<Booking | null>(null);
-  const [cancelledId, setCancelledId] = useState<string | null>(null);
+  // The booking that lost its Cancel button, and with it the focus.
+  const [withoutButton, setWithoutButton] = useState<string | null>(null);
+  const current = cancelling && latest(cancelling, result.data);
+
+  function close() {
+    setCancelling(null);
+    if (current && !current.can_cancel) setWithoutButton(current.id);
+  }
+
   const total = result.data?.total;
   return (
     <>
@@ -34,13 +42,13 @@ export function MyBookingsPage() {
         result={result}
         pageNumber={pageNumber}
         onCancel={setCancelling}
-        cancelledId={cancelledId}
+        withoutButton={withoutButton}
       />
-      {cancelling && (
+      {current && (
         <CancelDialog
-          booking={latest(cancelling, result.data)}
-          onClose={() => setCancelling(null)}
-          onCancelled={() => setCancelledId(cancelling.id)}
+          booking={current}
+          onClose={close}
+          onCancelled={() => setWithoutButton(current.id)}
         />
       )}
     </>
@@ -56,11 +64,11 @@ interface BookingListProps {
   result: ReturnType<typeof useMyBookings>;
   pageNumber: number;
   onCancel: (booking: Booking) => void;
-  cancelledId: string | null;
+  withoutButton: string | null;
 }
 
 /** The bookings, or why there are none and what to do about it. */
-function BookingList({ result, pageNumber, onCancel, cancelledId }: BookingListProps) {
+function BookingList({ result, pageNumber, onCancel, withoutButton }: BookingListProps) {
   const { data: page, isPending, error, refetch } = result;
 
   if (isPending) return <TicketSkeletons />;
@@ -112,7 +120,7 @@ function BookingList({ result, pageNumber, onCancel, cancelledId }: BookingListP
             key={booking.id}
             booking={booking}
             onCancel={onCancel}
-            wasJustCancelled={booking.id === cancelledId}
+            lostItsButton={booking.id === withoutButton}
           />
         ))}
       </ul>
