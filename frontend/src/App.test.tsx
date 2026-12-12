@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
 import { describe, expect, test } from 'vitest';
 import { tokenStorage } from './auth/tokenStorage';
@@ -40,5 +41,15 @@ describe('with a token', () => {
     const { location } = renderApp('/bookings');
 
     await waitFor(() => expect(location()).toBe('/login?next=%2Fbookings'));
+  });
+
+  test('logging out leads to a plain login page', async () => {
+    logInAs(asha);
+    const { location } = renderApp('/bookings');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Log out' }));
+
+    expect(tokenStorage.get()).toBeNull();
+    expect(location()).toBe('/login');
   });
 });

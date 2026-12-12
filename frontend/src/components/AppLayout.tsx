@@ -7,7 +7,10 @@ export function AppLayout() {
 
   return (
     <>
-      <header>{user?.name}</header>
+      <header>
+        {user?.name}
+        <button type="button">Log out</button>
+      </header>
       <main>
         <Outlet />
       </main>
