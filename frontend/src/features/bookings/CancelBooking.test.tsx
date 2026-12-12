@@ -100,3 +100,17 @@ test('can’t be sent twice or closed while the cancellation is being sent', asy
   fireEvent(screen.getByRole('dialog'), escape);
   expect(escape.defaultPrevented).toBe(true);
 });
+
+test('a failure that may pass is explained and can be tried again', async () => {
+  const dialog = await openDialog();
+  server.use(http.post(CANCEL, () => HttpResponse.error()));
+
+  await confirm(dialog);
+
+  const message = await dialog.findByRole('alert');
+  expect(message).toHaveTextContent(
+    'We couldn’t reach the server. Check your connection and try again.',
+  );
+  expect(message).toHaveFocus();
+  expect(dialog.getByRole('button', { name: 'Cancel booking' })).toBeEnabled();
+});
