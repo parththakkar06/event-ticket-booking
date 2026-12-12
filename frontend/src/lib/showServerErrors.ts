@@ -9,18 +9,22 @@ interface FieldsOf<T extends FieldValues> {
   codes?: Partial<Record<ErrorCode, FieldPath<T>>>;
 }
 
-/** Puts an API error under the form field it is about. */
+/** Puts an API error under the form field it is about, or on the form (`root`) if none is. */
 export function showServerErrors<T extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<T>,
   { fields, codes = {} }: FieldsOf<T>,
 ) {
-  if (!(error instanceof ApiError)) return;
-  const fieldForCode = codes[error.code];
-  if (fieldForCode) setError(fieldForCode, { message: errorMessage(error) });
+  const details = error instanceof ApiError ? error.details : [];
+  const fieldForCode = error instanceof ApiError ? codes[error.code] : undefined;
 
+  const messages = new Map<FieldPath<T>, string>();
+  if (fieldForCode) messages.set(fieldForCode, errorMessage(error));
   for (const field of fields) {
-    const detail = error.details.find((candidate) => candidate.field === field);
-    if (detail) setError(field, { message: detail.message });
+    const detail = details.find((candidate) => candidate.field === field);
+    if (detail) messages.set(field, detail.message);
   }
+
+  if (messages.size === 0) setError('root', { message: errorMessage(error) });
+  messages.forEach((message, field) => setError(field, { message }));
 }

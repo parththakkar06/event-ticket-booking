@@ -62,6 +62,7 @@ export function RegisterPage() {
           error={errors.password?.message}
           {...register('password')}
         />
+        {errors.root && <p role="alert">{errors.root.message}</p>}
         <button type="submit" disabled={registration.isPending}>
           {registration.isPending ? 'Creating account…' : 'Create account'}
         </button>
