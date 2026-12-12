@@ -4,17 +4,22 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
-class Settings(BaseSettings):
-    """Configuration read once from the environment (or backend/.env).
-
-    Constructing it raises if a required value is missing, so a misconfigured
-    deploy fails at startup instead of on the first request.
-    """
+class DatabaseSettings(BaseSettings):
+    """The settings needed to reach the database, all that the admin script uses."""
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     mongodb_uri: str
     mongodb_db: str = "event_booking"
+
+
+class Settings(DatabaseSettings):
+    """The API's configuration, read once from the environment (or backend/.env).
+
+    Constructing it raises if a required value is missing, so a misconfigured
+    deploy fails at startup instead of on the first request.
+    """
+
     # NoDecode: the variable is a plain comma-separated list (08 §4), not JSON.
     cors_origins: Annotated[list[str], NoDecode]
     jwt_secret: str
