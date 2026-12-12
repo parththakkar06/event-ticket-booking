@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router';
 import { AuthProvider } from './auth/AuthProvider';
 import { AppLayout } from './components/AppLayout';
+import { ServerWakingBanner } from './components/ServerWakingBanner';
 import { MessagePage } from './components/MessagePage';
 import { RequireAdmin } from './auth/RequireAdmin';
 import { RequireAuth } from './auth/RequireAuth';
@@ -8,6 +9,7 @@ import { RequireAuth } from './auth/RequireAuth';
 export function App() {
   return (
     <AuthProvider>
+      <ServerWakingBanner />
       <Routes>
         <Route path="/login" element={<h1>Log in</h1>} />
         <Route element={<RequireAuth />}>
