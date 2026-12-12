@@ -1,12 +1,15 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { tokenStorage } from './auth/tokenStorage';
+import { bookingPage, serveBookings } from './test/bookings';
 import { errorResponse } from './test/errorResponse';
 import { renderApp } from './test/renderApp';
 import { server } from './test/server';
 import { admin, asha, logInAs } from './test/users';
+
+beforeEach(() => void serveBookings(bookingPage([])));
 
 describe('without a token', () => {
   test('a protected page redirects to login and remembers where the user was going', () => {

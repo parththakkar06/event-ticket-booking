@@ -1,6 +1,19 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from './client';
-import type { Booking } from './types';
+import type { Booking, BookingPage } from './types';
+
+/** Twelve, like the events: whole rows of one, two or three. */
+export const BOOKINGS_PER_PAGE = 12;
+
+/** One page of the user's bookings, newest first. Pages count from 1. */
+export function useMyBookings(page: number) {
+  const offset = (page - 1) * BOOKINGS_PER_PAGE;
+  return useQuery({
+    queryKey: ['bookings', page],
+    queryFn: () =>
+      apiRequest<BookingPage>(`/api/bookings/me?limit=${BOOKINGS_PER_PAGE}&offset=${offset}`),
+  });
+}
 
 interface BookRequest {
   eventId: string;

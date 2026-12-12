@@ -1,0 +1,24 @@
+import type { Booking } from '../../api/types';
+import { Ticket } from '../../components/Ticket';
+import { formatStartLine } from '../../lib/dates';
+import { formatPrice } from '../../lib/money';
+import { countTickets } from '../../lib/tickets';
+
+const STATUS = { confirmed: 'Confirmed', cancelled: 'Cancelled' };
+
+/** One booking, with the event as it was when it was booked. */
+export function BookingCard({ booking }: { booking: Booking }) {
+  return (
+    <Ticket event={booking.event} isVoid={booking.status === 'cancelled'}>
+      <p className="mt-1 text-meta text-muted">Booked {formatStartLine(booking.booked_at)}</p>
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-3 pt-4">
+        <div>
+          <p className="font-semibold">{STATUS[booking.status]}</p>
+          <p className="text-meta text-muted">
+            {countTickets(booking.tickets)}, {formatPrice(booking.total_price_paise)}
+          </p>
+        </div>
+      </div>
+    </Ticket>
+  );
+}
