@@ -2,6 +2,7 @@ import { Link, Route, Routes } from 'react-router';
 import { AuthProvider } from './auth/AuthProvider';
 import { AppLayout } from './components/AppLayout';
 import { ServerWakingBanner } from './components/ServerWakingBanner';
+import { buttonStyles } from './components/buttonStyles';
 import { MessagePage } from './components/MessagePage';
 import { RequireAdmin } from './auth/RequireAdmin';
 import { RequireAuth } from './auth/RequireAuth';
@@ -25,7 +26,9 @@ export function App() {
           path="*"
           element={
             <MessagePage title="Page not found" message="There’s nothing at this address.">
-              <Link to="/">Browse events</Link>
+              <Link to="/" className={buttonStyles.primary}>
+                Browse events
+              </Link>
             </MessagePage>
           }
         />

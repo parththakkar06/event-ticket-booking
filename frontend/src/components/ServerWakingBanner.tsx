@@ -17,7 +17,11 @@ export function ServerWakingBanner() {
   // inside one, but may miss a region that appears together with its text.
   return (
     <div role="status">
-      {isSlow && !isAwake && <p>Waking up the server, this can take up to a minute.</p>}
+      {isSlow && !isAwake && (
+        <p className="bg-ink px-4 py-3 text-center text-card">
+          Waking up the server, this can take up to a minute.
+        </p>
+      )}
     </div>
   );
 }
