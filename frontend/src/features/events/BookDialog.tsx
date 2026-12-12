@@ -51,7 +51,7 @@ export function BookDialog({ event, onClose }: BookDialogProps) {
 
   const start = formatStart(event.starts_at);
   return (
-    <Dialog title={`Book ${event.name}`} onClose={onClose}>
+    <Dialog title={`Book ${event.name}`} onClose={onClose} isBusy={book.isPending}>
       <p>{event.venue}</p>
       <p>
         {start.weekday}, {start.day} {start.monthAndYear}, {start.time}

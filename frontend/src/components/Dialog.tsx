@@ -4,6 +4,8 @@ interface DialogProps {
   title: string;
   /** Called when the user closes it, also with the Escape key. Stop rendering it then. */
   onClose: () => void;
+  /** While something is being sent, Escape must not hide how it ends. */
+  isBusy?: boolean;
   children: ReactNode;
 }
 
@@ -11,7 +13,7 @@ interface DialogProps {
  * A modal dialog, open for as long as it is rendered. The browser's own <dialog> keeps the
  * focus inside, makes the page behind it inert and returns the focus afterwards.
  */
-export function Dialog({ title, onClose, children }: DialogProps) {
+export function Dialog({ title, onClose, isBusy = false, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -29,7 +31,14 @@ export function Dialog({ title, onClose, children }: DialogProps) {
   }
 
   return (
-    <dialog ref={ref} aria-labelledby={titleId} onClose={handleClose}>
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      onClose={handleClose}
+      onCancel={(cancel) => {
+        if (isBusy) cancel.preventDefault();
+      }}
+    >
       <h2 id={titleId}>{title}</h2>
       {children}
     </dialog>
