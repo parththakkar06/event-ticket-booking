@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { Booking } from '../../api/types';
 import { buttonStyles } from '../../components/buttonStyles';
 import { Ticket } from '../../components/Ticket';
@@ -10,12 +11,19 @@ const STATUS = { confirmed: 'Confirmed', cancelled: 'Cancelled' };
 interface BookingCardProps {
   booking: Booking;
   onCancel: (booking: Booking) => void;
+  /** Its Cancel button, which had the focus, is gone. */
+  wasJustCancelled: boolean;
 }
 
 /** One booking, with the event as it was when it was booked. */
-export function BookingCard({ booking, onCancel }: BookingCardProps) {
+export function BookingCard({ booking, onCancel, wasJustCancelled }: BookingCardProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (wasJustCancelled) heading.current?.focus();
+  }, [wasJustCancelled]);
+
   return (
-    <Ticket event={booking.event} isVoid={booking.status === 'cancelled'}>
+    <Ticket event={booking.event} headingRef={heading} isVoid={booking.status === 'cancelled'}>
       <p className="mt-1 text-meta text-muted">Booked {formatStartLine(booking.booked_at)}</p>
       {booking.status === 'confirmed' && !booking.can_cancel && (
         <p className="mt-3 text-meta text-secondary">Cancelling closed when the event started.</p>

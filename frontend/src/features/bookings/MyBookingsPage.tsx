@@ -18,6 +18,7 @@ export function MyBookingsPage() {
   const heading = useFocusOnPageChange(pageNumber);
   const result = useMyBookings(pageNumber);
   const [cancelling, setCancelling] = useState<Booking | null>(null);
+  const [cancelledId, setCancelledId] = useState<string | null>(null);
   const total = result.data?.total;
   return (
     <>
@@ -29,11 +30,17 @@ export function MyBookingsPage() {
         {result.isPending && 'Loading your bookings…'}
         {total !== undefined && (total === 1 ? '1 booking' : `${total} bookings`)}
       </p>
-      <BookingList result={result} pageNumber={pageNumber} onCancel={setCancelling} />
+      <BookingList
+        result={result}
+        pageNumber={pageNumber}
+        onCancel={setCancelling}
+        cancelledId={cancelledId}
+      />
       {cancelling && (
         <CancelDialog
           booking={latest(cancelling, result.data)}
           onClose={() => setCancelling(null)}
+          onCancelled={() => setCancelledId(cancelling.id)}
         />
       )}
     </>
@@ -49,10 +56,11 @@ interface BookingListProps {
   result: ReturnType<typeof useMyBookings>;
   pageNumber: number;
   onCancel: (booking: Booking) => void;
+  cancelledId: string | null;
 }
 
 /** The bookings, or why there are none and what to do about it. */
-function BookingList({ result, pageNumber, onCancel }: BookingListProps) {
+function BookingList({ result, pageNumber, onCancel, cancelledId }: BookingListProps) {
   const { data: page, isPending, error, refetch } = result;
 
   if (isPending) return <TicketSkeletons />;
@@ -100,7 +108,12 @@ function BookingList({ result, pageNumber, onCancel }: BookingListProps) {
     <>
       <ul className={TICKET_GRID}>
         {page.items.map((booking) => (
-          <BookingCard key={booking.id} booking={booking} onCancel={onCancel} />
+          <BookingCard
+            key={booking.id}
+            booking={booking}
+            onCancel={onCancel}
+            wasJustCancelled={booking.id === cancelledId}
+          />
         ))}
       </ul>
       <Pagination page={pageNumber} pageCount={Math.ceil(page.total / BOOKINGS_PER_PAGE)} />

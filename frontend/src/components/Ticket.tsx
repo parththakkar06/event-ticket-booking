@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { Category, EventSnapshot } from '../api/types';
 import { formatStart } from '../lib/dates';
 
@@ -17,11 +17,13 @@ interface TicketProps {
   event: Pick<EventSnapshot, 'name' | 'venue' | 'category' | 'starts_at'>;
   /** Grey, for a ticket that can't be used. */
   isVoid?: boolean;
+  /** For moving the focus to this ticket. */
+  headingRef?: Ref<HTMLHeadingElement>;
   children: ReactNode;
 }
 
 /** An event as a list item shaped like a ticket: the date on the stub, the rest on the body. */
-export function Ticket({ event, isVoid = false, children }: TicketProps) {
+export function Ticket({ event, isVoid = false, headingRef, children }: TicketProps) {
   const start = formatStart(event.starts_at);
   return (
     <li className="ticket-edge flex">
@@ -34,7 +36,13 @@ export function Ticket({ event, isVoid = false, children }: TicketProps) {
         <span className="mt-auto pt-3 text-meta font-semibold uppercase">{event.category}</span>
       </div>
       <div className="flex min-w-0 grow flex-col rounded-r-ticket bg-card py-4 pr-4 pl-5 perforated-l">
-        <h2 className="text-title font-semibold break-words condensed">{event.name}</h2>
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-title font-semibold break-words condensed"
+        >
+          {event.name}
+        </h2>
         <p className="mt-1 text-secondary">{event.venue}</p>
         <p className="mt-1 text-meta font-medium">{start.time}</p>
         {children}

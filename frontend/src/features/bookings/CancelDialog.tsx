@@ -9,9 +9,10 @@ import { countTickets } from '../../lib/tickets';
 interface CancelDialogProps {
   booking: Booking;
   onClose: () => void;
+  onCancelled: () => void;
 }
 
-export function CancelDialog({ booking, onClose }: CancelDialogProps) {
+export function CancelDialog({ booking, onClose, onCancelled }: CancelDialogProps) {
   const cancel = useCancelBooking();
   const showToast = useToast();
   const tickets = `${countTickets(booking.tickets)} for ${booking.event.name}`;
@@ -21,6 +22,7 @@ export function CancelDialog({ booking, onClose }: CancelDialogProps) {
       onSuccess: () => {
         showToast(`Cancelled your ${tickets}.`);
         onClose();
+        onCancelled();
       },
     });
   }
