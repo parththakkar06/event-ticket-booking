@@ -57,6 +57,7 @@ async def test_a_second_run_leaves_events_that_already_exist_alone(
     assert report[0] == "Added Monsoon Raga: An Evening of Sitar"
     assert report[1] == "Skipped Tughlaq: it already exists"
 
+
 async def test_stops_with_a_clear_reason_when_the_login_or_the_role_is_wrong(
     client: AsyncClient, app: FastAPI, clock: FrozenClock
 ) -> None:

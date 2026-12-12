@@ -6,11 +6,15 @@ Asks for the admin's password. Add --api for an API other than the local one. Ru
 checkout: httpx is a development dependency, so the API's image can't run this.
 """
 
+import argparse
+import asyncio
+import sys
 from datetime import date, datetime, time, timedelta
+from getpass import getpass
 from typing import Any, NamedTuple
 from zoneinfo import ZoneInfo
 
-from httpx import AsyncClient
+from httpx import AsyncClient, HTTPError, Response
 
 INDIA = ZoneInfo("Asia/Kolkata")
 
@@ -98,15 +102,27 @@ SAMPLES = [
 async def seed_events(client: AsyncClient, email: str, password: str, today: date) -> list[str]:
     """Add the sample events. Returns one line per event, saying what happened to it."""
     login = await client.post("/api/auth/login", json={"email": email, "password": password})
+    _stop_if_refused(login)
     headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
     report = []
     for sample in SAMPLES:
         created = await client.post("/api/events", json=_to_request(sample, today), headers=headers)
-        if created.is_success:
-            report.append(f"Added {sample.name}")
-        elif created.json()["error"]["code"] == "EVENT_CODE_TAKEN":
+        if created.status_code == 409 and created.json()["error"]["code"] == "EVENT_CODE_TAKEN":
             report.append(f"Skipped {sample.name}: it already exists")
+            continue
+        _stop_if_refused(created)
+        report.append(f"Added {sample.name}")
     return report
+
+
+def _stop_if_refused(response: Response) -> None:
+    if response.is_success:
+        return
+    try:
+        raise SeedError(response.json()["error"]["message"])
+    except (ValueError, KeyError, TypeError):
+        # Not from the API itself, such as a proxy's error page.
+        raise SeedError(f"The API answered with status {response.status_code}.") from None
 
 
 def _to_request(sample: Sample, today: date) -> dict[str, Any]:
@@ -120,3 +136,28 @@ def _to_request(sample: Sample, today: date) -> dict[str, Any]:
         "price_paise": sample.price_paise,
         "seats_available": sample.seats,
     }
+
+
+async def _run(api: str, email: str, password: str) -> list[str]:
+    # A hosted API that fell asleep needs up to a minute to start (ADR-0010).
+    async with AsyncClient(base_url=api, timeout=90) as client:
+        return await seed_events(client, email, password, datetime.now(INDIA).date())
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Add sample events. Existing ones are skipped.")
+    parser.add_argument("--email", required=True, help="an admin's email")
+    parser.add_argument("--api", default="http://localhost:8000", help="default: %(default)s")
+    arguments = parser.parse_args()
+    password = getpass("Admin password: ")
+    try:
+        report = asyncio.run(_run(arguments.api, arguments.email, password))
+    except SeedError as error:
+        sys.exit(str(error))
+    except HTTPError:
+        sys.exit(f"No answer from {arguments.api}. Is the API running?")
+    print("\n".join(report))
+
+
+if __name__ == "__main__":
+    main()
