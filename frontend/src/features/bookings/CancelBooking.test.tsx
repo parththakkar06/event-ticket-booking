@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -86,4 +86,17 @@ test('confirming cancels the booking and updates it at once', async () => {
   const raga = await ticket('Monsoon Raga');
   expect(raga.getByText('Cancelled')).toBeInTheDocument();
   expect(raga.queryByRole('button')).not.toBeInTheDocument();
+});
+
+test('can’t be sent twice or closed while the cancellation is being sent', async () => {
+  const dialog = await openDialog();
+  server.use(http.post(CANCEL, () => delay('infinite')));
+
+  await confirm(dialog);
+
+  expect(await dialog.findByRole('button', { name: 'Cancelling…' })).toBeDisabled();
+  expect(dialog.getByRole('button', { name: 'Keep booking' })).toBeDisabled();
+  const escape = new Event('cancel', { cancelable: true });
+  fireEvent(screen.getByRole('dialog'), escape);
+  expect(escape.defaultPrevented).toBe(true);
 });
