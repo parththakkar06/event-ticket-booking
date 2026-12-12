@@ -96,4 +96,17 @@ describe('an UNAUTHENTICATED response', () => {
     await expect(apiRequest('/api/events')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
     expect(tokenStorage.get()).toBeNull();
   });
+
+  test('keeps a newer token stored while the request was running', async () => {
+    tokenStorage.set('old');
+    server.use(
+      http.get('http://api.test/api/events', () => {
+        tokenStorage.set('new'); // the user logged in again meanwhile
+        return rejectToken();
+      }),
+    );
+
+    await expect(apiRequest('/api/events')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    expect(tokenStorage.get()).toBe('new');
+  });
 });
