@@ -107,3 +107,16 @@ async def test_an_invalid_key_returns_422(client: AsyncClient, app: FastAPI, key
     fields = [detail["field"].lower() for detail in response.json()["error"]["details"]]
     assert fields == ["idempotency-key"]
     assert await seats_left(app, event_id) == 120
+
+
+async def test_two_users_can_use_the_same_key(client: AsyncClient, app: FastAPI) -> None:
+    event_id = await create_event(client, app)
+    asha = (await register_user(client, email="asha@example.com"))["access_token"]
+    ravi = (await register_user(client, email="ravi@example.com"))["access_token"]
+
+    first = await book(client, event_id, 2, asha, "key-1")
+    second = await book(client, event_id, 2, ravi, "key-1")
+
+    assert (first.status_code, second.status_code) == (201, 201)
+    assert first.json()["id"] != second.json()["id"]
+    assert await seats_left(app, event_id) == 116
