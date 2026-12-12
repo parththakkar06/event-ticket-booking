@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { expect, test } from 'vitest';
 import { tokenStorage } from '../../auth/tokenStorage';
 import { errorResponse } from '../../test/errorResponse';
@@ -69,4 +69,13 @@ test('wrong credentials are explained and the form can be tried again', async ()
   );
   expect(screen.getByLabelText('Email')).toHaveValue('asha@example.com');
   expect(screen.getByRole('button', { name: 'Log in' })).toBeEnabled();
+});
+
+test('the button is disabled while the login is being sent', async () => {
+  server.use(http.post(LOGIN, () => delay('infinite')));
+  renderApp('/login');
+
+  await submit('asha@example.com', 'correct horse 42');
+
+  expect(await screen.findByRole('button', { name: 'Logging in…' })).toBeDisabled();
 });
