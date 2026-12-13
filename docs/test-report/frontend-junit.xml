@@ -1,0 +1,586 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="193" failures="0" errors="0" time="35.662480877">
+    <testsuite name="src/App.test.tsx" timestamp="2026-12-13T15:03:11.594Z" tests="15" failures="0" errors="0" skipped="0" time="1.6618195">
+        <testcase classname="src/App.test.tsx" name="without a token &gt; a protected page redirects to login and remembers where the user was going" time="0.209576833">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="without a token &gt; the home page redirects to login too" time="0.041746166">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="with a token &gt; a protected page is shown" time="0.008591375">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="with a token &gt; a token the API rejects leads back to login with the return path" time="0.118949">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="with a token &gt; logging out leads to a plain login page" time="0.061757208">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="with a token &gt; the next person to log in never sees the last one’s data" time="0.230851833">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="admin pages &gt; are linked and shown for an admin" time="0.221254625">
+            <system-err>
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="admin pages &gt; are not linked for other users" time="0.235283875">
+            <system-err>
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="admin pages &gt; tell other users they are not allowed" time="0.124022792">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="admin pages &gt; say so while the role is loading" time="0.015981291">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="admin pages &gt; offer another try when the role can’t be loaded" time="0.116334958">
+            <system-err>
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="an unknown address shows a page with a way back" time="0.01451275">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="every page checks whether the server is awake" time="0.062614541">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="moving between pages &gt; the new page’s heading takes the focus and names the tab" time="0.103939958">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="moving between pages &gt; so does a heading that has to wait for its data" time="0.083457458">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/client.test.ts" timestamp="2026-12-13T15:03:11.598Z" tests="8" failures="0" errors="0" skipped="0" time="0.583912125">
+        <testcase classname="src/api/client.test.ts" name="a successful request &gt; returns the JSON body and sends the stored token" time="0.166903458">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="sends a JSON body and extra headers" time="0.010136083">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="a failed request &gt; rejects with the code, message and details from the error envelope" time="0.050393958">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="a failed request &gt; rejects with NETWORK_ERROR when the server cannot be reached" time="0.009568875">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="a failed request &gt; rejects with UNEXPECTED_RESPONSE when the body is not our envelope" time="0.061751084">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="resolves with nothing for a 204 response" time="0.019584875">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="an UNAUTHENTICATED response &gt; clears the stored token" time="0.032143333">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="an UNAUTHENTICATED response &gt; keeps a newer token stored while the request was running" time="0.052099041">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/errorMessage.test.ts" timestamp="2026-12-13T15:03:11.599Z" tests="3" failures="0" errors="0" skipped="0" time="0.007356083">
+        <testcase classname="src/api/errorMessage.test.ts" name="explains an API error from its code, not from the server message" time="0.001264833">
+        </testcase>
+        <testcase classname="src/api/errorMessage.test.ts" name="falls back to a general message for a code this version does not know" time="0.00013425">
+        </testcase>
+        <testcase classname="src/api/errorMessage.test.ts" name="falls back to a general message for a bug in our own code" time="0.000073084">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/queryClient.test.ts" timestamp="2026-12-13T15:03:11.599Z" tests="7" failures="0" errors="0" skipped="0" time="0.394987">
+        <testcase classname="src/api/queryClient.test.ts" name="a query that fails with NETWORK_ERROR is sent up to three times" time="0.184224">
+        </testcase>
+        <testcase classname="src/api/queryClient.test.ts" name="a query that fails with UNEXPECTED_RESPONSE is sent up to three times" time="0.005712958">
+        </testcase>
+        <testcase classname="src/api/queryClient.test.ts" name="a query that fails with INTERNAL_ERROR is sent up to three times" time="0.12900325">
+        </testcase>
+        <testcase classname="src/api/queryClient.test.ts" name="a query that fails with UNAUTHENTICATED is sent once, because the answer won’t change" time="0.007999166">
+        </testcase>
+        <testcase classname="src/api/queryClient.test.ts" name="a query that fails with ADMIN_ONLY is sent once, because the answer won’t change" time="0.008943667">
+        </testcase>
+        <testcase classname="src/api/queryClient.test.ts" name="a query that fails with EVENT_NOT_FOUND is sent once, because the answer won’t change" time="0.001386834">
+        </testcase>
+        <testcase classname="src/api/queryClient.test.ts" name="a query that fails with VALIDATION_ERROR is sent once, because the answer won’t change" time="0.000401125">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/Dialog.test.tsx" timestamp="2026-12-13T15:03:11.599Z" tests="2" failures="0" errors="0" skipped="0" time="0.159699333">
+        <testcase classname="src/components/Dialog.test.tsx" name="tells its owner when the browser closes it, as the Escape key does" time="0.123413458">
+        </testcase>
+        <testcase classname="src/components/Dialog.test.tsx" name="stays open when React mounts it twice during development" time="0.011548583">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/ErrorBoundary.test.tsx" timestamp="2026-12-13T15:03:11.599Z" tests="1" failures="0" errors="0" skipped="0" time="0.415417459">
+        <testcase classname="src/components/ErrorBoundary.test.tsx" name="a page that can’t be drawn is replaced by an explanation, not by nothing" time="0.3725375">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/ServerWakingBanner.test.tsx" timestamp="2026-12-13T15:03:11.599Z" tests="2" failures="0" errors="0" skipped="0" time="0.405742458">
+        <testcase classname="src/components/ServerWakingBanner.test.tsx" name="appears once the server has been silent for two seconds, and goes when it answers" time="0.296432208">
+        </testcase>
+        <testcase classname="src/components/ServerWakingBanner.test.tsx" name="keeps asking while the server refuses, until it answers" time="0.102876">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/Toast.test.tsx" timestamp="2026-12-13T15:03:11.600Z" tests="2" failures="0" errors="0" skipped="0" time="0.640340833">
+        <testcase classname="src/components/Toast.test.tsx" name="goes away by itself after eight seconds" time="0.533625625">
+        </testcase>
+        <testcase classname="src/components/Toast.test.tsx" name="can be closed, so it never has to cover a button" time="0.084904958">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/admin/AdminEventsPage.test.tsx" timestamp="2026-12-13T15:03:11.600Z" tests="16" failures="0" errors="0" skipped="0" time="3.177717959">
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="lists the upcoming events in a table, with their codes" time="0.326377459">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="without events, offers to add the first" time="0.033324334">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="deleting &gt; asks first, naming the event; keeping it sends nothing" time="0.143321542">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="deleting &gt; confirming deletes it, refreshes the list and moves the focus to its heading" time="0.111660917">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="deleting &gt; an event with bookings stays, and the dialog says why" time="0.106120875">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="adding seats &gt; adds them and says how many there are now" time="0.369231417">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="adding seats &gt; &quot;&quot; seats can’t be added" time="0.121399917">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="adding seats &gt; &quot;0&quot; seats can’t be added" time="0.155566667">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="adding seats &gt; &quot;1.5&quot; seats can’t be added" time="0.184816">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="adding seats &gt; &quot;100001&quot; seats can’t be added" time="0.232685916">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="adding seats &gt; a lost answer shows the seats there are, so they aren’t added twice" time="0.187443">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="adding seats &gt; once the event has started, it can only be closed" time="0.217399333">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="adding an event reloads the public events list while it is off the screen" time="0.362250333">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="editing an event reloads the public events list while it is off the screen" time="0.155947875">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="deleting an event reloads the public events list while it is off the screen" time="0.100076792">
+        </testcase>
+        <testcase classname="src/features/admin/AdminEventsPage.test.tsx" name="adding seats reloads the public events list while it is off the screen" time="0.343431292">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/admin/EventForm.test.tsx" timestamp="2026-12-13T15:03:11.601Z" tests="21" failures="0" errors="0" skipped="0" time="11.115832542">
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="adds an event, with the time in UTC and the price in paise" time="1.031202667">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; code" time="0.784320916">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; name" time="0.503597583">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; venue" time="1.142524">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; missing start" time="0.488443541">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; past start" time="0.604185125">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; negative price" time="0.748449584">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; missing price" time="0.479677583">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; high price" time="0.577484125">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; no seats" time="0.455018167">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; many seats" time="1.56442975">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; part of a seat" time="0.907710083">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="refuses what the API would refuse &gt; no category" time="0.11464175">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="when the API refuses &gt; a code in use is explained on the code field, which gets the focus" time="0.926440666">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="when the API refuses &gt; any other error is explained above the buttons, and nothing typed is lost" time="0.293439292">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="when the API refuses &gt; it can’t be sent twice" time="0.296416375">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="editing &gt; starts from the event as it is now, without its seats" time="0.039549958">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="editing &gt; saves the changes, and keeps a start that wasn’t touched exactly" time="0.070187042">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="editing &gt; an event that no longer exists leads back to the list" time="0.020867834">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="editing &gt; an event that failed to load can be tried again" time="0.035078959">
+        </testcase>
+        <testcase classname="src/features/admin/EventForm.test.tsx" name="editing &gt; an event that has started can’t be edited" time="0.022317917">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/auth/LoginPage.test.tsx" timestamp="2026-12-13T15:03:11.602Z" tests="5" failures="0" errors="0" skipped="0" time="1.950482125">
+        <testcase classname="src/features/auth/LoginPage.test.tsx" name="logging in stores the token and goes to the page the user wanted" time="0.523488">
+        </testcase>
+        <testcase classname="src/features/auth/LoginPage.test.tsx" name="an empty or malformed form explains each field and sends nothing" time="0.176392625">
+            <system-err>
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/bookings/me?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/features/auth/LoginPage.test.tsx" name="wrong credentials are explained and the form can be tried again" time="0.330449583">
+        </testcase>
+        <testcase classname="src/features/auth/LoginPage.test.tsx" name="the button is disabled while the login is being sent" time="0.239250375">
+        </testcase>
+        <testcase classname="src/features/auth/LoginPage.test.tsx" name="a session that ends after logging out and in again keeps its return path" time="0.672009208">
+            <system-err>
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/bookings/me?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/bookings/me?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/auth/RegisterPage.test.tsx" timestamp="2026-12-13T15:03:11.602Z" tests="7" failures="0" errors="0" skipped="0" time="2.223255667">
+        <testcase classname="src/features/auth/RegisterPage.test.tsx" name="a new user registers from the login page and lands where they were going" time="0.653541208">
+        </testcase>
+        <testcase classname="src/features/auth/RegisterPage.test.tsx" name="an invalid form explains each field and sends nothing" time="0.146827459">
+            <system-err>
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/bookings/me?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/features/auth/RegisterPage.test.tsx" name="field errors from the server appear under the right inputs" time="0.423225417">
+        </testcase>
+        <testcase classname="src/features/auth/RegisterPage.test.tsx" name="a taken email is explained under the email field" time="0.349966625">
+        </testcase>
+        <testcase classname="src/features/auth/RegisterPage.test.tsx" name="too many attempts is explained above the button" time="0.281647666">
+        </testcase>
+        <testcase classname="src/features/auth/RegisterPage.test.tsx" name="a field error for a field the form doesn’t have is explained above the button" time="0.254636667">
+        </testcase>
+        <testcase classname="src/features/auth/RegisterPage.test.tsx" name="someone already logged in goes straight to the app" time="0.101937375">
+            <system-err>
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET http://api.test/api/events?limit=12&amp;offset=0
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/auth/schemas.test.ts" timestamp="2026-12-13T15:03:11.603Z" tests="7" failures="0" errors="0" skipped="0" time="0.068629541">
+        <testcase classname="src/features/auth/schemas.test.ts" name="accepts &quot;asha@example.com&quot;, as the server does" time="0.005340334">
+        </testcase>
+        <testcase classname="src/features/auth/schemas.test.ts" name="accepts &quot; asha@example.com &quot;, as the server does" time="0.0002645">
+        </testcase>
+        <testcase classname="src/features/auth/schemas.test.ts" name="accepts &quot;आशा@उदाहरण.भारत&quot;, as the server does" time="0.00013925">
+        </testcase>
+        <testcase classname="src/features/auth/schemas.test.ts" name="rejects &quot;asha&quot;, as the server does" time="0.000166416">
+        </testcase>
+        <testcase classname="src/features/auth/schemas.test.ts" name="rejects &quot;asha@nowhere&quot;, as the server does" time="0.000080041">
+        </testcase>
+        <testcase classname="src/features/auth/schemas.test.ts" name="rejects &quot;asha rao@example.com&quot;, as the server does" time="0.000064541">
+        </testcase>
+        <testcase classname="src/features/auth/schemas.test.ts" name="rejects &quot;@example.com&quot;, as the server does" time="0.00035125">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/bookings/CancelBooking.test.tsx" timestamp="2026-12-13T15:03:11.603Z" tests="10" failures="0" errors="0" skipped="0" time="1.944879208">
+        <testcase classname="src/features/bookings/CancelBooking.test.tsx" name="only a booking that can still be cancelled offers it" time="0.335730792">
+        </testcase>
+        <testcase classname="src/features/bookings/CancelBooking.test.tsx" name="asks first, naming the event and the tickets; keeping the booking sends nothing" time="0.119436875">
+        </testcase>
+        <testcase classname="src/features/bookings/CancelBooking.test.tsx" name="confirming cancels the booking and updates it at once" time="0.14548575">
+        </testcase>
+        <testcase classname="src/features/bookings/CancelBooking.test.tsx" name="can’t be sent twice or closed while the cancellation is being sent" time="0.084133">
+        </testcase>
+        <testcase classname="src/features/bookings/CancelBooking.test.tsx" name="a failure that may pass is explained and can be tried again" time="0.116900417">
+        </testcase>
+        <testcase classname="src/features/bookings/CancelBooking.test.tsx" name="after BOOKING_ALREADY_CANCELLED it can only be closed" time="0.175396708">
+        </testcase>
+        <testcase classname="src/features/bookings/CancelBooking.test.tsx" name="after EVENT_ALREADY_STARTED it can only be closed" time="0.1441535">
+        </testcase>
+        <testcase classname="src/features/bookings/CancelBooking.test.tsx" name="the focus goes to the cancelled booking, whose button is gone" time="0.085623292">
+        </testcase>
+        <testcase classname="src/features/bookings/CancelBooking.test.tsx" name="closing after a refusal moves the focus to the booking too" time="0.179353791">
+        </testcase>
+        <testcase classname="src/features/bookings/CancelBooking.test.tsx" name="the returned seats are already on the events page when it opens" time="0.5355645">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/bookings/MyBookingsPage.test.tsx" timestamp="2026-12-13T15:03:11.604Z" tests="7" failures="0" errors="0" skipped="0" time="1.266410833">
+        <testcase classname="src/features/bookings/MyBookingsPage.test.tsx" name="lists each booking with its event, tickets, total and status" time="0.676685875">
+        </testcase>
+        <testcase classname="src/features/bookings/MyBookingsPage.test.tsx" name="says so while loading, when there are none, and how many there are" time="0.097738625">
+        </testcase>
+        <testcase classname="src/features/bookings/MyBookingsPage.test.tsx" name="explains why the bookings didn’t load and offers another try" time="0.126157042">
+        </testcase>
+        <testcase classname="src/features/bookings/MyBookingsPage.test.tsx" name="shows twelve at a time, with links between the pages" time="0.161700833">
+        </testcase>
+        <testcase classname="src/features/bookings/MyBookingsPage.test.tsx" name="a page past the end links back to the first" time="0.035951333">
+        </testcase>
+        <testcase classname="src/features/bookings/MyBookingsPage.test.tsx" name="having no bookings is said once" time="0.016977791">
+        </testcase>
+        <testcase classname="src/features/bookings/MyBookingsPage.test.tsx" name="free tickets are called free, without a price" time="0.129984083">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/events/BookDialog.test.tsx" timestamp="2026-12-13T15:03:11.604Z" tests="17" failures="0" errors="0" skipped="0" time="3.22818875">
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="opens on one ticket, with the event’s place, time and price" time="0.422177792">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="the total follows the number of tickets, up to the seats left" time="0.164936291">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="&quot;0&quot; tickets can’t be booked" time="0.128164792">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="&quot;4&quot; tickets can’t be booked" time="0.187892708">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="&quot;2.5&quot; tickets can’t be booked" time="0.1777645">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="&quot;two&quot; tickets can’t be booked" time="0.1715185">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="&quot;&quot; tickets can’t be booked" time="0.131517584">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="booking sends the tickets, closes the dialog, says so and refreshes the seats" time="0.253055708">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="can’t be sent twice or closed while the booking is being sent" time="0.113468166">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="says when someone else took the seats, and shows how many are left" time="0.362808709">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="says that the event has started, even once it has left the list" time="0.095716125">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="a second try uses the same key, and a new dialog a new one" time="0.254451458">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="the number of tickets can’t change while the booking is being sent" time="0.083061834">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="Escape doesn’t close the dialog while the booking is being sent" time="0.109030708">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="a refused booking moves the focus to the message" time="0.084001542">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="a new booking is already in My Bookings, even if that page was open before" time="0.125766875">
+        </testcase>
+        <testcase classname="src/features/events/BookDialog.test.tsx" name="says that free tickets were free" time="0.3351815">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/events/EventPages.test.tsx" timestamp="2026-12-13T15:03:11.605Z" tests="5" failures="0" errors="0" skipped="0" time="1.539560709">
+        <testcase classname="src/features/events/EventPages.test.tsx" name="the page in the URL decides which events are fetched" time="0.793659834">
+        </testcase>
+        <testcase classname="src/features/events/EventPages.test.tsx" name="moves between pages and keeps the filters" time="0.406996459">
+        </testcase>
+        <testcase classname="src/features/events/EventPages.test.tsx" name="a single page needs no page links" time="0.045454958">
+        </testcase>
+        <testcase classname="src/features/events/EventPages.test.tsx" name="a page past the end leads back to the first one" time="0.075966709">
+        </testcase>
+        <testcase classname="src/features/events/EventPages.test.tsx" name="changing the page moves focus to the top of the list" time="0.187893334">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/events/EventsPage.test.tsx" timestamp="2026-12-13T15:03:11.606Z" tests="8" failures="0" errors="0" skipped="0" time="2.10028425">
+        <testcase classname="src/features/events/EventsPage.test.tsx" name="lists events with price, local start, venue, category and seats left" time="0.353955917">
+        </testcase>
+        <testcase classname="src/features/events/EventsPage.test.tsx" name="says that events are loading" time="0.045506084">
+        </testcase>
+        <testcase classname="src/features/events/EventsPage.test.tsx" name="explains a failure and loads the events on a second try" time="0.266188209">
+        </testcase>
+        <testcase classname="src/features/events/EventsPage.test.tsx" name="explains an empty list" time="0.124254084">
+        </testcase>
+        <testcase classname="src/features/events/EventsPage.test.tsx" name="an open event can be booked" time="0.07492325">
+        </testcase>
+        <testcase classname="src/features/events/EventsPage.test.tsx" name="a sold-out event can’t be booked, and says why" time="0.109299334">
+        </testcase>
+        <testcase classname="src/features/events/EventsPage.test.tsx" name="booking closes by itself when the event starts" time="0.98037425">
+        </testcase>
+        <testcase classname="src/features/events/EventsPage.test.tsx" name="a failed refresh keeps the events on the screen" time="0.12367925">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/events/SearchFilters.test.tsx" timestamp="2026-12-13T15:03:11.606Z" tests="16" failures="0" errors="0" skipped="0" time="2.539841458">
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="filters in the URL search the events" time="0.461551375">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="submitting the form puts the filters in the URL and searches" time="0.371178792">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="clearing the filters empties the form and lists every event again" time="0.186389917">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="a search without matches says so and offers to clear the filters" time="0.075949958">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="ranges that end before they start are explained, and nothing is searched" time="0.1486245">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="says how many events were found" time="0.163578875">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="a new search starts at its first page" time="0.331320083">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="on phones the other filters fold away behind a button" time="0.130707875">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="the other filters start open when one of them is in use" time="0.063611208">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="an invalid filter unfolds the others, so its error can’t stay hidden" time="0.1272105">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="clearing the filters beside the form moves the focus to the heading, as the link is gone" time="0.178154916">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="clearing the filters in the empty list moves the focus to the heading, as the link is gone" time="0.063728542">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="a search without results is announced" time="0.02616775">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="a refused search hides the results of the one before until the form is corrected" time="0.0706525">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="correcting “From” clears the error on “To”, so the results come back" time="0.057867417">
+        </testcase>
+        <testcase classname="src/features/events/SearchFilters.test.tsx" name="correcting “Lowest price (₹)” clears the error on “Highest price (₹)”, so the results come back" time="0.070637458">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/features/events/filters.test.ts" timestamp="2026-12-13T15:03:11.607Z" tests="6" failures="0" errors="0" skipped="0" time="0.189964834">
+        <testcase classname="src/features/events/filters.test.ts" name="toApiQuery &gt; leaves out empty filters and trims text" time="0.086809625">
+        </testcase>
+        <testcase classname="src/features/events/filters.test.ts" name="toApiQuery &gt; covers both local days completely" time="0.001183125">
+        </testcase>
+        <testcase classname="src/features/events/filters.test.ts" name="toApiQuery &gt; turns rupees into paise" time="0.000899292">
+        </testcase>
+        <testcase classname="src/features/events/filters.test.ts" name="readFilters &gt; reads every filter from the URL" time="0.006128333">
+        </testcase>
+        <testcase classname="src/features/events/filters.test.ts" name="readFilters &gt; ignores values outside the API’s limits" time="0.00269775">
+        </testcase>
+        <testcase classname="src/features/events/filters.test.ts" name="readFilters &gt; ignores values that make no sense" time="0.001267208">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/dates.test.ts" timestamp="2026-12-13T15:03:11.608Z" tests="2" failures="0" errors="0" skipped="0" time="0.010828667">
+        <testcase classname="src/lib/dates.test.ts" name="shows a UTC time as a local date and time with its zone" time="0.002602625">
+        </testcase>
+        <testcase classname="src/lib/dates.test.ts" name="a date and time in one line can only wrap between the two, never inside one" time="0.000315208">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/eventAvailability.test.ts" timestamp="2026-12-13T15:03:11.608Z" tests="4" failures="0" errors="0" skipped="0" time="0.009193459">
+        <testcase classname="src/lib/eventAvailability.test.ts" name="just before the start" time="0.00144125">
+        </testcase>
+        <testcase classname="src/lib/eventAvailability.test.ts" name="at the start" time="0.000309292">
+        </testcase>
+        <testcase classname="src/lib/eventAvailability.test.ts" name="started and sold out" time="0.00014125">
+        </testcase>
+        <testcase classname="src/lib/eventAvailability.test.ts" name="sold out before the start" time="0.000088583">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/money.test.ts" timestamp="2026-12-13T15:03:11.608Z" tests="4" failures="0" errors="0" skipped="0" time="0.0088975">
+        <testcase classname="src/lib/money.test.ts" name="shows 120000 paise as ₹1,200" time="0.001718083">
+        </testcase>
+        <testcase classname="src/lib/money.test.ts" name="shows 49950 paise as ₹499.50" time="0.000150375">
+        </testcase>
+        <testcase classname="src/lib/money.test.ts" name="shows 10000000 paise as ₹1,00,000" time="0.000102583">
+        </testcase>
+        <testcase classname="src/lib/money.test.ts" name="shows 0 paise as Free" time="0.000075833">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/paging.test.ts" timestamp="2026-12-13T15:03:11.609Z" tests="9" failures="0" errors="0" skipped="0" time="0.009930417">
+        <testcase classname="src/lib/paging.test.ts" name="reads &quot;page=3&quot; as page 3" time="0.001794959">
+        </testcase>
+        <testcase classname="src/lib/paging.test.ts" name="reads &quot;&quot; as page 1" time="0.000202167">
+        </testcase>
+        <testcase classname="src/lib/paging.test.ts" name="reads &quot;page=0&quot; as page 1" time="0.000168875">
+        </testcase>
+        <testcase classname="src/lib/paging.test.ts" name="reads &quot;page=-2&quot; as page 1" time="0.000091666">
+        </testcase>
+        <testcase classname="src/lib/paging.test.ts" name="reads &quot;page=1.5&quot; as page 1" time="0.000134792">
+        </testcase>
+        <testcase classname="src/lib/paging.test.ts" name="reads &quot;page=two&quot; as page 1" time="0.000095167">
+        </testcase>
+        <testcase classname="src/lib/paging.test.ts" name="reads &quot;page=999&quot; as page 999" time="0.000070083">
+        </testcase>
+        <testcase classname="src/lib/paging.test.ts" name="reads &quot;page=1000&quot; as page 1" time="0.000081459">
+        </testcase>
+        <testcase classname="src/lib/paging.test.ts" name="reads &quot;page=99999999999999999999&quot; as page 1" time="0.000086125">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/returnPath.test.ts" timestamp="2026-12-13T15:03:11.609Z" tests="9" failures="0" errors="0" skipped="0" time="0.009308167">
+        <testcase classname="src/lib/returnPath.test.ts" name="keeps a path inside the app, with its query string" time="0.001774292">
+        </testcase>
+        <testcase classname="src/lib/returnPath.test.ts" name="falls back to the home page for null" time="0.000134667">
+        </testcase>
+        <testcase classname="src/lib/returnPath.test.ts" name="falls back to the home page for &quot;&quot;" time="0.000076875">
+        </testcase>
+        <testcase classname="src/lib/returnPath.test.ts" name="falls back to the home page for &quot;bookings&quot;" time="0.00012275">
+        </testcase>
+        <testcase classname="src/lib/returnPath.test.ts" name="falls back to the home page for &quot;https://evil.example&quot;" time="0.000085709">
+        </testcase>
+        <testcase classname="src/lib/returnPath.test.ts" name="falls back to the home page for &quot;//evil.example&quot;" time="0.000410459">
+        </testcase>
+        <testcase classname="src/lib/returnPath.test.ts" name="falls back to the home page for &quot;/\\evil.example&quot;" time="0.000081875">
+        </testcase>
+        <testcase classname="src/lib/returnPath.test.ts" name="falls back to the home page for &quot;/\t/evil.example&quot;" time="0.000075542">
+        </testcase>
+        <testcase classname="src/lib/returnPath.test.ts" name="falls back to the home page for &quot;javascript:alert(1)&quot;" time="0.000066708">
+        </testcase>
+    </testsuite>
+</testsuites>
