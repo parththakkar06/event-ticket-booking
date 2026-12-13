@@ -10,11 +10,26 @@
 |---|---|---|---|
 | SPA | Vercel | Hobby | Global edge |
 | API | Render web service (Docker) | Free | Singapore |
-| Database | MongoDB Atlas | M0 (free, 3-node replica set) | AWS Singapore (`ap-southeast-1`), or the nearest M0 region to Render |
+| Database | MongoDB Atlas | M0 (free, 3-node replica set) | AWS Mumbai (`ap-south-1`) |
 | CI | GitHub Actions | Free | n/a |
 
 Both Vercel and Render deploy from `main` through their Git integrations.
-Keeping the API and the database in the same region keeps transaction round trips short.
+
+**Known trade-off: the API and the database are in different regions.** The Atlas cluster is
+in Mumbai, and Render has no Mumbai region, so the API runs in Singapore, the closest one it
+offers. Every database call crosses between them: about 80 ms per round trip, measured on
+13 Dec 2026 as `/api/health` (one ping) against a request refused before it reaches the
+database.
+
+- Booking makes about five round trips in a row (load the user, look up the idempotency key,
+  reserve seats, insert the booking, commit), so it takes about 0.4 s plus the visitor's own
+  network time.
+- The event document stays locked for about two of those trips, so simultaneous bookings for
+  one popular event hit more write conflicts and retries. The result is still correct
+  ([05 §3](05-concurrency.md#3-booking)), only slower.
+
+For this project's traffic that's acceptable. The fix would be an M0 cluster in Singapore
+and a new `MONGODB_URI`; no code changes. See [ADR-0016](adr/0016-render-deploys-dockerfile.md).
 
 ## 2. Local development (Docker Compose)
 
@@ -45,7 +60,7 @@ cd frontend && npm install && npm run dev
 
 ## 3. MongoDB Atlas
 
-1. Create an M0 cluster on AWS in Singapore (or the nearest free region).
+1. Create an M0 cluster on AWS. Ours is in Mumbai; Singapore would be closer to the API (§1).
 2. **Database user:** `event_booking_app`, password from a generator (≥ 32 chars),
    role `readWrite` on database `event_booking` only.
 3. **Network access:** `0.0.0.0/0`. Render's free tier has no static outbound IPs.
@@ -89,7 +104,7 @@ M0 has no automated backups. Before the review, take one manual `mongodump`.
 
 | Variable | Example | Notes |
 |---|---|---|
-| `VITE_API_BASE_URL` | `https://event-booking-api.onrender.com` | Public; baked in at build time |
+| `VITE_API_BASE_URL` | `https://event-booking-api-nhwz.onrender.com` | Public; baked in at build time |
 
 Both apps ship a `.env.example` with every variable and dummy values.
 
