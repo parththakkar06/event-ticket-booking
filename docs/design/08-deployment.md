@@ -95,7 +95,7 @@ M0 has no automated backups. Before the review, take one manual `mongodump`.
 | `MONGODB_DB` | `event_booking` | no | Default `event_booking` |
 | `JWT_SECRET` | 48+ random URL-safe chars | yes | Secret; ≥ 32 bytes enforced at startup. Render generates it, so nobody sees or copies it |
 | `JWT_EXPIRES_MINUTES` | `60` | no | Default 60 |
-| `CORS_ORIGINS` | `https://event-ticket-booking.vercel.app` | yes | Comma-separated exact origins. In production only the SPA's; locally `http://localhost:5173` |
+| `CORS_ORIGINS` | `https://event-ticket-booking-eight-xi.vercel.app` | yes | Comma-separated exact origins. In production only the SPA's; locally `http://localhost:5173` |
 | `TRUST_PROXY_HEADERS` | `true` on Render, `false` locally | no | Rate-limit key from `CF-Connecting-IP` ([06 §5](06-security.md#5-rate-limiting)) |
 | `LOG_LEVEL` | `INFO` | no | |
 | `PORT` | set by Render | no | Default 8000 |
