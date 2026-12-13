@@ -117,12 +117,23 @@ async def test_without_a_proxy_the_address_headers_are_ignored(
 
 
 @pytest.mark.usefixtures("behind_proxy")
-async def test_a_rejection_logs_the_address_it_was_counted_against(
-    client: AsyncClient, caplog: pytest.LogCaptureFixture
+@pytest.mark.parametrize(
+    ("headers", "source"),
+    [
+        (
+            {"CF-Connecting-IP": "203.0.113.7", "X-Forwarded-For": "1.2.3.4, 10.0.0.1"},
+            "cf-connecting-ip",
+        ),
+        ({"X-Forwarded-For": "1.2.3.4, 203.0.113.7"}, "fallback"),
+    ],
+)
+async def test_a_rejection_logs_where_the_key_came_from_but_not_the_address(
+    client: AsyncClient, caplog: pytest.LogCaptureFixture, headers: dict[str, str], source: str
 ) -> None:
     for _ in range(6):
-        await attempt_login(client, **{"X-Forwarded-For": "1.2.3.4, 203.0.113.7"})
+        await attempt_login(client, **headers)
 
+    # The hash is the start of `printf 203.0.113.7 | shasum -a 256`.
     assert [record.getMessage() for record in caplog.records if record.name.startswith("app")] == [
-        "Rate limit reached for login:203.0.113.7"
+        f"Rate limit reached for login: key from {source}, address hash fec52565aa0cf18f"
     ]
