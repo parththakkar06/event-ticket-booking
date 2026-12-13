@@ -64,14 +64,17 @@ def get_rate_limiter(request: Request) -> RateLimiter:
 
 
 def client_address(request: Request, settings: Annotated[Settings, Depends(get_settings)]) -> str:
-    """The address an attempt is counted against.
+    """The address an attempt is counted against (06 §5).
 
-    A client can send its own X-Forwarded-For; the proxy appends the address it saw.
-    So only the last entry is trustworthy (06 §5).
+    Cloudflare sets CF-Connecting-IP and refuses a request that brings its own. A client
+    can send its own X-Forwarded-For, so only the entry the last proxy adds is usable,
+    and on Render that is a load balancer shared by many visitors.
     """
-    forwarded = ",".join(request.headers.getlist("X-Forwarded-For"))
-    if settings.trust_proxy_headers and forwarded:
-        return forwarded.rsplit(",", maxsplit=1)[-1].strip()
+    if settings.trust_proxy_headers:
+        if visitor := request.headers.get("CF-Connecting-IP"):
+            return visitor
+        if forwarded := ",".join(request.headers.getlist("X-Forwarded-For")):
+            return forwarded.rsplit(",", maxsplit=1)[-1].strip()
     # None only when the server isn't listening on TCP.
     return request.client.host if request.client else "unknown"
 

@@ -104,11 +104,14 @@ async def test_cloudflares_client_address_is_the_key_whatever_was_forwarded(
     assert other_visitor.status_code == 401
 
 
-async def test_without_a_proxy_the_forwarded_header_is_ignored(client: AsyncClient) -> None:
+@pytest.mark.parametrize("header", ["X-Forwarded-For", "CF-Connecting-IP"])
+async def test_without_a_proxy_the_address_headers_are_ignored(
+    client: AsyncClient, header: str
+) -> None:
     for n in range(5):
-        await attempt_login(client, **{"X-Forwarded-For": f"203.0.113.{n}"})
+        await attempt_login(client, **{header: f"203.0.113.{n}"})
 
-    response = await attempt_login(client, **{"X-Forwarded-For": "203.0.113.99"})
+    response = await attempt_login(client, **{header: "203.0.113.99"})
 
     assert response.status_code == 429
 
