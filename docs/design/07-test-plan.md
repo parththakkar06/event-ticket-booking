@@ -251,7 +251,7 @@ transaction**. T143 (Phase 7) forces the race that breaks it.
 | ID | Level | Behaviour | Req |
 |---|---|---|---|
 | T013 | U | Sliding window: allows N hits per window, rejects N+1, recovers after the window; `retry_after` correct; `reset()` clears | R46 |
-| T033 | I | 6th login within 60 s from one IP returns 429 `RATE_LIMITED` with `Retry-After`; the rightmost `X-Forwarded-For` entry is the key when proxy trust is on | R46 |
+| T033 | I | 6th login within 60 s from one IP returns 429 `RATE_LIMITED` with `Retry-After`; `CF-Connecting-IP` is the key when proxy trust is on, else the rightmost `X-Forwarded-For` entry; a rejection logs the key's source and never a header's value | R46 |
 | T003 | I | (Cut with X8) A direct insert with `seats_available: -1` is rejected by the collection validator | X8 |
 | T099 | I | Same `Idempotency-Key` twice → 201 then 200 with the same booking; seats decremented once | X5 |
 | T100 | I | Same key with different tickets → 409 `IDEMPOTENCY_KEY_REUSED` | X5 |

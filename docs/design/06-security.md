@@ -109,26 +109,33 @@ Covers R46 and D8.
 
 ### Client IP behind Render's proxy, and the spoofing risk
 
-On Render, the TCP peer is Render's proxy, so `request.client.host` is the same for every
-user. The real client IP is in `X-Forwarded-For`.
+On Render a public request passes through Cloudflare and then Render's load balancers, so
+the TCP peer (`request.client.host`) is a proxy, not the visitor.
 
-`X-Forwarded-For` is a comma-separated list that **the client can pre-fill**. A proxy
-appends the address it saw, so only the **rightmost** entry, added by Render, is
-trustworthy. Taking the leftmost entry (what many libraries do, and what uvicorn's
-`--proxy-headers` does when every proxy is trusted with `--forwarded-allow-ips='*'`)
-would let an attacker send `X-Forwarded-For: 1.2.3.4` and get a fresh rate-limit bucket on
-every request.
+| Candidate | Why, or why not |
+|---|---|
+| First `X-Forwarded-For` entry | No. [Render's DDoS article](https://render.com/articles/how-render-handles-ddos-attacks) uses it, but the client can pre-fill that list, so `X-Forwarded-For: 1.2.3.4` would buy a fresh limit on every request |
+| Last `X-Forwarded-For` entry | No. This was our first design. The check after the first deploy (13 Dec 2026) showed that it is one of Render's own load balancers (`10.x.x.x`), so strangers shared a limit, and 10 logins got through instead of 5 |
+| **`CF-Connecting-IP`** | **Yes.** Cloudflare sets it to the address that connected to it, and [Render's PocketBase article](https://render.com/articles/host-pocketbase-on-render) recommends it for public requests. A client can't send its own: Cloudflare answers 403 (error 1000), which we confirmed on the live API |
 
-Decision:
+Decision, with `TRUST_PROXY_HEADERS=true` (production):
 
-- We do **not** rely on uvicorn's proxy-header rewriting for the rate-limit key.
-- With `TRUST_PROXY_HEADERS=true` (production), the limiter keys on the **rightmost**
-  `X-Forwarded-For` entry. Otherwise (local, tests) it uses `request.client.host`.
-- **Residual risk:** this assumes Render appends the client address as the last entry
-  and doesn't forward the client's own list verbatim. We verify it on the first deploy
-  by sending a forged header and checking the logged key ([08 §7](08-deployment.md#7-post-deploy-checklist)).
-  If Render behaves differently, we switch to whichever header it documents as the
-  client IP.
+- The key is `CF-Connecting-IP`, whatever `X-Forwarded-For` says.
+- If that header is missing, the key falls back to the last `X-Forwarded-For` entry, then to
+  `request.client.host`.
+
+With `TRUST_PROXY_HEADERS=false` (local, CI) both headers are ignored and the key is
+`request.client.host`. We do **not** use uvicorn's proxy-header rewriting for the key.
+
+A rejection logs which source the key came from (`cf-connecting-ip` or `fallback`) and the
+first 16 hex digits of the address's SHA-256, never a header's value. That is enough to
+recognise a known address ([08 §7](08-deployment.md#7-post-deploy-checklist)). It only keeps
+addresses out of plain sight: there are few enough IPv4 addresses to try them all.
+
+- **Residual risk:** this depends on Render staying behind Cloudflare. If the header
+  disappeared, everyone would share a few limits again, and the log would say `fallback`.
+  Requests over Render's private network skip Cloudflare and could forge the header, but
+  only our own services are on that network.
 - Other limits: per-process and reset on restart; an attacker with many IPs isn't
   stopped. Argon2's cost still slows each guess.
 
@@ -177,8 +184,10 @@ Decision:
    user on each request anyway, to reject tokens for deleted users, so the role costs
    nothing extra.
 3. **How do you stop someone bypassing the rate limit with `X-Forwarded-For`?**
-   Only the rightmost entry is used, because that's the one Render's proxy adds; client-
-   supplied entries sit to its left. We verify Render's behaviour on the first deploy.
+   We don't use it. The key is `CF-Connecting-IP`, which Cloudflare sets and clients can't:
+   a request that brings its own gets a 403. Our first design took the last
+   `X-Forwarded-For` entry; the post-deploy check showed that was Render's own load
+   balancer, so we changed it.
 4. **Why Argon2 and not bcrypt?**
    Argon2id is memory-hard (resists GPU cracking), it's the OWASP first choice, and it
    doesn't silently truncate at 72 bytes like bcrypt.

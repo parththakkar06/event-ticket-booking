@@ -270,7 +270,7 @@ verified by the checklist in [07 §6](07-test-plan.md#6-process-and-delivery-che
 | Time: about 2.5 days for a full TDD build | Unfinished polish | Cut order in §4; backend core first |
 | Atlas M0 needs `0.0.0.0/0` network access (Render free has no static IPs) | DB reachable from anywhere | Strong generated password, least-privilege DB user, TLS only ([06 §4](06-security.md#4-secrets-and-configuration)) |
 | Rate limiter is per-process and resets on deploy | Weak limit if scaled out | Single instance; documented ([ADR-0009](adr/0009-in-memory-rate-limiter.md)) |
-| `X-Forwarded-For` handling on Render | Spoofed IPs bypass rate limit | Use the rightmost entry; verify on first deploy ([06 §5](06-security.md#5-rate-limiting)) |
+| Finding the client IP behind Render's proxies | Forged IPs bypass the rate limit, or visitors share one | Use Cloudflare's `CF-Connecting-IP`; verify after each change to it ([06 §5](06-security.md#5-rate-limiting)) |
 | Token in `localStorage` | XSS could steal it | CSP, React escaping, 60-min expiry ([ADR-0006](adr/0006-jwt-bearer-in-local-storage.md)) |
 | `EMAIL_ALREADY_REGISTERED` reveals which emails exist | Account enumeration | Accepted for UX; rate limit slows probing |
 | No draw.io CLI at design time | PNGs missing until exported | Export command in [diagrams/README.md](diagrams/README.md) |

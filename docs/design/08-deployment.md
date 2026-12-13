@@ -96,7 +96,7 @@ M0 has no automated backups. Before the review, take one manual `mongodump`.
 | `JWT_SECRET` | 48+ random URL-safe chars | yes | Secret; ≥ 32 bytes enforced at startup. Render generates it, so nobody sees or copies it |
 | `JWT_EXPIRES_MINUTES` | `60` | no | Default 60 |
 | `CORS_ORIGINS` | `https://event-ticket-booking.vercel.app` | yes | Comma-separated exact origins. In production only the SPA's; locally `http://localhost:5173` |
-| `TRUST_PROXY_HEADERS` | `true` on Render, `false` locally | no | Rate-limit key from the rightmost `X-Forwarded-For` ([06 §5](06-security.md#5-rate-limiting)) |
+| `TRUST_PROXY_HEADERS` | `true` on Render, `false` locally | no | Rate-limit key from `CF-Connecting-IP` ([06 §5](06-security.md#5-rate-limiting)) |
 | `LOG_LEVEL` | `INFO` | no | |
 | `PORT` | set by Render | no | Default 8000 |
 
@@ -194,7 +194,7 @@ Run after the first deploy and before submitting.
 | 5 | Book, then cancel; check seats | Seats go down then back up |
 | 6 | Request from another origin (`curl -H 'Origin: https://evil.example' -I`) | No `Access-Control-Allow-Origin` header |
 | 7 | `curl -sI https://<spa>` | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` present |
-| 8 | **Proxy header check:** 6 logins in a minute, each with a different forged `X-Forwarded-For: 1.2.3.N` | 6th returns 429, **and** the address in Render's log line `Rate limit reached for login:<address>` is your own public IP. No 429: the forged entries are being used. Another address: every visitor shares one limit, so five logins a minute would lock everyone out. Either way, fix the key source before submitting |
+| 8 | **Proxy header check:** 6 logins in a minute, each with a different forged `X-Forwarded-For: 1.2.3.N`, then one from another network | 6th returns 429 and the other network gets 401. Render's log says `key from cf-connecting-ip`, with the hash of your own public IP: `curl -4 -s https://ifconfig.me/ip \| shasum -a 256 \| cut -c1-16`. `fallback` means Cloudflare's header is missing and visitors share a limit: fix the key source before submitting |
 | 9 | Leave idle 20 min, reload SPA | Waking banner, then the app |
 | 10 | Browser console on every page | No CSP violations, no errors |
 
