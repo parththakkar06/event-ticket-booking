@@ -83,6 +83,27 @@ async def test_addresses_forged_by_the_client_do_not_give_it_a_new_limit(
     assert response.status_code == 429
 
 
+@pytest.mark.usefixtures("behind_proxy")
+async def test_cloudflares_client_address_is_the_key_whatever_was_forwarded(
+    client: AsyncClient,
+) -> None:
+    for n in range(5):
+        await attempt_login(
+            client,
+            **{"CF-Connecting-IP": "203.0.113.7", "X-Forwarded-For": f"1.2.3.{n}, 10.0.0.{n}"},
+        )
+
+    same_visitor = await attempt_login(
+        client, **{"CF-Connecting-IP": "203.0.113.7", "X-Forwarded-For": "1.2.3.99, 10.0.0.99"}
+    )
+    other_visitor = await attempt_login(
+        client, **{"CF-Connecting-IP": "203.0.113.8", "X-Forwarded-For": "1.2.3.99, 10.0.0.99"}
+    )
+
+    assert same_visitor.status_code == 429
+    assert other_visitor.status_code == 401
+
+
 async def test_without_a_proxy_the_forwarded_header_is_ignored(client: AsyncClient) -> None:
     for n in range(5):
         await attempt_login(client, **{"X-Forwarded-For": f"203.0.113.{n}"})
