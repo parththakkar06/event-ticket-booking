@@ -303,7 +303,7 @@ Checked before submission.
 | R41 | Deployed URLs in the README; post-deploy checklist passed |
 | X7 | `curl -sI https://<spa>` shows the CSP and other headers |
 | X3 | CI workflow green on `main` for both jobs; artifacts present |
-| X9 | CI drift step regenerates `schema.d.ts` and `git diff --exit-code` passes |
+| X9 | Regenerate the types with `npm run generate:api`; `git diff` shows no change. By hand, since the CI drift check was cut |
 
 ---
 

@@ -176,7 +176,10 @@ waits about 50 s while it starts. The SPA's waking banner handles it (X6).
 | Job | Steps |
 |---|---|
 | `backend` | checkout → `docker compose up -d --wait mongo` → set up `uv` → `uv sync` → `ruff check` → `ruff format --check` → `mypy --strict app` → `pytest` with coverage and JUnit → export `openapi.json` → upload `reports/` and `openapi.json` |
-| `frontend` (needs `backend`) | checkout → `npm ci` → ESLint → `tsc --noEmit` → **drift check:** regenerate `src/api/schema.d.ts` from the `openapi.json` artifact and `git diff --exit-code` (X9) → Vitest with coverage and JUnit → `vite build` → upload reports |
+| `frontend` | checkout → `npm ci` → ESLint → Prettier check → `tsc --noEmit` → Vitest with coverage and JUnit → `vite build` → upload reports |
+
+The drift check planned for the frontend job (X9) was cut; see
+[ADR-0014](adr/0014-generated-api-types.md).
 
 Render waits for these checks (`autoDeployTrigger: checksPass`). Vercel deploys on push;
 a broken frontend build fails the Vercel deploy too, so it never goes live.
