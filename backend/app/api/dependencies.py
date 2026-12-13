@@ -4,9 +4,10 @@ Tests replace providers here through app.dependency_overrides (for example
 get_clock with a FrozenClock).
 """
 
+import hashlib
 import logging
 from collections.abc import Awaitable, Callable
-from typing import Annotated, Any, cast
+from typing import Annotated, Any, NamedTuple, cast
 
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -63,7 +64,14 @@ def get_rate_limiter(request: Request) -> RateLimiter:
     return cast(RateLimiter, request.app.state.rate_limiter)
 
 
-def client_address(request: Request, settings: Annotated[Settings, Depends(get_settings)]) -> str:
+class ClientAddress(NamedTuple):
+    value: str
+    source: str
+
+
+def client_address(
+    request: Request, settings: Annotated[Settings, Depends(get_settings)]
+) -> ClientAddress:
     """The address an attempt is counted against (06 §5).
 
     Cloudflare sets CF-Connecting-IP and refuses a request that brings its own. A client
@@ -72,11 +80,11 @@ def client_address(request: Request, settings: Annotated[Settings, Depends(get_s
     """
     if settings.trust_proxy_headers:
         if visitor := request.headers.get("CF-Connecting-IP"):
-            return visitor
+            return ClientAddress(visitor, "cf-connecting-ip")
         if forwarded := ",".join(request.headers.getlist("X-Forwarded-For")):
-            return forwarded.rsplit(",", maxsplit=1)[-1].strip()
+            return ClientAddress(forwarded.rsplit(",", maxsplit=1)[-1].strip(), "fallback")
     # None only when the server isn't listening on TCP.
-    return request.client.host if request.client else "unknown"
+    return ClientAddress(request.client.host if request.client else "unknown", "fallback")
 
 
 def limit_attempts(action: str, per_minute: int) -> Callable[..., Awaitable[None]]:
@@ -87,13 +95,19 @@ def limit_attempts(action: str, per_minute: int) -> Callable[..., Awaitable[None
     async def check(
         limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
         clock: Annotated[Clock, Depends(get_clock)],
-        address: Annotated[str, Depends(client_address)],
+        address: Annotated[ClientAddress, Depends(client_address)],
     ) -> None:
-        key = f"{action}:{address}"
         try:
-            limiter.hit(key, per_minute, clock.now())
+            limiter.hit(f"{action}:{address.value}", per_minute, clock.now())
         except RateLimited:
-            logger.warning("Rate limit reached for %s", key)
+            # Enough to recognise a known address without writing it down (06 §5).
+            digest = hashlib.sha256(address.value.encode()).hexdigest()[:16]
+            logger.warning(
+                "Rate limit reached for %s: key from %s, address hash %s",
+                action,
+                address.source,
+                digest,
+            )
             raise
 
     return check
